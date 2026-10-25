@@ -9,7 +9,13 @@ import { hasWebGL } from './webgl'
 
 const Viewer = lazy(() => import('./Viewer'))
 
-const PLACEHOLDER = <div aria-hidden className="aspect-[4/3] w-full" />
+/** Phone: the spacer reserves the pinned canvas, so the sheet content starts under it. */
+const PLACEHOLDER = (
+  <>
+    <div aria-hidden className="h-[45svh] md:hidden" />
+    <div aria-hidden className="md:m-4 md:mb-0 md:min-h-0 md:flex-1 md:rounded-xl md:bg-neutral-100" />
+  </>
+)
 
 /** Renders `children` only after hydration, so prerendered HTML carries `fallback`. */
 function ClientOnly({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
@@ -26,7 +32,7 @@ function ViewerSurface({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] })
 
   if (!webgl) {
     return (
-      <div className="rounded-xl bg-neutral-100 p-4">
+      <div className="relative z-10 rounded-t-2xl bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:m-4 md:mb-0 md:min-h-0 md:flex-1 md:overflow-y-auto md:rounded-xl md:bg-neutral-100 md:shadow-none">
         <p className="text-sm text-neutral-600">Perangkat ini tidak mendukung tampilan 3D.</p>
         <div className="mt-3">
           <PartsTable rows={pieces} />
@@ -63,7 +69,8 @@ function StalePartPrune({ pieces }: { pieces: FitPiece[] }) {
 /** The 3D viewer, split into its own chunk and never rendered during prerendering. */
 export function LazyViewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
   return (
-    <div className="relative">
+    // From 768 px this fills the viewer column and stacks the canvas above the scrubs.
+    <div className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
       <ClientOnly fallback={PLACEHOLDER}>
         <ViewerSurface pieces={pieces} steps={steps} />
         <StalePartPrune pieces={pieces} />

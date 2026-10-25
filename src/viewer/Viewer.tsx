@@ -172,7 +172,9 @@ export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: S
 
   return (
     <>
-      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-100">
+      {/* Phone: the canvas is pinned under the header, so this spacer keeps its place in the flow. */}
+      <div aria-hidden className="h-[45svh] md:hidden" />
+      <div className="fixed inset-x-0 top-14 z-20 h-[45svh] overflow-hidden bg-neutral-100 md:static md:z-auto md:m-4 md:mb-0 md:h-auto md:min-h-0 md:flex-1 md:rounded-xl">
         <Canvas
           frameloop="demand"
           dpr={[1, 2]}
@@ -183,8 +185,13 @@ export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: S
           <Scene pieces={pieces} meshes={meshes} step={step} selectedKey={selectedKey} onSelect={select} />
         </Canvas>
       </div>
-      <ExplodeSlider value={explode} onChange={setExplode} />
-      <StepControls steps={steps} value={step} onChange={setStep} />
+      {/* Phone: the sheet starts under the canvas and scrolls up beneath it; from 768 px it is
+          the layer that holds the scrubs under the canvas. */}
+      <div className="relative z-10 rounded-t-2xl bg-white px-4 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:rounded-none md:bg-transparent md:shadow-none">
+        <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-neutral-300 md:hidden" />
+        <ExplodeSlider value={explode} onChange={setExplode} />
+        <StepControls steps={steps} value={step} onChange={setStep} />
+      </div>
     </>
   )
 }

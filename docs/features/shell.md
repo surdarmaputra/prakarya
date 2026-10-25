@@ -11,10 +11,10 @@ A draggable sheet with snap points, collapsing the sidebar, a new route or page,
    ✓ at 1280 × 800: sidebar on the left, canvas fills the right column with no page scrollbar; scrolling the sidebar to "Daftar bagian" keeps the canvas in place
    ✓ dragging "Lebar" updates the model while both stay on screen
    ✓ built HTML keeps the order h1, pitch, load rating, "Ukuran", "Daftar bagian" with the default-size table
-2. Below 768 px, pin the canvas to the top of the viewport under the header at 45 % of the small viewport height (`45svh`). Everything else follows in normal document flow inside a sheet-styled panel: rounded top corners, a short grab bar, a top shadow, white background. The order inside it is "Urai", step controls, then the sidebar content from task 1. The panel is not draggable and not a dialog.
+2. Below 768 px, pin the canvas to the top of the viewport under the header at 45 % of the small viewport height (`45svh`). On the Idea page the header is sticky, so nothing scrolls through the band above the canvas; other pages keep it in normal flow. Everything else follows in normal document flow inside a sheet-styled panel: rounded top corners, a short grab bar, a top shadow, white background. The order inside it is "Urai", step controls, then the sidebar content from task 1. The panel is not draggable and not a dialog.
    ✓ at 375 × 667: dragging "Lebar" in the sheet keeps the model visible above it
    ✓ the Step text scrolls with the sheet, under the pinned canvas
    ✓ built HTML has the same content and order as at desktop width
-3. Make the phone detail sheet (`vaul`) non-modal: no overlay and no focus trap, so the page under it stays scrollable and tappable. It closes with its × button, Esc or a tap on empty canvas, as today. The desktop panel does not change.
+3. Make the phone detail sheet (`vaul`) non-modal: no overlay and no focus trap, so the page under it stays scrollable and tappable. It closes with its × button, Esc or a tap on empty canvas, as today. The desktop panel does not change. Known limit: `vaul` 1.1.2 does not pass `modal` to its Radix dialog, so while the sheet is open the page behind it is still `aria-hidden` and Tab stays inside the sheet; pointer, touch and scroll are unaffected.
    ✓ at 375 px with a piece selected, "Bagikan" is reachable and its dialog shows a URL that has `part`
    ✓ tapping another piece while the sheet is open switches the sheet to that piece

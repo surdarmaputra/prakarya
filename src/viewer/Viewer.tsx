@@ -1,10 +1,11 @@
 import { CameraControls, ContactShadows } from '@react-three/drei'
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
 import Callout from './Callout'
+import ExplodeSlider from './ExplodeSlider'
 import { getCardboardMaterial } from './cardboardMaterial'
 import { toMeshes } from './layout'
 import type { MeshInstance } from './layout'
@@ -21,7 +22,7 @@ const TAP_SLOP = 4
 // camera-controls paddings are in scene units, and 1 unit here is 1 m.
 const FRAME_PADDING_RATIO = 0.1
 
-function Scene({ meshes }: { meshes: MeshInstance[] }) {
+function Scene({ pieces, meshes }: { pieces: FitPiece[]; meshes: MeshInstance[] }) {
   const material = useMemo(getCardboardMaterial, [])
   // One faded clone shared by every unselected piece, not one per mesh.
   const fadedMaterial = useMemo(() => {
@@ -42,7 +43,8 @@ function Scene({ meshes }: { meshes: MeshInstance[] }) {
   // Frame the whole model at rest, or the tapped piece once something is selected.
   // The bounding sphere keeps it inside the frustum in any direction, then the orbit
   // gives a three-quarter view (a plain `fitToBox` snaps the camera to the nearest
-  // axis, which shows this open-front model face-on).
+  // axis, which shows this open-front model face-on). Scrubbing `explode` must not
+  // move the camera, so the deps are the selected key and the piece set, not `meshes`.
   useEffect(() => {
     const handle = controls.current
     const group = model.current
@@ -64,7 +66,10 @@ function Scene({ meshes }: { meshes: MeshInstance[] }) {
       void handle.fitToSphere(group, false).then(() => handle.rotateTo(THREE_QUARTER_THETA, THREE_QUARTER_PHI, false))
     }
     invalidate()
-  }, [selectedKey, meshes, invalidate])
+  }, [selectedKey, pieces, invalidate])
+
+  // Exploding repositions every mesh at rest; draw one frame for the new layout.
+  useEffect(() => invalidate(), [meshes, invalidate])
 
   const selected = meshes.find((mesh) => mesh.key === selectedKey)
 
@@ -110,9 +115,10 @@ function Scene({ meshes }: { meshes: MeshInstance[] }) {
   )
 }
 
-/** Client-only R3F canvas for the assembled Fit; loaded through `LazyViewer`. */
+/** Client-only R3F canvas for the Fit, with the "Urai" scrub; loaded through `LazyViewer`. */
 export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
-  const meshes = useMemo(() => toMeshes(pieces), [pieces])
+  const [explode, setExplode] = useState(0)
+  const meshes = useMemo(() => toMeshes(pieces, explode), [pieces, explode])
   const select = useSelection((state) => state.select)
 
   useEffect(() => {
@@ -124,16 +130,19 @@ export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
   }, [select])
 
   return (
-    <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-100">
-      <Canvas
-        frameloop="demand"
-        dpr={[1, 2]}
-        camera={{ fov: 40, near: 0.01, far: 50 }}
-        onPointerMissed={() => select(null)}
-      >
-        <color attach="background" args={['#f5f5f5']} />
-        <Scene meshes={meshes} />
-      </Canvas>
-    </div>
+    <>
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-100">
+        <Canvas
+          frameloop="demand"
+          dpr={[1, 2]}
+          camera={{ fov: 40, near: 0.01, far: 50 }}
+          onPointerMissed={() => select(null)}
+        >
+          <color attach="background" args={['#f5f5f5']} />
+          <Scene pieces={pieces} meshes={meshes} />
+        </Canvas>
+      </div>
+      <ExplodeSlider value={explode} onChange={setExplode} />
+    </>
   )
 }

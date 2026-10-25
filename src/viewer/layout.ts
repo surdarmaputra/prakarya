@@ -23,13 +23,26 @@ function rotate(v: Vec3, [rx, ry, rz]: Vec3): Vec3 {
 }
 
 /**
- * Assembled meshes for the viewer: one per Fit piece × placement. A split
- * piece's centre sits at its Part-local `offset`, rotated into the placement.
+ * Viewer meshes: one per Fit piece × placement. `explode` in [0, 1] lerps each
+ * placement from assembled (0, the layout at rest) to exploded (1). A split
+ * piece's centre sits at its Part-local `offset`, rotated with the placement.
  */
-export function toMeshes(pieces: FitPiece[]): MeshInstance[] {
+export function toMeshes(pieces: FitPiece[], explode = 0): MeshInstance[] {
+  const e = Math.min(1, Math.max(0, explode))
+
   return pieces.flatMap((piece) =>
     piece.placements.map((placement, index) => {
-      const { pos, rot } = placement.assembled
+      const { assembled, exploded } = placement
+      const rot: Vec3 = [
+        assembled.rot[0] + (exploded.rot[0] - assembled.rot[0]) * e,
+        assembled.rot[1] + (exploded.rot[1] - assembled.rot[1]) * e,
+        assembled.rot[2] + (exploded.rot[2] - assembled.rot[2]) * e,
+      ]
+      const pos: Vec3 = [
+        assembled.pos[0] + (exploded.pos[0] - assembled.pos[0]) * e,
+        assembled.pos[1] + (exploded.pos[1] - assembled.pos[1]) * e,
+        assembled.pos[2] + (exploded.pos[2] - assembled.pos[2]) * e,
+      ]
       const offset = rotate(piece.offset, rot)
       return {
         key: `${piece.id}#${index}`,

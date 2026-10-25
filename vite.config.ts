@@ -1,28 +1,36 @@
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import tailwindcss from '@tailwindcss/vite'
 import viteReact from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { robotsFile } from './src/crawl/robots'
 import { ideas } from './src/ideas/index'
+import { resolveSiteUrl } from './src/lib/siteUrl'
 import { ogImages } from './src/og/vitePlugin'
 
-export default defineConfig({
-  server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net', 'pisanggoreng'] },
-  plugins: [
-    tsconfigPaths(),
-    tailwindcss(),
-    tanstackStart({
-      // Dynamic routes are not discovered automatically; list every Idea page explicitly.
-      pages: ideas.map((idea) => ({ path: `/ideas/${idea.slug}` })),
-      prerender: {
-        enabled: true,
-        crawlLinks: true,
-        autoSubfolderIndex: true,
-        failOnError: true,
-      },
-    }),
-    ogImages(),
-    // react's vite plugin must come after start's vite plugin
-    viteReact(),
-  ],
+export default defineConfig(({ mode }) => {
+  const siteUrl = resolveSiteUrl(loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL)
+
+  return {
+    server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net', 'pisanggoreng'] },
+    plugins: [
+      tsconfigPaths(),
+      tailwindcss(),
+      tanstackStart({
+        // Dynamic routes are not discovered automatically; list every Idea page explicitly.
+        pages: ideas.map((idea) => ({ path: `/ideas/${idea.slug}` })),
+        prerender: {
+          enabled: true,
+          crawlLinks: true,
+          autoSubfolderIndex: true,
+          failOnError: true,
+        },
+        sitemap: { enabled: true, host: siteUrl },
+      }),
+      ogImages(),
+      robotsFile(siteUrl),
+      // react's vite plugin must come after start's vite plugin
+      viteReact(),
+    ],
+  }
 })

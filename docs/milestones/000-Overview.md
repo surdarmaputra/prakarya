@@ -47,7 +47,7 @@ Feature specs: [shell](../features/shell.md), [crawl](../features/crawl.md), [vi
 | 1 | - [x] P3-02 Isometric drawing | crawl 1 | D2 | P2-07 (D2 lane) |
 | 2 | - [x] P3-03 OG image at build (adds `@resvg/resvg-js`) | crawl 2 | D2 | P3-02 |
 | 2 | - [ ] P3-04 Idle autorotate | viewer-polish 1 | D1 | P3-01 |
-| 3 | - [ ] P3-05 Sitemap + robots | crawl 3 | D2 | P3-03 |
+| 3 | - [x] P3-05 Sitemap + robots | crawl 3 | D2 | P3-03 |
 | 3 | - [ ] P3-06 No-WebGL drawing | viewer-polish 2 | D1 | P3-01, P3-02 |
 
 Phase exit `[human]`: the shell reads well at 375 px and on a desktop; the pinned canvas stays usable while sliders move; autorotate is smooth and stops on touch; the OG image (attached to the phase-exit comment) is legible as a link-preview thumbnail.

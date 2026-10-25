@@ -20,6 +20,8 @@ export function useSelection(): { selectedKey: string | null; select: (key: stri
       void navigate({
         search: (prev) => ({ ...prev, part: key ?? undefined }),
         replace: true,
+        // The router restores scroll on navigation; a tap must not jump the page.
+        resetScroll: false,
       }),
     [navigate],
   )

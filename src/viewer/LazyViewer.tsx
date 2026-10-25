@@ -41,8 +41,12 @@ function ViewerSurface({ pieces }: { pieces: FitPiece[] }) {
   )
 }
 
-/** The 3D viewer, split into its own chunk and never rendered during prerendering. */
-export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
+/**
+ * Drops a `part` the current Fit cannot draw. It sits inside `ClientOnly`
+ * because during hydration the page still passes the default-Stock pieces
+ * while the URL already holds the real key.
+ */
+function StalePartPrune({ pieces }: { pieces: FitPiece[] }) {
   const { selectedKey, select } = useSelection()
 
   // A Fit can split a piece into `top-1`/`top-2` when the Stock shrinks, which leaves
@@ -52,10 +56,16 @@ export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
     if (selectedKey && !hasMesh(pieces, selectedKey)) select(null)
   }, [pieces, selectedKey, select])
 
+  return null
+}
+
+/** The 3D viewer, split into its own chunk and never rendered during prerendering. */
+export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
   return (
     <div className="relative">
       <ClientOnly fallback={PLACEHOLDER}>
         <ViewerSurface pieces={pieces} />
+        <StalePartPrune pieces={pieces} />
         <DetailPanel pieces={pieces} />
       </ClientOnly>
     </div>

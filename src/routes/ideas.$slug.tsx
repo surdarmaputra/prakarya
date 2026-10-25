@@ -1,0 +1,34 @@
+import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { IdeaPage } from '~/components/idea-page/IdeaPage'
+import { getIdea } from '~/ideas'
+
+export const Route = createFileRoute('/ideas/$slug')({
+  // Only the slug is returned: an Idea holds a `parts` function and cannot be serialized.
+  loader: ({ params }) => {
+    const idea = getIdea(params.slug)
+    if (!idea) throw notFound()
+    return { slug: idea.slug }
+  },
+  notFoundComponent: IdeaNotFound,
+  component: IdeaRoute,
+})
+
+function IdeaRoute() {
+  const { slug } = Route.useParams()
+  const idea = getIdea(slug)!
+  return <IdeaPage idea={idea} />
+}
+
+function IdeaNotFound() {
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-8">
+      <h1 className="text-2xl font-bold text-neutral-900">Ide tidak ditemukan</h1>
+      <p className="mt-3 text-neutral-700">
+        Ide yang kamu cari belum ada di Prakarya.
+      </p>
+      <Link to="/" className="mt-4 inline-block font-medium text-emerald-700 underline">
+        Kembali ke daftar ide
+      </Link>
+    </main>
+  )
+}

@@ -10,7 +10,7 @@ Feature specs: [idea-page](../features/idea-page.md), [fit](../features/fit.md),
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P1-01 Scaffold | idea-page 1; CI script + workflow; shared types; dev port 4310 | S | — |
 | 2 | - [x] P1-02 Seed Idea data | idea-page 2, 3 (registry only) | D1 | P1-01 |
-| 2 | - [ ] P1-03 Stock store + form | stock-input 1, 2 | D2 | P1-01 |
+| 2 | - [x] P1-03 Stock store + form | stock-input 1, 2 | D2 | P1-01 |
 | 3 | - [ ] P1-04 Idea page + Parts table | idea-page 3 (route, 404), 6 | D1 | P1-02 |
 | 3 | - [ ] P1-05 Fit | fit 1–4 | S | P1-02 |
 | 4 | - [ ] P1-06 Meta + JSON-LD | idea-page 4, 5 | D2 | P1-04 |

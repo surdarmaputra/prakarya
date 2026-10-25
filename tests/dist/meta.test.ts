@@ -27,7 +27,9 @@ test('prerenders the idea page head with social, canonical and HowTo tags', () =
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
   expect(canonical).toBe(`${SITE_URL}/ideas/meja-buku`)
   expect(metaContent(html, 'property', 'og:url')).toBe(canonical)
-  expect(metaContent(html, 'property', 'og:image')).toMatch(/^https:\/\//)
+  expect(metaContent(html, 'property', 'og:image')).toBe(`${SITE_URL}/og/meja-buku.png`)
+  expect(metaContent(html, 'property', 'og:image:width')).toBe('1200')
+  expect(metaContent(html, 'property', 'og:image:height')).toBe('630')
   expect(canonical).not.toContain('?')
 })
 
@@ -48,13 +50,20 @@ test('prerenders the home page head with canonical and social tags', () => {
   expect(metaContent(html, 'name', 'description')).not.toBe('')
   expect(metaContent(html, 'property', 'og:title')).toBe('Prakarya')
   expect(metaContent(html, 'property', 'og:url')).toBe(`${SITE_URL}/`)
-  expect(metaContent(html, 'property', 'og:image')).toMatch(/^https:\/\//)
+  expect(metaContent(html, 'property', 'og:image')).toBe(`${SITE_URL}/og/default.png`)
   expect(metaContent(html, 'name', 'twitter:card')).toBe('summary_large_image')
   expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/"/>`)
 })
 
 test('ships a 1200x630 default OG image', () => {
   const png = readFileSync(join(DIST_DIR, 'og/default.png'))
+  expect(png.subarray(1, 4).toString()).toBe('PNG')
+  expect(png.readUInt32BE(16)).toBe(1200)
+  expect(png.readUInt32BE(20)).toBe(630)
+})
+
+test('ships a 1200x630 og image per idea', () => {
+  const png = readFileSync(join(DIST_DIR, 'og/meja-buku.png'))
   expect(png.subarray(1, 4).toString()).toBe('PNG')
   expect(png.readUInt32BE(16)).toBe(1200)
   expect(png.readUInt32BE(20)).toBe(630)

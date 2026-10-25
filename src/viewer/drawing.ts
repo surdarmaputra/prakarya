@@ -130,14 +130,18 @@ export function isometricDrawing(
   }
 }
 
-/** Serialises a Drawing to a standalone SVG: one polygon per face, in order, no whitespace between elements. */
-export function drawingToSvg(drawing: Drawing): string {
-  const { width, height } = drawing
-  const polygons = drawing.faces
+/** The drawing's faces as `<polygon>` elements, in order, with no whitespace between them. */
+export function drawingPolygons(drawing: Drawing): string {
+  return drawing.faces
     .map(
       (face) =>
         `<polygon points="${face.points}" fill="${face.fill}" stroke="${STROKE}" stroke-width="1.5" stroke-linejoin="round"/>`,
     )
     .join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${polygons}</svg>`
+}
+
+/** Serialises a Drawing to a standalone SVG: one polygon per face, in order, no whitespace between elements. */
+export function drawingToSvg(drawing: Drawing): string {
+  const { width, height } = drawing
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${drawingPolygons(drawing)}</svg>`
 }

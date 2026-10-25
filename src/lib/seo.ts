@@ -1,4 +1,5 @@
 import type { Idea, Step } from '~/ideas/types'
+import { OG_HEIGHT, OG_WIDTH } from '~/og/size'
 import { SITE_NAME, SITE_URL } from './site'
 
 type MetaTag =
@@ -29,7 +30,13 @@ export type HowTo = {
   step: HowToStep[]
 }
 
-function pageMeta(title: string, description: string, type: 'article' | 'website', url: string): HeadTags {
+function pageMeta(
+  title: string,
+  description: string,
+  type: 'article' | 'website',
+  url: string,
+  image: string,
+): HeadTags {
   return {
     meta: [
       { title },
@@ -38,7 +45,9 @@ function pageMeta(title: string, description: string, type: 'article' | 'website
       { property: 'og:description', content: description },
       { property: 'og:type', content: type },
       { property: 'og:url', content: url },
-      { property: 'og:image', content: OG_IMAGE },
+      { property: 'og:image', content: image },
+      { property: 'og:image:width', content: String(OG_WIDTH) },
+      { property: 'og:image:height', content: String(OG_HEIGHT) },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [{ rel: 'canonical', href: url }],
@@ -77,6 +86,7 @@ export function ideaMeta(idea: Idea): HeadTags {
     idea.pitch,
     'article',
     `${SITE_URL}/ideas/${idea.slug}`,
+    `${SITE_URL}/og/${idea.slug}.png`,
   )
   tags.scripts = [{ type: 'application/ld+json', children: JSON.stringify(howTo(idea)) }]
   return tags
@@ -88,5 +98,6 @@ export function homeMeta(): HeadTags {
     'Panduan kerajinan kardus bekas: ukuran potongan, langkah, dan model 3D.',
     'website',
     `${SITE_URL}/`,
+    OG_IMAGE,
   )
 }

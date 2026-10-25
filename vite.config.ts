@@ -4,6 +4,7 @@ import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { ideas } from './src/ideas/index'
+import { ogImages } from './src/og/vitePlugin'
 
 export default defineConfig({
   server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net', 'pisanggoreng'] },
@@ -20,6 +21,7 @@ export default defineConfig({
         failOnError: true,
       },
     }),
+    ogImages(),
     // react's vite plugin must come after start's vite plugin
     viteReact(),
   ],

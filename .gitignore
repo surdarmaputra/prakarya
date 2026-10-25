@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.output/
+.tanstack/
+.nitro/
+.vinxi/
+.worktrees/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

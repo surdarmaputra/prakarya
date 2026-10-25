@@ -1,5 +1,5 @@
 import { useHydrated } from '@tanstack/react-router'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { defaultParams } from '~/ideas'
@@ -7,6 +7,7 @@ import type { Idea, ParamValues } from '~/ideas/types'
 import { useStock } from '~/stock/store'
 import { LazyViewer } from '~/viewer/LazyViewer'
 import { FitSummary } from './FitSummary'
+import { ParamSliders } from './ParamSliders'
 import { PartsTable } from './PartsTable'
 import type { PartsRow } from './PartsTable'
 import { ThicknessFromLink } from './ThicknessFromLink'
@@ -24,11 +25,12 @@ function toRow(piece: FitPiece): PartsRow {
 type IdeaPageProps = {
   idea: Idea
   search: { params: ParamValues; t: number | undefined }
+  onParamChange: (key: string, value: number) => Promise<void>
   onClearThickness: () => void
 }
 
 /** Page body for one Idea; the route supplies the parsed URL state. */
-export function IdeaPage({ idea, search, onClearThickness }: IdeaPageProps) {
+export function IdeaPage({ idea, search, onParamChange, onClearThickness }: IdeaPageProps) {
   const stock = useStock((state) => state.stock)
   const hydrated = useHydrated()
 
@@ -41,10 +43,22 @@ export function IdeaPage({ idea, search, onClearThickness }: IdeaPageProps) {
   )
   const t = hydrated ? search.t : undefined
 
-  const f = useMemo(
-    () => fit(idea, params, t === undefined ? stock : { ...stock, thickness: t }),
-    [idea, params, t, stock],
+  // A slider drag keeps its value here until the URL write resolves; otherwise the
+  // thumb would snap back to the old Param for the frame between release and navigate.
+  const [draft, setDraft] = useState<{ key: string; value: number } | null>(null)
+  const requested = useMemo(
+    () => (draft ? { ...params, [draft.key]: draft.value } : params),
+    [params, draft],
   )
+
+  const f = useMemo(
+    () => fit(idea, requested, t === undefined ? stock : { ...stock, thickness: t }),
+    [idea, requested, t, stock],
+  )
+
+  const commitParam = (key: string, value: number) => {
+    void onParamChange(key, value).then(() => setDraft(null))
+  }
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
@@ -54,6 +68,16 @@ export function IdeaPage({ idea, search, onClearThickness }: IdeaPageProps) {
       <div className="mt-6">
         <LazyViewer pieces={f.pieces} />
       </div>
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold text-neutral-900">Ukuran</h2>
+        <ParamSliders
+          params={idea.params}
+          requested={requested}
+          resolved={f.params}
+          onChange={(key, value) => setDraft({ key, value })}
+          onCommit={commitParam}
+        />
+      </section>
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-neutral-900">Daftar bagian</h2>

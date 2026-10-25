@@ -30,6 +30,9 @@ function IdeaRoute() {
     <IdeaPage
       idea={idea}
       search={parseIdeaSearch(idea, search)}
+      onParamChange={(key, value) =>
+        navigate({ search: (prev) => ({ ...prev, [key]: value }), replace: true })
+      }
       onClearThickness={() =>
         navigate({ search: (prev) => ({ ...prev, t: undefined }), replace: true })
       }

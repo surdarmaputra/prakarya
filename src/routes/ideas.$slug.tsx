@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { IdeaPage } from '~/components/idea-page/IdeaPage'
 import { getIdea } from '~/ideas'
+import { parseIdeaSearch, validateIdeaSearch } from '~/ideas/search'
 import { ideaMeta } from '~/lib/seo'
 
 export const Route = createFileRoute('/ideas/$slug')({
+  validateSearch: validateIdeaSearch,
   head: ({ params }) => {
     const idea = getIdea(params.slug)
     return idea ? ideaMeta(idea) : {}
@@ -20,8 +22,19 @@ export const Route = createFileRoute('/ideas/$slug')({
 
 function IdeaRoute() {
   const { slug } = Route.useParams()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   const idea = getIdea(slug)!
-  return <IdeaPage idea={idea} />
+
+  return (
+    <IdeaPage
+      idea={idea}
+      search={parseIdeaSearch(idea, search)}
+      onClearThickness={() =>
+        navigate({ search: (prev) => ({ ...prev, t: undefined }), replace: true })
+      }
+    />
+  )
 }
 
 function IdeaNotFound() {

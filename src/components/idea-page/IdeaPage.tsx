@@ -1,13 +1,15 @@
+import { useHydrated } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { defaultParams } from '~/ideas'
-import type { Idea } from '~/ideas/types'
+import type { Idea, ParamValues } from '~/ideas/types'
 import { useStock } from '~/stock/store'
 import { LazyViewer } from '~/viewer/LazyViewer'
 import { FitSummary } from './FitSummary'
 import { PartsTable } from './PartsTable'
 import type { PartsRow } from './PartsTable'
+import { ThicknessFromLink } from './ThicknessFromLink'
 
 function toRow(piece: FitPiece): PartsRow {
   return {
@@ -19,10 +21,30 @@ function toRow(piece: FitPiece): PartsRow {
   }
 }
 
-/** Page body for one Idea; the route only supplies the data and (from P1-06) the head. */
-export function IdeaPage({ idea }: { idea: Idea }) {
+type IdeaPageProps = {
+  idea: Idea
+  search: { params: ParamValues; t: number | undefined }
+  onClearThickness: () => void
+}
+
+/** Page body for one Idea; the route supplies the parsed URL state. */
+export function IdeaPage({ idea, search, onClearThickness }: IdeaPageProps) {
   const stock = useStock((state) => state.stock)
-  const f = useMemo(() => fit(idea, defaultParams(idea), stock), [idea, stock])
+  const hydrated = useHydrated()
+
+  // The link is applied after hydration, as Stock is, so the first client render
+  // matches the prerendered HTML. `search` is memoised too: a new Params object
+  // on every render would recompute the Fit even when nothing changed.
+  const params = useMemo(
+    () => (hydrated ? search.params : defaultParams(idea)),
+    [hydrated, idea, search],
+  )
+  const t = hydrated ? search.t : undefined
+
+  const f = useMemo(
+    () => fit(idea, params, t === undefined ? stock : { ...stock, thickness: t }),
+    [idea, params, t, stock],
+  )
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
@@ -37,6 +59,7 @@ export function IdeaPage({ idea }: { idea: Idea }) {
           <h2 className="text-lg font-semibold text-neutral-900">Daftar bagian</h2>
           <FitSummary fit={f} />
         </div>
+        {t !== undefined && <ThicknessFromLink t={t} onClear={onClearThickness} />}
         <div className="mt-3">
           <PartsTable rows={f.pieces.map(toRow)} />
         </div>

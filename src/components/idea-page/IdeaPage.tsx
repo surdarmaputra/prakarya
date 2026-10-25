@@ -62,34 +62,38 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-8">
-      <h1 className="text-3xl font-bold tracking-tight text-neutral-900">{idea.name}</h1>
-      <p className="mt-3 text-neutral-700">{idea.pitch}</p>
-      <p className="mt-4 text-sm text-neutral-500">{`Beban maksimal: ${idea.loadRatingKg} kg`}</p>
-      <div className="mt-6">
+    // Phone: the viewer column pins its canvas and hands the rest to the sheet below it;
+    // from 768 px the sidebar takes the left column and the canvas fills the rest.
+    <main className="pinned-canvas md:grid md:h-[calc(100dvh-3.5rem)] md:grid-cols-[360px_1fr]">
+      <div className="md:col-start-2 md:row-start-1 md:flex md:min-h-0 md:flex-col">
         <LazyViewer pieces={f.pieces} steps={idea.steps} />
       </div>
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold text-neutral-900">Ukuran</h2>
-        <ParamSliders
-          params={idea.params}
-          requested={requested}
-          resolved={f.params}
-          onChange={(key, value) => setDraft({ key, value })}
-          onCommit={commitParam}
-        />
-        <ShareLink />
-      </section>
-      <section className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-neutral-900">Daftar bagian</h2>
-          <FitSummary fit={f} />
-        </div>
-        {t !== undefined && <ThicknessFromLink t={t} onClear={onClearThickness} />}
-        <div className="mt-3">
-          <PartsTable rows={f.pieces.map(toRow)} />
-        </div>
-      </section>
+      <div className="relative z-10 bg-white px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-neutral-200">
+        <h1 className="text-3xl font-bold tracking-tight text-neutral-900">{idea.name}</h1>
+        <p className="mt-3 text-neutral-700">{idea.pitch}</p>
+        <p className="mt-4 text-sm text-neutral-500">{`Beban maksimal: ${idea.loadRatingKg} kg`}</p>
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold text-neutral-900">Ukuran</h2>
+          <ParamSliders
+            params={idea.params}
+            requested={requested}
+            resolved={f.params}
+            onChange={(key, value) => setDraft({ key, value })}
+            onCommit={commitParam}
+          />
+          <ShareLink />
+        </section>
+        <section className="mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-neutral-900">Daftar bagian</h2>
+            <FitSummary fit={f} />
+          </div>
+          {t !== undefined && <ThicknessFromLink t={t} onClear={onClearThickness} />}
+          <div className="mt-3">
+            <PartsTable rows={f.pieces.map(toRow)} />
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

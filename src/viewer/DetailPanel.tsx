@@ -82,10 +82,14 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
   }
 
   return (
-    <Drawer.Root open onOpenChange={(next) => (next ? undefined : close())}>
+    // Non-modal: no overlay and no focus trap, so the page (and "Bagikan") stays usable.
+    <Drawer.Root open modal={false} onOpenChange={(next) => (next ? undefined : close())}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-8">
+        <Drawer.Content
+          // Tapping "Bagikan" or a slider is not a reason to deselect the piece.
+          onInteractOutside={(event) => event.preventDefault()}
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-8"
+        >
           <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300" />
           <div className="flex items-start justify-between gap-2">
             <Drawer.Title className="text-base">{title}</Drawer.Title>

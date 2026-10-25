@@ -26,7 +26,10 @@ function RootComponent() {
 
   return (
     <RootDocument>
-      <header className="flex items-center justify-between gap-4 border-b border-neutral-200 px-6 py-3">
+      {/* The Idea page pins its canvas under the header, so there the header must stay put;
+          the sheet's content would otherwise scroll through the 56 px band above the canvas.
+          Every other page keeps the header in normal flow. */}
+      <header className="flex h-14 items-center justify-between gap-4 border-b border-neutral-200 px-6 [body:has(.pinned-canvas)_&]:sticky [body:has(.pinned-canvas)_&]:top-0 [body:has(.pinned-canvas)_&]:z-30 [body:has(.pinned-canvas)_&]:bg-white">
         <Link to="/" className="text-lg font-bold tracking-tight text-neutral-900">
           {SITE_NAME}
         </Link>

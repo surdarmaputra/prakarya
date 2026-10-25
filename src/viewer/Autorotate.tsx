@@ -1,0 +1,86 @@
+import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useRef } from 'react'
+import { AUTOROTATE_IDLE_MS, AUTOROTATE_SPEED, shouldAutorotate } from './autorotate'
+import type { StepView } from './steps'
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+/**
+ * Turns the model slowly around its vertical axis once the Visitor has left it alone
+ * for `AUTOROTATE_IDLE_MS`, and stops on the next input. The Canvas stays on
+ * `frameloop="demand"`: the idle timeout draws the first frame, each rotation frame
+ * draws the next, and nothing is drawn once it stops.
+ */
+export default function Autorotate({
+  selectedKey,
+  explode,
+  step,
+}: {
+  selectedKey: string | null
+  explode: number
+  step: StepView
+}): null {
+  const controls = useThree((state) => state.controls) as CameraControlsImpl | null
+  const gl = useThree((state) => state.gl)
+  const invalidate = useThree((state) => state.invalidate)
+  const lastInput = useRef(performance.now())
+  const idleTimer = useRef<NodeJS.Timeout | undefined>(undefined)
+  const reducedMotion = useRef<MediaQueryList | null>(null)
+
+  // Any input restarts the idle countdown; the timeout itself draws the frame that
+  // starts the turn while the Canvas is not rendering.
+  const markInput = useCallback(() => {
+    lastInput.current = performance.now()
+    clearTimeout(idleTimer.current)
+    idleTimer.current = setTimeout(invalidate, AUTOROTATE_IDLE_MS)
+  }, [invalidate])
+
+  useEffect(() => {
+    markInput()
+
+    const media = window.matchMedia(REDUCED_MOTION_QUERY)
+    reducedMotion.current = media
+
+    const element = gl.domElement
+    element.addEventListener('pointerdown', markInput)
+    element.addEventListener('pointermove', markInput)
+    element.addEventListener('wheel', markInput)
+    window.addEventListener('keydown', markInput)
+    document.addEventListener('visibilitychange', markInput)
+    media.addEventListener('change', markInput)
+
+    return () => {
+      element.removeEventListener('pointerdown', markInput)
+      element.removeEventListener('pointermove', markInput)
+      element.removeEventListener('wheel', markInput)
+      window.removeEventListener('keydown', markInput)
+      document.removeEventListener('visibilitychange', markInput)
+      media.removeEventListener('change', markInput)
+      clearTimeout(idleTimer.current)
+      idleTimer.current = undefined
+    }
+  }, [gl, markInput])
+
+  // A change of explode, Step or selection restarts the countdown too.
+  useEffect(() => {
+    markInput()
+  }, [selectedKey, explode, step, markInput])
+
+  useFrame((_, delta) => {
+    const turning = shouldAutorotate({
+      idleMs: performance.now() - lastInput.current,
+      selected: selectedKey !== null,
+      hidden: document.visibilityState === 'hidden',
+      reducedMotion: reducedMotion.current?.matches ?? false,
+    })
+    if (!turning) return
+
+    // The first frame after a demand-mode pause has a delta of seconds; clamping it
+    // keeps the camera from jumping.
+    void controls?.rotate(AUTOROTATE_SPEED * Math.min(delta, 0.1), 0, false)
+    invalidate()
+  })
+
+  return null
+}

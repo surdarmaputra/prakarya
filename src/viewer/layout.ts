@@ -7,7 +7,7 @@ export type MeshInstance = { key: string; pieceId: string; step: number; size: V
  * Rotates `v` by an XYZ Euler angle in radians, matching three.js' default
  * `Euler` order: R = Rx · Ry · Rz. Kept local so this module stays three-free.
  */
-function rotate(v: Vec3, [rx, ry, rz]: Vec3): Vec3 {
+export function rotate(v: Vec3, [rx, ry, rz]: Vec3): Vec3 {
   const cx = Math.cos(rx)
   const sx = Math.sin(rx)
   const cy = Math.cos(ry)

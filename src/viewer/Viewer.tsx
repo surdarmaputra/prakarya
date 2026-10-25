@@ -4,12 +4,16 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
+import type { Step } from '~/ideas/types'
 import Callout from './Callout'
 import ExplodeSlider from './ExplodeSlider'
+import StepControls from './StepControls'
 import { getCardboardMaterial } from './cardboardMaterial'
 import { toMeshes } from './layout'
 import type { MeshInstance } from './layout'
 import { useSelection } from './selection'
+import { stepVisibility } from './steps'
+import type { StepView } from './steps'
 
 // Three-quarter view: ~40° around Y, ~66° from the top.
 const THREE_QUARTER_THETA = 0.7
@@ -25,11 +29,13 @@ const FRAME_PADDING_RATIO = 0.1
 function Scene({
   pieces,
   meshes,
+  step,
   selectedKey,
   onSelect,
 }: {
   pieces: FitPiece[]
   meshes: MeshInstance[]
+  step: StepView
   selectedKey: string | null
   onSelect: (key: string) => void
 }) {
@@ -39,6 +45,14 @@ function Scene({
     const faded = material.clone()
     faded.transparent = true
     faded.opacity = 0.15
+    faded.depthWrite = false
+    return faded
+  }, [material])
+  // The Step fade is lighter than the selection fade; the selection wins while active.
+  const stepFadedMaterial = useMemo(() => {
+    const faded = material.clone()
+    faded.transparent = true
+    faded.opacity = 0.4
     faded.depthWrite = false
     return faded
   }, [material])
@@ -76,10 +90,13 @@ function Scene({
     invalidate()
   }, [selectedKey, pieces, invalidate])
 
-  // Exploding repositions every mesh at rest; draw one frame for the new layout.
-  useEffect(() => invalidate(), [meshes, invalidate])
+  // Exploding repositions every mesh at rest and a Step change hides or fades some;
+  // draw one frame for the new layout.
+  useEffect(() => invalidate(), [meshes, step, invalidate])
 
-  const selected = meshes.find((mesh) => mesh.key === selectedKey)
+  // Hidden meshes are not drawn at all, so they cannot be tapped either.
+  const visible = meshes.filter((mesh) => stepVisibility(mesh.step, step) !== 'hidden')
+  const selected = visible.find((mesh) => mesh.key === selectedKey)
 
   return (
     <>
@@ -89,7 +106,7 @@ function Scene({
 
       {/* Scene unit is 1 m here, so the mm-sized model shrinks into it. */}
       <group ref={model} scale={0.001}>
-        {meshes.map((mesh) => (
+        {visible.map((mesh) => (
           <mesh
             key={mesh.key}
             ref={(node) => {
@@ -98,7 +115,15 @@ function Scene({
             }}
             position={mesh.pos}
             rotation={mesh.rot}
-            material={selectedKey && selectedKey !== mesh.key ? fadedMaterial : material}
+            material={
+              selectedKey
+                ? selectedKey === mesh.key
+                  ? material
+                  : fadedMaterial
+                : stepVisibility(mesh.step, step) === 'faded'
+                  ? stepFadedMaterial
+                  : material
+            }
             onClick={(event) => {
               if (event.delta > TAP_SLOP) return
               event.stopPropagation()
@@ -123,11 +148,19 @@ function Scene({
   )
 }
 
-/** Client-only R3F canvas for the Fit, with the "Urai" scrub; loaded through `LazyViewer`. */
-export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
+/** Client-only R3F canvas for the Fit, with the "Urai" scrub and Step mode; loaded through `LazyViewer`. */
+export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
   const [explode, setExplode] = useState(0)
+  const [step, setStep] = useState<StepView>('all')
   const meshes = useMemo(() => toMeshes(pieces, explode), [pieces, explode])
   const { selectedKey, select } = useSelection()
+
+  // A Step that hides the selected mesh leaves a key without a mesh: drop it instead.
+  useEffect(() => {
+    if (!selectedKey) return
+    const mesh = meshes.find((candidate) => candidate.key === selectedKey)
+    if (mesh && stepVisibility(mesh.step, step) === 'hidden') select(null)
+  }, [step, meshes, selectedKey, select])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -147,10 +180,11 @@ export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
           onPointerMissed={() => select(null)}
         >
           <color attach="background" args={['#f5f5f5']} />
-          <Scene pieces={pieces} meshes={meshes} selectedKey={selectedKey} onSelect={select} />
+          <Scene pieces={pieces} meshes={meshes} step={step} selectedKey={selectedKey} onSelect={select} />
         </Canvas>
       </div>
       <ExplodeSlider value={explode} onChange={setExplode} />
+      <StepControls steps={steps} value={step} onChange={setStep} />
     </>
   )
 }

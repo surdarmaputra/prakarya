@@ -67,7 +67,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
       <p className="mt-3 text-neutral-700">{idea.pitch}</p>
       <p className="mt-4 text-sm text-neutral-500">{`Beban maksimal: ${idea.loadRatingKg} kg`}</p>
       <div className="mt-6">
-        <LazyViewer pieces={f.pieces} />
+        <LazyViewer pieces={f.pieces} steps={idea.steps} />
       </div>
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-neutral-900">Ukuran</h2>

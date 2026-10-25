@@ -1,7 +1,7 @@
 import type { FitPiece } from '~/fit/types'
 import type { Vec3 } from '~/ideas/types'
 
-export type MeshInstance = { key: string; pieceId: string; size: Vec3; pos: Vec3; rot: Vec3 }
+export type MeshInstance = { key: string; pieceId: string; step: number; size: Vec3; pos: Vec3; rot: Vec3 }
 
 /**
  * Rotates `v` by an XYZ Euler angle in radians, matching three.js' default
@@ -47,6 +47,7 @@ export function toMeshes(pieces: FitPiece[], explode = 0): MeshInstance[] {
       return {
         key: `${piece.id}.${index}`,
         pieceId: piece.id,
+        step: piece.step,
         size: piece.size,
         pos: [pos[0] + offset[0], pos[1] + offset[1], pos[2] + offset[2]] as Vec3,
         rot,

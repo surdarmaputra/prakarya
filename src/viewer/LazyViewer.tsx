@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { PartsTable } from '~/components/idea-page/PartsTable'
 import type { FitPiece } from '~/fit/types'
+import type { Step } from '~/ideas/types'
 import { DetailPanel } from './DetailPanel'
 import { hasMesh, useSelection } from './selection'
 import { hasWebGL } from './webgl'
@@ -20,7 +21,7 @@ function ClientOnly({ fallback, children }: { fallback: ReactNode; children: Rea
 }
 
 /** The Canvas, or the Parts table when this browser cannot create a WebGL context. */
-function ViewerSurface({ pieces }: { pieces: FitPiece[] }) {
+function ViewerSurface({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
   const [webgl] = useState(hasWebGL)
 
   if (!webgl) {
@@ -36,7 +37,7 @@ function ViewerSurface({ pieces }: { pieces: FitPiece[] }) {
 
   return (
     <Suspense fallback={PLACEHOLDER}>
-      <Viewer pieces={pieces} />
+      <Viewer pieces={pieces} steps={steps} />
     </Suspense>
   )
 }
@@ -60,11 +61,11 @@ function StalePartPrune({ pieces }: { pieces: FitPiece[] }) {
 }
 
 /** The 3D viewer, split into its own chunk and never rendered during prerendering. */
-export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
+export function LazyViewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
   return (
     <div className="relative">
       <ClientOnly fallback={PLACEHOLDER}>
-        <ViewerSurface pieces={pieces} />
+        <ViewerSurface pieces={pieces} steps={steps} />
         <StalePartPrune pieces={pieces} />
         <DetailPanel pieces={pieces} />
       </ClientOnly>

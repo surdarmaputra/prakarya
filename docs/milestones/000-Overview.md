@@ -33,12 +33,24 @@ Feature specs: [explore](../features/explore.md), [url-state](../features/url-st
 | 2 | - [x] P2-04 Param sliders | url-state 4 | D2 | P2-01, P2-02 |
 | 3 | - [x] P2-05 Step mode | explore 2 | D1 | P2-02, P2-03 |
 | 3 | - [x] P2-06 Copy-link share | url-state 5 | D2 | P2-04 |
+| 4 | - [ ] P2-07 Share dialog (owner change at phase exit) | url-state 5 | D2 | P2-06 |
 
 Phase exit `[human]`: sliders, explode and step controls usable with a thumb at 375 px; scrubbing smooth on a phone; a copied link opens the same model in another browser.
 
 ## P3 — Polish (slice 3)
 
-Responsive shell polish, idle autorotate, OG image script, sitemap + robots, no-WebGL fallback polish. Specs drafted at P2 exit.
+Feature specs: [shell](../features/shell.md), [crawl](../features/crawl.md), [viewer-polish](../features/viewer-polish.md); [ADR-006](../decisions/adr-006-og-image-build.md). Owner gate: the specs are approved before the first builder starts.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P3-01 Responsive shell | shell 1–3 | D1 | P2-06 |
+| 1 | - [ ] P3-02 Isometric drawing | crawl 1 | D2 | P2-07 (D2 lane) |
+| 2 | - [ ] P3-03 OG image at build (adds `@resvg/resvg-js`) | crawl 2 | D2 | P3-02 |
+| 2 | - [ ] P3-04 Idle autorotate | viewer-polish 1 | D1 | P3-01 |
+| 3 | - [ ] P3-05 Sitemap + robots | crawl 3 | D2 | P3-03 |
+| 3 | - [ ] P3-06 No-WebGL drawing | viewer-polish 2 | D1 | P3-01, P3-02 |
+
+Phase exit `[human]`: the shell reads well at 375 px and on a desktop; the pinned canvas stays usable while sliders move; autorotate is smooth and stops on touch; the OG image (attached to the phase-exit comment) is legible as a link-preview thumbnail.
 
 ## P4 — Content (slice 4)
 

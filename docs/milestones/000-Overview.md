@@ -1,6 +1,6 @@
 # Milestones
 
-Phases follow the slices in [PRODUCT.md](../PRODUCT.md). Tick an item only when it is merged and its ✓ checks pass. Builder: **D1** = Homelab Dipsy Flazz, **D2** = Homelab Dipsy Flazz 2 (opencode), **S** = Homelab Sonny Five, **H** = Homelab Haiku (Claude; critical items and fallback).
+Phases follow the slices in [PRODUCT.md](../PRODUCT.md). Tick an item only when it is merged and its ✓ checks pass. Builder: **D1** = Homelab Dipsy Flazz, **D2** = Homelab Dipsy Flazz 2 (opencode; all new work). **S** = Homelab Sonny Five (Claude), used only for P1-01 and P1-05, which had already started before the switch.
 
 ## P1 — One Idea end to end (slice 1)
 

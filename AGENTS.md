@@ -53,10 +53,10 @@ Run the cheapest check that proves the change, then the full gate once.
 
 ## Quota gate
 
-The Claude agents on this host (lead, Homelab Sonny Five, Homelab Haiku) share one Claude subscription. Pause them at 80 % so the owner keeps the rest. The opencode builders (Homelab Dipsy Flazz 1 and 2) are on a separate subscription and skip this gate.
+The lead (Homelab Opus Five) runs on a Claude subscription. Pause it at 80 % so the owner keeps the rest. The builders, Homelab Dipsy Flazz and Homelab Dipsy Flazz 2, run on a separate opencode subscription and skip this gate.
 
 - `claude-quota` exits `0` when work is allowed, `2` when the 5-hour or 7-day usage is ≥ 80 % (it prints `resume_at`), and `1` when there is no reading (treat as allowed).
-- **Claude builders:** run it at the start of the run and again before `./scripts/ci.sh`. On exit `2`: commit and push work in progress, post one comment **without mentioning anyone** (`Paused: quota <numbers>, resume_at <time>`), set the issue `blocked`, and end the run.
+- **Builders on a Claude model** (only if the owner approves one): run it at the start of the run and again before `./scripts/ci.sh`. On exit `2`: commit and push work in progress, post one comment **without mentioning anyone** (`Paused: quota <numbers>, resume_at <time>`), set the issue `blocked`, and end the run.
 - **Lead:** run it on every wake before assigning, promoting or giving feedback. On exit `2`: start nothing, set a time wakeup on the phase parent for `resume_at` + 5 min, post one comment there mentioning the owner, and end the turn. On resume, set paused children back to `todo` and continue from their pushed branches.
 
 ## Delivery workflow
@@ -64,8 +64,9 @@ The Claude agents on this host (lead, Homelab Sonny Five, Homelab Haiku) share o
 Roles: the **owner** sets goals and approves gates. The **lead** plans, briefs, reviews and merges, following the `work-planning` skill. A **builder** implements one sub-issue per run.
 
 - **Planning:** one parent issue per phase, and one sub-issue per item, sized to one run and one PR. Stages follow the dependencies in `000-Overview.md`.
-- **Parallel lanes:** at most one run per builder agent, at most **two** Claude builder runs at once, and only items that touch disjoint files run in parallel. Most items go to the opencode builders; the Claude builders take the correctness-critical items and act as fallback.
-- **Opencode builder failure** (a run errors or stalls, or two feedback rounds miss): the lead mentions the owner on the phase parent with the issue and what failed, then reassigns the item to a Claude builder.
+- **Builders:** all development goes to Homelab Dipsy Flazz and Homelab Dipsy Flazz 2, the cheaper opencode subscription. Don't assign Claude agents (Homelab Sonny Five, Homelab Haiku) unless the owner asks.
+- **Parallel lanes:** at most one run per builder agent, so two at once, and only items that touch disjoint files run in parallel.
+- **Builder failure** (a run errors or stalls, or two feedback rounds miss): the lead mentions the owner on the phase parent with the issue and what failed. Then it re-briefs narrower or hands the item to the other Dipsy builder.
 - **Builder hand-off, every run:** the first delivery, each feedback fix and each rebase end with a **new top-level comment** on the sub-issue that mentions the lead and gives the PR URL, the head SHA, the `./scripts/ci.sh` summary lines, what changed since the last review, and any doc clarification. Then set `in_review`. A push or a thread reply without that comment does not count as done.
 - **Stuck** (the same error twice, or 30 minutes without progress): push WIP, post the same kind of comment mentioning the lead with what passes, what fails and what you tried, then set `blocked`.
 - **Lead review:**

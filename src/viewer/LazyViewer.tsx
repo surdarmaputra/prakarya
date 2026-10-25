@@ -1,6 +1,10 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { PartsTable } from '~/components/idea-page/PartsTable'
 import type { FitPiece } from '~/fit/types'
+import { DetailPanel } from './DetailPanel'
+import { pieceIdOf, useSelection } from './selection'
+import { hasWebGL } from './webgl'
 
 const Viewer = lazy(() => import('./Viewer'))
 
@@ -15,13 +19,49 @@ function ClientOnly({ fallback, children }: { fallback: ReactNode; children: Rea
   return mounted ? <>{children}</> : <>{fallback}</>
 }
 
+/** The Canvas, or the Parts table when this browser cannot create a WebGL context. */
+function ViewerSurface({ pieces }: { pieces: FitPiece[] }) {
+  const [webgl] = useState(hasWebGL)
+
+  if (!webgl) {
+    return (
+      <div className="rounded-xl bg-neutral-100 p-4">
+        <p className="text-sm text-neutral-600">Perangkat ini tidak mendukung tampilan 3D.</p>
+        <div className="mt-3">
+          <PartsTable rows={pieces} />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <Suspense fallback={PLACEHOLDER}>
+      <Viewer pieces={pieces} />
+    </Suspense>
+  )
+}
+
 /** The 3D viewer, split into its own chunk and never rendered during prerendering. */
 export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
+  const selectedKey = useSelection((state) => state.selectedKey)
+  const select = useSelection((state) => state.select)
+
+  // A Fit can split a piece into `top-1`/`top-2` when the Stock shrinks, which leaves
+  // the selected `top#0` without a mesh: every piece fades and no callout shows.
+  // Drop the selection instead of letting a key outlive its piece.
+  useEffect(() => {
+    if (selectedKey && !pieces.some((piece) => piece.id === pieceIdOf(selectedKey))) select(null)
+  }, [pieces, selectedKey, select])
+
+  // The selection store outlives the page; leaving it set would open the panel on the next Idea.
+  useEffect(() => () => select(null), [select])
+
   return (
-    <ClientOnly fallback={PLACEHOLDER}>
-      <Suspense fallback={PLACEHOLDER}>
-        <Viewer pieces={pieces} />
-      </Suspense>
-    </ClientOnly>
+    <div className="relative">
+      <ClientOnly fallback={PLACEHOLDER}>
+        <ViewerSurface pieces={pieces} />
+        <DetailPanel pieces={pieces} />
+      </ClientOnly>
+    </div>
   )
 }

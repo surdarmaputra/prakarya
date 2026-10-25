@@ -30,8 +30,21 @@ function IdeaRoute() {
     <IdeaPage
       idea={idea}
       search={parseIdeaSearch(idea, search)}
+      onParamChange={(key, value) =>
+        navigate({
+          search: (prev) => ({ ...prev, [key]: value }),
+          replace: true,
+          // A search-only change must not scroll the page back to the top: the
+          // visitor releases a slider in "Ukuran" and keeps reading there.
+          resetScroll: false,
+        })
+      }
       onClearThickness={() =>
-        navigate({ search: (prev) => ({ ...prev, t: undefined }), replace: true })
+        navigate({
+          search: (prev) => ({ ...prev, t: undefined }),
+          replace: true,
+          resetScroll: false,
+        })
       }
     />
   )

@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ideas } from '~/ideas'
+import { homeMeta } from '~/lib/seo'
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({
+  head: () => homeMeta(),
+  component: Home,
+})
 
 function Home() {
   return (

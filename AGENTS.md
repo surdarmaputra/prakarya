@@ -38,7 +38,7 @@ Keep context small. Read by heading, never whole files you don't need.
 
 ## Dev server
 
-- Port **4310** (`strictPort`, host `0.0.0.0`). It is reserved for the persistent dev server, which runs from the canonical checkout as the systemd user unit `prakarya-dev.service` and is reachable over Tailscale at `http://pisanggoreng.tail35f473.ts.net:4310`. Builders never stop or restart it.
+- Port **4310** (`strictPort`, host `0.0.0.0`). It is reserved for the persistent dev server, which runs from the canonical checkout as the systemd user unit `prakarya-dev.service` and is reachable over Tailscale at `http://pisanggoreng.tail35f473.ts.net:4310` or `http://pisanggoreng:4310`. Builders never stop or restart it.
 - For a browser check in a worktree, use `npm run dev -- --port 4311` (or 4312 if 4311 is busy) and stop it before ending the run.
 
 ## Verification

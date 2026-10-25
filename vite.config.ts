@@ -6,7 +6,7 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 import { ideas } from './src/ideas/index'
 
 export default defineConfig({
-  server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net'] },
+  server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net', 'pisanggoreng'] },
   plugins: [
     tsconfigPaths(),
     tailwindcss(),

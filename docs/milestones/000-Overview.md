@@ -23,7 +23,18 @@ Phase exit `[human]`: Idea page readable at 375 px; Stock form usable one-handed
 
 ## P2 — Explore and share (slice 2)
 
-Explode scrub, step mode, Param sliders, URL state, copy-link share. Feature specs are drafted by the lead at P1 exit and approved by the owner.
+Feature specs: [explore](../features/explore.md), [url-state](../features/url-state.md). Owner gate: the specs are approved before the first builder starts.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P2-01 URL Params + thickness | url-state 1, 2 | D2 | P1-08 |
+| 1 | - [ ] P2-02 Explode scrub (adds `@radix-ui/react-slider`) | explore 1 | D1 | P1-10 |
+| 2 | - [ ] P2-03 Selected Part in URL | url-state 3 | D1 | P2-01, P2-02 |
+| 2 | - [ ] P2-04 Param sliders | url-state 4 | D2 | P2-01, P2-02 |
+| 3 | - [ ] P2-05 Step mode | explore 2 | D1 | P2-02, P2-03 |
+| 3 | - [ ] P2-06 Copy-link share | url-state 5 | D2 | P2-04 |
+
+Phase exit `[human]`: sliders, explode and step controls usable with a thumb at 375 px; scrubbing smooth on a phone; a copied link opens the same model in another browser.
 
 ## P3 — Polish (slice 3)
 

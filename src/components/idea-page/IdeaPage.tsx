@@ -10,6 +10,7 @@ import { FitSummary } from './FitSummary'
 import { ParamSliders } from './ParamSliders'
 import { PartsTable } from './PartsTable'
 import type { PartsRow } from './PartsTable'
+import { ShareLink } from './ShareLink'
 import { ThicknessFromLink } from './ThicknessFromLink'
 
 function toRow(piece: FitPiece): PartsRow {
@@ -77,6 +78,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
           onChange={(key, value) => setDraft({ key, value })}
           onCommit={commitParam}
         />
+        <ShareLink />
       </section>
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-2">

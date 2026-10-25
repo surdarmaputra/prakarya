@@ -32,7 +32,7 @@ Feature specs: [explore](../features/explore.md), [url-state](../features/url-st
 | 2 | - [x] P2-03 Selected Part in URL | url-state 3 | D1 | P2-01, P2-02 |
 | 2 | - [x] P2-04 Param sliders | url-state 4 | D2 | P2-01, P2-02 |
 | 3 | - [ ] P2-05 Step mode | explore 2 | D1 | P2-02, P2-03 |
-| 3 | - [ ] P2-06 Copy-link share | url-state 5 | D2 | P2-04 |
+| 3 | - [x] P2-06 Copy-link share | url-state 5 | D2 | P2-04 |
 
 Phase exit `[human]`: sliders, explode and step controls usable with a thumb at 375 px; scrubbing smooth on a phone; a copied link opens the same model in another browser.
 

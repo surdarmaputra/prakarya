@@ -1,8 +1,13 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { IdeaPage } from '~/components/idea-page/IdeaPage'
 import { getIdea } from '~/ideas'
+import { ideaMeta } from '~/lib/seo'
 
 export const Route = createFileRoute('/ideas/$slug')({
+  head: ({ params }) => {
+    const idea = getIdea(params.slug)
+    return idea ? ideaMeta(idea) : {}
+  },
   // Only the slug is returned: an Idea holds a `parts` function and cannot be serialized.
   loader: ({ params }) => {
     const idea = getIdea(params.slug)

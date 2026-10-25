@@ -21,6 +21,6 @@ Stock in the URL, explode or step state in the URL, a thickness control on the I
    ✓ drag Lebar to 800 → URL has `w=800`, top width 800 with default Stock
    ✓ maxSheet [500, 400] and `w=800` → the Lebar slider shows the note with the resolved width
    [human] sliders usable with a thumb at 375 px
-5. Add a "Salin tautan" button that copies `location.href` through the Clipboard API and shows "Tautan disalin" for 2 s. When the Clipboard API is missing or rejects, show the URL in a read-only input, selected, for manual copy.
-   ✓ after moving a slider and selecting a piece, the copied URL opens the same Params and selected piece in a fresh tab
-   ✓ clipboard rejected → the input with the URL appears, no uncaught error
+5. Add a "Bagikan" button that opens a share dialog (Radix Dialog from 768 px, vaul bottom sheet below): title "Bagikan tautan", a read-only input holding `location.href` as read when the dialog opens, and a "Salin tautan" button that copies that URL through the Clipboard API and shows "Tautan disalin" for 2 s. When the Clipboard API is missing or rejects, focus and select the input and show "Salin manual dari kolom di atas". The dialog closes with its × button, Esc or a tap outside.
+   ✓ after moving a slider and selecting a piece, the dialog's input holds a URL that opens the same Params and selected piece in a fresh tab, and "Salin tautan" copies exactly that URL
+   ✓ clipboard rejected → the input is selected, the manual-copy hint shows, no uncaught error

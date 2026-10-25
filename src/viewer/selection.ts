@@ -13,3 +13,11 @@ export const useSelection = create<SelectionState>((set) => ({
   selectedKey: null,
   select: (selectedKey) => set({ selectedKey }),
 }))
+
+/**
+ * The Fit piece behind a mesh key: `top-2#1` is the second placement of piece
+ * `top-2`. The panel and the stale-key prune both work at piece level.
+ */
+export function pieceIdOf(key: string): string {
+  return key.split('#')[0]
+}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { calloutText } from './Callout'
-import { useSelection } from './selection'
+import { pieceIdOf, useSelection } from './selection'
 
 describe('useSelection', () => {
   beforeEach(() => useSelection.getState().select(null))
@@ -27,6 +27,12 @@ describe('useSelection', () => {
     useSelection.getState().select(null)
 
     expect(useSelection.getState().selectedKey).toBeNull()
+  })
+})
+
+describe('pieceIdOf', () => {
+  it('drops the placement index from a mesh key', () => {
+    expect(pieceIdOf('top-2#1')).toBe('top-2')
   })
 })
 

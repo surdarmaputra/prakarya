@@ -44,7 +44,7 @@ Feature specs: [shell](../features/shell.md), [crawl](../features/crawl.md), [vi
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | - [ ] P3-01 Responsive shell | shell 1–3 | D1 | P2-06 |
-| 1 | - [ ] P3-02 Isometric drawing | crawl 1 | D2 | P2-07 (D2 lane) |
+| 1 | - [x] P3-02 Isometric drawing | crawl 1 | D2 | P2-07 (D2 lane) |
 | 2 | - [ ] P3-03 OG image at build (adds `@resvg/resvg-js`) | crawl 2 | D2 | P3-02 |
 | 2 | - [ ] P3-04 Idle autorotate | viewer-polish 1 | D1 | P3-01 |
 | 3 | - [ ] P3-05 Sitemap + robots | crawl 3 | D2 | P3-03 |

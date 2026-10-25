@@ -1,0 +1,59 @@
+# Prakarya — build rules
+
+Client-only web app: DIY guides for reusing household cardboard (kardus). Each Idea shows a 3D model sized to the Visitor's cardboard, with exact Part measurements. UI copy in Bahasa Indonesia.
+
+## Entities (exact names, no synonyms)
+Idea · Param · Part · Step · Stock · Fit · Joint
+Idea has many Param, Part, Step. Part belongs to one Step.
+Fit = fit(Idea, Param values, Stock) → resolved Params, Parts (split pieces included), Joints, FitStatus.
+Joint joins two pieces of a split Part.
+FitStatus: fits | fits-with-joints | too-large
+All dimensions: integer millimetres.
+
+## Always
+- Stack: TanStack Start (React, Vite, TypeScript strict), three + @react-three/fiber v9 + @react-three/drei, default WebGLRenderer, zustand, zod, Tailwind + Radix + vaul, @use-gesture/react, maath/easing, vitest.
+- Build prerenders static HTML for `/` and every `/ideas/$slug`, each with full `head()` meta (title, description, og:*, twitter:card summary_large_image, canonical, JSON-LD HowTo). og:url, canonical and og:image are absolute https URLs from `VITE_SITE_URL`; canonical has no query string.
+- 3D Canvas renders client-only: `<ClientOnly>` + lazy import. Prerendered HTML holds name, pitch, load rating and a Parts table.
+- Each Idea is one file `src/ideas/<slug>.ts`: `{ slug, name, pitch, loadRatingKg, params, parts(p, t), steps }`. `parts()` is pure. Meshes are BoxGeometry from Part size; scene unit 1 = 1 mm, root group scaled 0.001.
+- `fit()` lives in `src/fit/`, is pure, and imports nothing from React, three or browser APIs. Rules: clamp Params to min/max → while a Part doesn't fit maxSheet (two largest dims, either orientation) shrink the largest offending Param by 10 mm, not below min → still oversize: split along longest dim into equal pieces ≤ maxSheet, 50 mm overlap + one Joint per seam → pieces not fitting minSheet get `needsLargeSheet`.
+- Stock in localStorage key `prakarya.stock.v1` (try/catch, defaults on failure). Defaults: minSheet [300, 200], maxSheet [800, 600], thickness 5.
+- Dev server: port 4310 (`strictPort`), bound to all interfaces so it is reachable over Tailscale.
+- Param values, thickness `t` and selected `part` go in URL search params validated by zod; invalid → default. Share = copy current URL.
+- Every displayed measurement comes from Fit.
+- Canvas: `frameloop="demand"`, `dpr={[1,2]}`, one shared cardboard material (canvas-generated, no image file), baked ContactShadows only.
+- Mobile < 768 px: panels become vaul bottom sheets.
+- WebGL unavailable → show the Parts table instead of the Canvas.
+
+## Never
+- accounts, auth, backend, database, server functions, server routes, API routes
+- GLB/GLTF model files or image textures for Parts
+- WebGPU renderer, realtime shadows, physics
+- Stock in the URL
+- user-submitted Ideas, comments, ratings, analytics
+- drag-and-drop Parts, fold animations, box L×W×H input, printable cut template, PWA, English UI, Web Share API sheet, dynamic per-share OG images
+- 2D bin-packing or uniform scaling in Fit
+- entity not listed above
+
+## Features — build in this order, one at a time
+1. Idea page
+   Scaffold; seed Idea `meja-buku` (width 400–900 def 600, depth 250–400 def 300, height 250–450 def 300; parts: top [w, 2t, d] ×1 step 3, side [2t, h−2t, d] ×2 step 1, back [w−4t, h−2t, t] ×1 step 2; exploded pos ≥ 150 mm outward). Route `/ideas/$slug` prerendered with meta, JSON-LD HowTo, Parts table; `/` lists Ideas; unknown slug → 404. og:image = `/og/default.png` for now.
+   verify: build emits `ideas/meja-buku/index.html`, view-source shows og/twitter/canonical/JSON-LD tags, table shows 600 × 300 × 10 without JS, `/ideas/nope` is 404
+   not: 3D, Stock, Fit, URL params, share button, OG generation, sitemap
+
+2. Fit
+   Pure `fit()` per Always rules, with vitest unit tests.
+   verify: `npm test` green; defaults + maxSheet [500,400] → width ≤ 500; maxSheet [300,300] → top split in 2 with 1 Joint, fits-with-joints; maxSheet [200,100] → too-large; minSheet [300,200] → top needsLargeSheet
+   not: UI, sheet count, flute direction
+
+3. Stock input
+   Stock form (popover desktop / bottom sheet mobile), integers, min ≤ max per axis, thickness 2–15; persisted. Idea page computes Fit client-side, shows FitStatus badge (Pas / Pas dengan sambungan / Terlalu besar), Joint count, "perlu kardus besar" badge.
+   verify: values survive reload, invalid min/max blocked, maxSheet [500,400] shrinks table width, no-JS HTML still shows defaults
+   not: Param sliders, URL params, box input
+
+4. Viewer
+   Client-only Canvas, one mesh per Fit piece, CameraControls (rotate, pinch, zoom, pan, fitToBox). Tap piece → focus it, others opacity 0.15, Html callout + dimension lines; detail panel (right desktop / bottom sheet mobile); tap empty or Esc → deselect. WebGL fallback to table.
+   verify: no canvas in built HTML, mesh count = piece count, callout matches Fit size, pinch/rotate on iOS + Android, WebGL off → table
+   not: explode, step mode, autorotate, drag-and-drop, OG screenshots
+
+## If unclear
+Ask. Don't invent a feature to fill the gap.

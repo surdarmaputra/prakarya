@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
 import type { Step } from '~/ideas/types'
+import Autorotate from './Autorotate'
 import Callout from './Callout'
 import ExplodeSlider from './ExplodeSlider'
 import StepControls from './StepControls'
@@ -183,6 +184,7 @@ export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: S
         >
           <color attach="background" args={['#f5f5f5']} />
           <Scene pieces={pieces} meshes={meshes} step={step} selectedKey={selectedKey} onSelect={select} />
+          <Autorotate selectedKey={selectedKey} explode={explode} step={step} />
         </Canvas>
       </div>
       {/* Phone: the sheet starts under the canvas and scrolls up beneath it; from 768 px it is

@@ -45,7 +45,7 @@ export function toMeshes(pieces: FitPiece[], explode = 0): MeshInstance[] {
       ]
       const offset = rotate(piece.offset, rot)
       return {
-        key: `${piece.id}#${index}`,
+        key: `${piece.id}.${index}`,
         pieceId: piece.id,
         size: piece.size,
         pos: [pos[0] + offset[0], pos[1] + offset[1], pos[2] + offset[2]] as Vec3,

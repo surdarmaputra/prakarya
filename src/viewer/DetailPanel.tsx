@@ -48,8 +48,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
  * selected, so prerendered HTML stays unchanged.
  */
 export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
-  const selectedKey = useSelection((state) => state.selectedKey)
-  const select = useSelection((state) => state.select)
+  const { selectedKey, select } = useSelection()
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
   const piece = selectedKey ? pieces.find((candidate) => candidate.id === pieceIdOf(selectedKey)) : undefined

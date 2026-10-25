@@ -22,7 +22,17 @@ const TAP_SLOP = 4
 // camera-controls paddings are in scene units, and 1 unit here is 1 m.
 const FRAME_PADDING_RATIO = 0.1
 
-function Scene({ pieces, meshes }: { pieces: FitPiece[]; meshes: MeshInstance[] }) {
+function Scene({
+  pieces,
+  meshes,
+  selectedKey,
+  onSelect,
+}: {
+  pieces: FitPiece[]
+  meshes: MeshInstance[]
+  selectedKey: string | null
+  onSelect: (key: string) => void
+}) {
   const material = useMemo(getCardboardMaterial, [])
   // One faded clone shared by every unselected piece, not one per mesh.
   const fadedMaterial = useMemo(() => {
@@ -33,8 +43,6 @@ function Scene({ pieces, meshes }: { pieces: FitPiece[]; meshes: MeshInstance[] 
     return faded
   }, [material])
 
-  const selectedKey = useSelection((state) => state.selectedKey)
-  const select = useSelection((state) => state.select)
   const controls = useRef<CameraControlsImpl>(null)
   const model = useRef<Group>(null)
   const meshByKey = useRef(new Map<string, Mesh>())
@@ -94,7 +102,7 @@ function Scene({ pieces, meshes }: { pieces: FitPiece[]; meshes: MeshInstance[] 
             onClick={(event) => {
               if (event.delta > TAP_SLOP) return
               event.stopPropagation()
-              select(mesh.key)
+              onSelect(mesh.key)
             }}
           >
             <boxGeometry args={mesh.size} />
@@ -119,7 +127,7 @@ function Scene({ pieces, meshes }: { pieces: FitPiece[]; meshes: MeshInstance[] 
 export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
   const [explode, setExplode] = useState(0)
   const meshes = useMemo(() => toMeshes(pieces, explode), [pieces, explode])
-  const select = useSelection((state) => state.select)
+  const { selectedKey, select } = useSelection()
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -139,7 +147,7 @@ export default function Viewer({ pieces }: { pieces: FitPiece[] }) {
           onPointerMissed={() => select(null)}
         >
           <color attach="background" args={['#f5f5f5']} />
-          <Scene pieces={pieces} meshes={meshes} />
+          <Scene pieces={pieces} meshes={meshes} selectedKey={selectedKey} onSelect={select} />
         </Canvas>
       </div>
       <ExplodeSlider value={explode} onChange={setExplode} />

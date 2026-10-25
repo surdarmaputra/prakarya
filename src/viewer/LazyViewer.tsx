@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { PartsTable } from '~/components/idea-page/PartsTable'
 import type { FitPiece } from '~/fit/types'
 import { DetailPanel } from './DetailPanel'
-import { pieceIdOf, useSelection } from './selection'
+import { hasMesh, useSelection } from './selection'
 import { hasWebGL } from './webgl'
 
 const Viewer = lazy(() => import('./Viewer'))
@@ -43,18 +43,14 @@ function ViewerSurface({ pieces }: { pieces: FitPiece[] }) {
 
 /** The 3D viewer, split into its own chunk and never rendered during prerendering. */
 export function LazyViewer({ pieces }: { pieces: FitPiece[] }) {
-  const selectedKey = useSelection((state) => state.selectedKey)
-  const select = useSelection((state) => state.select)
+  const { selectedKey, select } = useSelection()
 
   // A Fit can split a piece into `top-1`/`top-2` when the Stock shrinks, which leaves
-  // the selected `top#0` without a mesh: every piece fades and no callout shows.
-  // Drop the selection instead of letting a key outlive its piece.
+  // the selected `top.0` without a mesh: every piece fades and no callout shows.
+  // Drop the selection instead of letting a key outlive its mesh.
   useEffect(() => {
-    if (selectedKey && !pieces.some((piece) => piece.id === pieceIdOf(selectedKey))) select(null)
+    if (selectedKey && !hasMesh(pieces, selectedKey)) select(null)
   }, [pieces, selectedKey, select])
-
-  // The selection store outlives the page; leaving it set would open the panel on the next Idea.
-  useEffect(() => () => select(null), [select])
 
   return (
     <div className="relative">

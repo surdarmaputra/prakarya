@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rotate } from '~/viewer/layout'
-import { defaultParams, ideas } from './index'
+import { catalog, defaultParams } from './index'
 import type { Box, Feature, Idea, ParamValues, Part, Vec3 } from './types'
 
 const EPS = 1e-9
@@ -68,7 +68,7 @@ function contains(outer: Box, inner: Box): boolean {
   return [0, 1, 2].every((axis) => within(span(inner, axis), span(outer, axis)))
 }
 
-const cases = ideas.flatMap((idea) =>
+const cases = catalog.flatMap((idea) =>
   paramSets(idea).flatMap((params) =>
     THICKNESSES.map((thickness) => ({
       idea,

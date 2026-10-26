@@ -93,7 +93,7 @@ Builders ship every new Idea as a draft. P6-02 and P6-03 both add one `catalog` 
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
-| 1 | - [ ] P6-01 Draft registry + Rak Buku | content 1, 2 | D1 | P5-06 |
+| 1 | - [x] P6-01 Draft registry + Rak Buku | content 1, 2 | D1 | P5-06 |
 | 2 | - [ ] P6-02 Kotak Dokumen | content 3 | D1 | P6-01 |
 | 2 | - [ ] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
 | 3 | - [ ] P6-04 Kotak Perkakas | content 5 | D2 | P6-03 |

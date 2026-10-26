@@ -1,10 +1,19 @@
 import { mejaBuku } from './meja-buku'
+import { rakBuku } from './rak-buku'
 import type { Idea, ParamValues } from './types'
 
-export const ideas: Idea[] = [mejaBuku]
+/** Every Idea file, published or draft. */
+export const catalog: Idea[] = [mejaBuku, rakBuku]
+
+/** The slugs the owner has built and load-tested. */
+export const PUBLISHED: ReadonlySet<string> = new Set(['meja-buku'])
+
+/** The home list, prerender pages, OG images and sitemap. */
+export const ideas: Idea[] = catalog.filter((idea) => PUBLISHED.has(idea.slug))
 
 export function getIdea(slug: string): Idea | undefined {
-  return ideas.find((idea) => idea.slug === slug)
+  // The dev server also serves drafts; vite.config.ts imports this module in Node, so read the flag here.
+  return (import.meta.env.DEV ? catalog : ideas).find((idea) => idea.slug === slug)
 }
 
 export function defaultParams(idea: Idea): ParamValues {

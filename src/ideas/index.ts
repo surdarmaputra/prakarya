@@ -6,10 +6,16 @@ import { kotakSnack } from './kotak-snack'
 import type { Idea, ParamValues } from './types'
 
 /** Every Idea file, published or draft. */
-export const catalog: Idea[] = [mejaBuku, rakBuku, kotakSnack, kotakDokumen, kotakPerkakas]
+export const catalog: Idea[] = [mejaBuku, rakBuku, kotakDokumen, kotakSnack, kotakPerkakas]
 
-/** The slugs the owner has built and load-tested. */
-export const PUBLISHED: ReadonlySet<string> = new Set(['meja-buku'])
+/** The slugs the owner has approved for publishing. */
+export const PUBLISHED: ReadonlySet<string> = new Set([
+  'meja-buku',
+  'rak-buku',
+  'kotak-dokumen',
+  'kotak-snack',
+  'kotak-perkakas',
+])
 
 /** The home list, prerender pages, OG images and sitemap. */
 export const ideas: Idea[] = catalog.filter((idea) => PUBLISHED.has(idea.slug))

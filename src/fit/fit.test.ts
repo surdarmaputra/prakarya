@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { defaultParams } from '~/ideas'
 import { mejaBuku } from '~/ideas/meja-buku'
-import { fit, fitsSheet } from './fit'
+import { cutSize, fit, fitsSheet } from './fit'
 import type { Fit, Stock } from './types'
 
 const stock = (overrides: Partial<Stock> = {}): Stock => ({
@@ -56,12 +56,19 @@ describe('fit shrink', () => {
 
   it('never shrinks a Param below its min', () => {
     const result = fit(mejaBuku, { w: 400, d: 400, h: 400 }, stock({ maxSheet: [300, 300] }))
-    expect(result.params).toEqual({ w: 400, d: 300, h: 310 })
+    expect(result.params).toEqual({ w: 400, d: 300, h: 300 })
   })
 })
 
 describe('fit split', () => {
   const small = stock({ maxSheet: [300, 300] })
+
+  it('gives every Part its cut size and layer count on the default sheet', () => {
+    const result = fit(mejaBuku, defaults, stock())
+    expect(piecesOf(result, 'side')[0]).toMatchObject({ cutSize: [10, 300, 300], layers: 2 })
+    expect(piecesOf(result, 'back')[0]).toMatchObject({ cutSize: [560, 290, 5], layers: 1 })
+    expect(piecesOf(result, 'top')[0]).toMatchObject({ cutSize: [600, 10, 300], layers: 2 })
+  })
 
   it('shrinks width to its min, then splits top and back with one Splice each', () => {
     const result = fit(mejaBuku, defaults, small)
@@ -72,6 +79,12 @@ describe('fit split', () => {
       [225, 10, 300],
       [225, 10, 300],
     ])
+    expect(top.map((piece) => piece.cutSize)).toEqual([
+      [225, 10, 300],
+      [225, 10, 300],
+    ])
+    expect(top.map((piece) => piece.features.length)).toEqual([2, 2])
+    expect(top.map((piece) => piece.features.every((feature) => feature.kind === 'slot'))).toEqual([true, true])
     expect(top.map((piece) => piece.id)).toEqual(['top-1', 'top-2'])
     expect(top.map((piece) => [piece.index, piece.of])).toEqual([
       [0, 2],
@@ -80,6 +93,10 @@ describe('fit split', () => {
 
     const back = piecesOf(result, 'back')
     expect(back.map((piece) => piece.size[0])).toEqual([195, 195])
+    expect(back.map((piece) => piece.cutSize[0])).toEqual([205, 205])
+    expect(back.map((piece) => piece.offset[0])).toEqual([-72.5, 72.5])
+    expect(back.map((piece) => piece.features.length)).toEqual([2, 2])
+    expect(back.map((piece) => piece.features.every((feature) => feature.kind === 'tab'))).toEqual([true, true])
 
     expect(result.splices).toEqual([
       { id: 'back-s1', partId: 'back', a: 'back-1', b: 'back-2', overlapMm: 50 },
@@ -108,19 +125,23 @@ describe('fit split', () => {
     const [first, second] = piecesOf(fit(mejaBuku, defaults, small), 'top')
     expect(first.offset).toEqual([-87.5, 0, 0])
     expect(second.offset).toEqual([87.5, 0, 0])
-    const firstEnd = first.offset[0] + first.size[0] / 2
-    const secondStart = second.offset[0] - second.size[0] / 2
+    const firstEnd = first.offset[0] + first.cutSize[0] / 2
+    const secondStart = second.offset[0] - second.cutSize[0] / 2
     expect(firstEnd - secondStart).toBe(50)
   })
 
-  it('uses integer piece sizes whose lengths minus overlaps equal the original', () => {
-    // Odd length: 3 × 100 seams force an uneven integer split.
+  it('uses integer piece cut lengths summing to the Part cut length plus 50 mm per seam', () => {
+    // Odd cut lengths force an uneven integer split.
     const result = fit(mejaBuku, { w: 401, d: 300, h: 300 }, small)
-    const top = piecesOf(result, 'top')
-    const lengths = top.map((piece) => piece.size[0])
-    for (const length of lengths) expect(Number.isInteger(length)).toBe(true)
-    expect(lengths.reduce((sum, length) => sum + length, 0) - 50 * (top.length - 1)).toBe(result.params.w)
-    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThanOrEqual(1)
+    const parts = mejaBuku.parts(result.params, 5)
+    for (const partId of ['top', 'back']) {
+      const part = parts.find((candidate) => candidate.id === partId)!
+      const pieces = piecesOf(result, partId)
+      const lengths = pieces.map((piece) => piece.cutSize[0])
+      for (const length of lengths) expect(Number.isInteger(length)).toBe(true)
+      expect(lengths.reduce((sum, length) => sum + length, 0)).toBe(cutSize(part)[0] + 50 * (pieces.length - 1))
+      expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThanOrEqual(1)
+    }
   })
 
   it('uses the smallest n whose pieces fit', () => {

@@ -14,17 +14,17 @@ const stock = (maxSheet: Stock['maxSheet']): Stock => ({
 const defaults = defaultParams(mejaBuku)
 
 describe('fitSummary', () => {
-  it('labels a Fit with no Joints as Pas', () => {
+  it('labels a Fit with no Splices as Pas', () => {
     expect(fitSummary(fit(mejaBuku, defaults, stock([800, 600])))).toEqual({
       statusLabel: 'Pas',
-      jointCount: 0,
+      spliceCount: 0,
     })
   })
 
-  it('counts one Joint per copy of each split Part', () => {
+  it('counts one Splice per copy of each split Part', () => {
     expect(fitSummary(fit(mejaBuku, defaults, stock([300, 300])))).toEqual({
-      statusLabel: 'Pas dengan sambungan',
-      jointCount: 2,
+      statusLabel: 'Pas dengan sambungan tumpang',
+      spliceCount: 2,
     })
   })
 

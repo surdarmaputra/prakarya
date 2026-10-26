@@ -1,5 +1,5 @@
 import type { Idea, ParamValues, Part, Vec3 } from '~/ideas/types'
-import type { Fit, FitPiece, FitStatus, Joint, Sheet, Stock } from './types'
+import type { Fit, FitPiece, FitStatus, Sheet, Splice, Stock } from './types'
 
 const SHRINK_STEP_MM = 10
 const OVERLAP_MM = 50
@@ -73,12 +73,12 @@ function withAxis(size: Vec3, axis: number, value: number): Vec3 {
   return copy
 }
 
-function splitPart(part: Part, maxSheet: Sheet): { pieces: FitPiece[]; joints: Joint[] } {
+function splitPart(part: Part, maxSheet: Sheet): { pieces: FitPiece[]; splices: Splice[] } {
   const base = { partId: part.id, label: part.label, qty: part.qty, step: part.step, placements: part.placements }
 
   if (fitsSheet(part.size, maxSheet)) {
     const piece: FitPiece = { ...base, id: part.id, size: part.size, offset: [0, 0, 0], index: 0, of: 1, needsLargeSheet: false }
-    return { pieces: [piece], joints: [] }
+    return { pieces: [piece], splices: [] }
   }
 
   const axis = [0, 1, 2].sort((a, b) => part.size[b] - part.size[a] || a - b)[0]
@@ -105,32 +105,32 @@ function splitPart(part: Part, maxSheet: Sheet): { pieces: FitPiece[]; joints: J
     start += len - OVERLAP_MM
   })
 
-  const joints: Joint[] = pieces.slice(1).map((piece, i) => ({
-    id: `${part.id}-j${i + 1}`,
+  const splices: Splice[] = pieces.slice(1).map((piece, i) => ({
+    id: `${part.id}-s${i + 1}`,
     partId: part.id,
     a: pieces[i].id,
     b: piece.id,
     overlapMm: OVERLAP_MM,
   }))
 
-  return { pieces, joints }
+  return { pieces, splices }
 }
 
 export function fit(idea: Idea, params: ParamValues, stock: Stock): Fit {
   const resolved = shrinkToFit(idea, resolveParams(idea, params), stock)
 
   const pieces: FitPiece[] = []
-  const joints: Joint[] = []
+  const splices: Splice[] = []
   for (const part of idea.parts(resolved, stock.thickness)) {
     const split = splitPart(part, stock.maxSheet)
     pieces.push(...split.pieces)
-    joints.push(...split.joints)
+    splices.push(...split.splices)
   }
 
   const marked = pieces.map((piece) => ({ ...piece, needsLargeSheet: !fitsSheet(piece.size, stock.minSheet) }))
 
-  let status: FitStatus = joints.length > 0 ? 'fits-with-joints' : 'fits'
+  let status: FitStatus = splices.length > 0 ? 'fits-with-splices' : 'fits'
   if (marked.some((piece) => !fitsSheet(piece.size, stock.maxSheet))) status = 'too-large'
 
-  return { params: resolved, pieces: marked, joints, status }
+  return { params: resolved, pieces: marked, splices, status }
 }

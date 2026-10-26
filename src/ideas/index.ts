@@ -1,9 +1,10 @@
+import { kotakDokumen } from './kotak-dokumen'
 import { mejaBuku } from './meja-buku'
 import { rakBuku } from './rak-buku'
 import type { Idea, ParamValues } from './types'
 
 /** Every Idea file, published or draft. */
-export const catalog: Idea[] = [mejaBuku, rakBuku]
+export const catalog: Idea[] = [mejaBuku, rakBuku, kotakDokumen]
 
 /** The slugs the owner has built and load-tested. */
 export const PUBLISHED: ReadonlySet<string> = new Set(['meja-buku'])

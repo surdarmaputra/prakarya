@@ -75,7 +75,7 @@ Feature spec: [joints](../features/joints.md); [ADR-007](../decisions/adr-007-pa
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P5-01 Rename Joint → Splice | joints 1 | D1 | P4-01 |
-| 2 | - [ ] P5-02 Joint data + meja-buku Joints | joints 2 | D1 | P5-01 |
+| 2 | - [x] P5-02 Joint data + meja-buku Joints | joints 2 | D1 | P5-01 |
 | 3 | - [ ] P5-03 Fit on cut size | joints 3 | D1 | P5-02 |
 | 3 | - [ ] P5-04 Steps explain their Joints | joints 4 | D2 | P5-02, P4-01, P4-03, P4-04, P4-05 |
 | 4 | - [ ] P5-05 Jointed meshes in the viewer | joints 5 | D1 | P5-03, P5-04 |

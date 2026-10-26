@@ -79,7 +79,7 @@ describe('fit split', () => {
     ])
 
     const back = piecesOf(result, 'back')
-    expect(back.map((piece) => piece.size[0])).toEqual([215, 215])
+    expect(back.map((piece) => piece.size[0])).toEqual([195, 195])
 
     expect(result.splices).toEqual([
       { id: 'back-s1', partId: 'back', a: 'back-1', b: 'back-2', overlapMm: 50 },

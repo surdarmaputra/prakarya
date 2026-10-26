@@ -5,19 +5,19 @@ import type { Fit, FitStatus } from '~/fit/types'
 
 const STATUS_CLASS: Record<FitStatus, string> = {
   fits: 'bg-leaf-100 text-leaf-700',
-  'fits-with-joints': 'bg-sun-100 text-sun-800',
+  'fits-with-splices': 'bg-sun-100 text-sun-800',
   'too-large': 'bg-red-100 text-red-900',
 }
 
 const STATUS_ICON: Record<FitStatus, LucideIcon> = {
   fits: CircleCheck,
-  'fits-with-joints': Puzzle,
+  'fits-with-splices': Puzzle,
   'too-large': CircleAlert,
 }
 
-/** FitStatus badge plus the Joint count when the Fit needs seams. */
+/** FitStatus badge plus the Splice count when the Fit needs seams. */
 export function FitSummary({ fit }: { fit: Fit }) {
-  const { statusLabel, jointCount } = fitSummary(fit)
+  const { statusLabel, spliceCount } = fitSummary(fit)
   const Icon = STATUS_ICON[fit.status]
 
   return (
@@ -26,7 +26,7 @@ export function FitSummary({ fit }: { fit: Fit }) {
         <Icon size={14} />
         {statusLabel}
       </span>
-      {jointCount > 0 && <span className="text-ink-soft">{`${jointCount} sambungan`}</span>}
+      {spliceCount > 0 && <span className="text-ink-soft">{`${spliceCount} sambungan tumpang`}</span>}
     </div>
   )
 }

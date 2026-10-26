@@ -37,7 +37,7 @@ describe('fit shrink', () => {
     const result = fit(mejaBuku, defaults, stock())
     expect(result.params).toEqual(defaults)
     expect(result.status).toBe('fits')
-    expect(result.joints).toEqual([])
+    expect(result.splices).toEqual([])
   })
 
   it('clamps Params to their min and max', () => {
@@ -63,7 +63,7 @@ describe('fit shrink', () => {
 describe('fit split', () => {
   const small = stock({ maxSheet: [300, 300] })
 
-  it('shrinks width to its min, then splits top and back with one Joint each', () => {
+  it('shrinks width to its min, then splits top and back with one Splice each', () => {
     const result = fit(mejaBuku, defaults, small)
     expect(result.params.w).toBe(400)
 
@@ -81,11 +81,11 @@ describe('fit split', () => {
     const back = piecesOf(result, 'back')
     expect(back.map((piece) => piece.size[0])).toEqual([215, 215])
 
-    expect(result.joints).toEqual([
-      { id: 'back-j1', partId: 'back', a: 'back-1', b: 'back-2', overlapMm: 50 },
-      { id: 'top-j1', partId: 'top', a: 'top-1', b: 'top-2', overlapMm: 50 },
+    expect(result.splices).toEqual([
+      { id: 'back-s1', partId: 'back', a: 'back-1', b: 'back-2', overlapMm: 50 },
+      { id: 'top-s1', partId: 'top', a: 'top-1', b: 'top-2', overlapMm: 50 },
     ])
-    expect(result.status).toBe('fits-with-joints')
+    expect(result.status).toBe('fits-with-splices')
   })
 
   it('keeps unsplit Parts as a single piece with Part metadata', () => {
@@ -130,7 +130,7 @@ describe('fit split', () => {
     // [180, 260] forces n=3 on length 400: (400+100)/3 → 167.
     const three = fit(mejaBuku, { w: 400, d: 250, h: 250 }, stock({ maxSheet: [260, 180] }))
     expect(piecesOf(three, 'top')).toHaveLength(3)
-    expect(three.joints.filter((joint) => joint.partId === 'top').map((joint) => joint.id)).toEqual(['top-j1', 'top-j2'])
+    expect(three.splices.filter((splice) => splice.partId === 'top').map((splice) => splice.id)).toEqual(['top-s1', 'top-s2'])
   })
 })
 

@@ -78,3 +78,14 @@ export function getCardboardMaterial(): MeshStandardMaterial {
   })
   return cardboard
 }
+
+let joint: MeshStandardMaterial | undefined
+
+/**
+ * The one material the tabs of a highlighted Joint share: the highlight green at
+ * full opacity, so a tab still reads on a faded piece. Created on first use.
+ */
+export function getJointMaterial(): MeshStandardMaterial {
+  joint ??= new MeshStandardMaterial({ color: '#1f9d87', roughness: 0.9, metalness: 0 })
+  return joint
+}

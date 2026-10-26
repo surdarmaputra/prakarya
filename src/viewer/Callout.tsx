@@ -46,9 +46,10 @@ function DimensionLines({ size }: { size: Vec3 }) {
 
 /**
  * Dimension callout for the selected piece, rendered inside a group placed at
- * the piece centre (mm, the root group's 0.001 scale applies).
+ * the piece centre (mm, the root group's 0.001 scale applies). `center` moves it
+ * onto the cut box, which the piece's tabs push off its body centre.
  */
-export default function Callout({ size }: { size: Vec3 }) {
+export default function Callout({ size, center }: { size: Vec3; center: Vec3 }) {
   const gl = useThree((state) => state.gl)
   // drei's Html appends its label to R3F's event target, which is only connected after the
   // first commit: the re-parent unmounts the label's root while React renders, so the label
@@ -56,13 +57,13 @@ export default function Callout({ size }: { size: Vec3 }) {
   const portal = useMemo(() => ({ current: gl.domElement.parentElement as HTMLElement }), [gl])
 
   return (
-    <>
+    <group position={center}>
       <DimensionLines size={size} />
       <Html portal={portal} position={[0, size[1] / 2 + EDGE_GAP * 2, 0]} center pointerEvents="none">
         <div className="rounded-md bg-card/95 px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink shadow-card ring-2 ring-plum-500">
           {calloutText(size)}
         </div>
       </Html>
-    </>
+    </group>
   )
 }

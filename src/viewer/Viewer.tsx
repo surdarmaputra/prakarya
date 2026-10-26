@@ -1,21 +1,25 @@
 import { CameraControls, ContactShadows, Grid } from '@react-three/drei'
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import type { ThreeEvent } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Mesh, Group } from 'three'
+import type { BufferGeometry, Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
-import type { Joint, Step } from '~/ideas/types'
+import { jointsOfStep } from '~/ideas/joints'
+import type { Box, Joint, Step } from '~/ideas/types'
 import Autorotate from './Autorotate'
 import Callout from './Callout'
 import ExplodeSlider from './ExplodeSlider'
 import StepControls from './StepControls'
 import { CANVAS_FRAME, ViewerLoading } from './ViewerLoading'
-import { getCardboardMaterial } from './cardboardMaterial'
+import { mergeBoxes } from './boxGeometry'
+import { getCardboardMaterial, getJointMaterial } from './cardboardMaterial'
 import { toMeshes } from './layout'
 import type { MeshInstance } from './layout'
 import { laterStage } from './loading'
 import type { LoadStage } from './loading'
-import { useSelection } from './selection'
+import { cutBox, pieceBoxes } from './pieceGeometry'
+import { pieceIdOf, useSelection } from './selection'
 import { stepVisibility } from './steps'
 import type { StepView } from './steps'
 
@@ -29,6 +33,42 @@ const TAP_SLOP = 4
 // Breathing room around a focused piece so it does not sit on the canvas edge:
 // camera-controls paddings are in scene units, and 1 unit here is 1 m.
 const FRAME_PADDING_RATIO = 0.1
+
+type PieceGeometry = { body: BufferGeometry; tabs: Map<string, BufferGeometry> }
+
+/**
+ * Merged, mm-sized geometry per piece id: the body minus its slots, plus one set
+ * of boxes per Joint whose tabs sit on the piece. Rebuilt only when the Fit
+ * changes, and disposed once the pieces it was built from are gone.
+ */
+function usePieceGeometries(pieces: FitPiece[]): Map<string, PieceGeometry> {
+  const geometries = useMemo(() => {
+    const built = new Map<string, PieceGeometry>()
+    for (const piece of pieces) {
+      if (built.has(piece.id)) continue
+      const boxes = pieceBoxes(piece)
+      const tabsByJoint = new Map<string, Box[]>()
+      for (const tab of boxes.tabs) tabsByJoint.set(tab.joint, [...(tabsByJoint.get(tab.joint) ?? []), tab])
+      built.set(piece.id, {
+        body: mergeBoxes(boxes.body),
+        tabs: new Map([...tabsByJoint].map(([joint, tabs]) => [joint, mergeBoxes(tabs)])),
+      })
+    }
+    return built
+  }, [pieces])
+
+  useEffect(
+    () => () => {
+      for (const { body, tabs } of geometries.values()) {
+        body.dispose()
+        for (const geometry of tabs.values()) geometry.dispose()
+      }
+    },
+    [geometries],
+  )
+
+  return geometries
+}
 
 /** Reports the model's first drawn frame, once. The rAF fires after that frame is on screen. */
 function FirstFrame({ onDrawn }: { onDrawn: () => void }) {
@@ -46,12 +86,14 @@ function FirstFrame({ onDrawn }: { onDrawn: () => void }) {
 function Scene({
   pieces,
   meshes,
+  joints,
   step,
   selectedKey,
   onSelect,
 }: {
   pieces: FitPiece[]
   meshes: MeshInstance[]
+  joints: Joint[]
   step: StepView
   selectedKey: string | null
   onSelect: (key: string) => void
@@ -73,6 +115,19 @@ function Scene({
     faded.depthWrite = false
     return faded
   }, [material])
+
+  const jointMaterial = useMemo(getJointMaterial, [])
+  const geometries = usePieceGeometries(pieces)
+  const pieceById = useMemo(() => new Map(pieces.map((piece) => [piece.id, piece])), [pieces])
+  const selectedPiece = selectedKey ? pieceById.get(pieceIdOf(selectedKey)) : undefined
+  // A tapped piece shows every Joint it takes part in; otherwise the current Step's Joints.
+  const highlighted = useMemo(() => {
+    if (selectedPiece) {
+      const partId = selectedPiece.partId
+      return new Set(joints.filter((joint) => joint.a === partId || joint.b === partId).map((joint) => joint.id))
+    }
+    return new Set(typeof step === 'number' ? jointsOfStep(joints, step).map((joint) => joint.id) : [])
+  }, [selectedPiece, joints, step])
 
   const controls = useRef<CameraControlsImpl>(null)
   const model = useRef<Group>(null)
@@ -114,6 +169,7 @@ function Scene({
   // Hidden meshes are not drawn at all, so they cannot be tapped either.
   const visible = meshes.filter((mesh) => stepVisibility(mesh.step, step) !== 'hidden')
   const selected = visible.find((mesh) => mesh.key === selectedKey)
+  const calloutPiece = selected ? pieceById.get(selected.pieceId) : undefined
 
   return (
     <>
@@ -123,37 +179,48 @@ function Scene({
 
       {/* Scene unit is 1 m here, so the mm-sized model shrinks into it. */}
       <group ref={model} scale={0.001}>
-        {visible.map((mesh) => (
-          <mesh
-            key={mesh.key}
-            ref={(node) => {
-              if (node) meshByKey.current.set(mesh.key, node)
-              else meshByKey.current.delete(mesh.key)
-            }}
-            position={mesh.pos}
-            rotation={mesh.rot}
-            material={
-              selectedKey
-                ? selectedKey === mesh.key
-                  ? material
-                  : fadedMaterial
-                : stepVisibility(mesh.step, step) === 'faded'
-                  ? stepFadedMaterial
-                  : material
-            }
-            onClick={(event) => {
-              if (event.delta > TAP_SLOP) return
-              event.stopPropagation()
-              onSelect(mesh.key)
-            }}
-          >
-            <boxGeometry args={mesh.size} />
-          </mesh>
-        ))}
+        {visible.map((mesh) => {
+          const geometry = geometries.get(mesh.pieceId)
+          if (!geometry) return null
+          const bodyMaterial = selectedKey
+            ? selectedKey === mesh.key
+              ? material
+              : fadedMaterial
+            : stepVisibility(mesh.step, step) === 'faded'
+              ? stepFadedMaterial
+              : material
+          const onTap = (event: ThreeEvent<MouseEvent>) => {
+            if (event.delta > TAP_SLOP) return
+            event.stopPropagation()
+            onSelect(mesh.key)
+          }
 
-        {selected ? (
+          return (
+            <group key={mesh.key} position={mesh.pos} rotation={mesh.rot}>
+              <mesh
+                ref={(node) => {
+                  if (node) meshByKey.current.set(mesh.key, node)
+                  else meshByKey.current.delete(mesh.key)
+                }}
+                geometry={geometry.body}
+                material={bodyMaterial}
+                onClick={onTap}
+              />
+              {[...geometry.tabs].map(([joint, tabGeometry]) => (
+                <mesh
+                  key={joint}
+                  geometry={tabGeometry}
+                  material={highlighted.has(joint) ? jointMaterial : bodyMaterial}
+                  onClick={onTap}
+                />
+              ))}
+            </group>
+          )
+        })}
+
+        {selected && calloutPiece ? (
           <group position={selected.pos} rotation={selected.rot}>
-            <Callout size={selected.size} />
+            <Callout size={calloutPiece.cutSize} center={cutBox(calloutPiece).at} />
           </group>
         ) : null}
       </group>
@@ -225,7 +292,7 @@ export default function Viewer({
           onCreated={() => advance('webgl')}
           onPointerMissed={() => select(null)}
         >
-          <Scene pieces={pieces} meshes={meshes} step={step} selectedKey={selectedKey} onSelect={select} />
+          <Scene pieces={pieces} meshes={meshes} joints={joints} step={step} selectedKey={selectedKey} onSelect={select} />
           <FirstFrame onDrawn={() => advance('frame')} />
           <Autorotate selectedKey={selectedKey} explode={explode} step={step} ready={stage === 'frame'} />
         </Canvas>

@@ -95,7 +95,7 @@ Builders ship every new Idea as a draft. P6-02 and P6-03 both add one `catalog` 
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P6-01 Draft registry + Rak Buku | content 1, 2 | D1 | P5-06 |
 | 2 | - [x] P6-02 Kotak Dokumen | content 3 | D1 | P6-01 |
-| 2 | - [ ] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
+| 2 | - [x] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
 | 3 | - [ ] P6-04 Kotak Perkakas | content 5 | D2 | P6-03 |
 
 Published (owner-confirmed): meja-buku. Waiting for the owner's build and load test: rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas.

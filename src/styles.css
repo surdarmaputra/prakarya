@@ -1,1 +1,155 @@
 @import 'tailwindcss';
+
+/*
+ * "Warm craft" (docs/features/polish-2.md): a warm paper ground, kraft browns that
+ * match the 3D cardboard, and four accents with one job each. Components use these
+ * tokens and the classes below, never raw neutral-*, emerald-* or amber-* colours.
+ */
+@theme {
+  /* Ground and text */
+  --color-paper: #fbf7f1;
+  --color-card: #ffffff;
+  --color-ink: #2a211b;
+  --color-ink-soft: #6e6054;
+  --color-line: #e9dfd2;
+
+  /* Kraft: subtle fills, the canvas ground, the cardboard itself */
+  --color-kraft-50: #f8f1e7;
+  --color-kraft-100: #f1e5d4;
+  --color-kraft-300: #dcc29e;
+  --color-kraft-500: #b98a55;
+  --color-kraft-700: #7c5530;
+
+  /* Brand (terracotta): primary actions, slider ranges, focus rings */
+  --color-brand-50: #fff4ed;
+  --color-brand-100: #ffe4d3;
+  --color-brand-500: #e8622c;
+  --color-brand-600: #cf4f1b;
+  --color-brand-700: #a83e14;
+
+  /* Leaf (teal): "Pas", success, the Step card */
+  --color-leaf-100: #d9f2eb;
+  --color-leaf-500: #1f9d87;
+  --color-leaf-700: #136b5c;
+
+  /* Sun (mustard): warnings, "Pas dengan sambungan", "perlu kardus besar" */
+  --color-sun-100: #fff2c9;
+  --color-sun-400: #f4b82c;
+  --color-sun-800: #7a5604;
+
+  /* Plum: the selected piece (callout, dimension lines, detail panel accent) */
+  --color-plum-100: #f1e4f7;
+  --color-plum-500: #8e4fb8;
+  --color-plum-700: #63337f;
+
+  --shadow-card: 0 1px 2px rgb(42 33 27 / 0.06), 0 4px 12px rgb(42 33 27 / 0.06);
+  --shadow-pop: 0 2px 6px rgb(42 33 27 / 0.08), 0 16px 40px rgb(42 33 27 / 0.18);
+  --shadow-sheet: 0 -8px 32px rgb(42 33 27 / 0.2);
+
+  /* Motion: transform and opacity only, 120–240 ms */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 160ms var(--ease-soft);
+  --animate-fade-out: fade-out 120ms ease-in forwards;
+  --animate-pop-in: pop-in 180ms var(--ease-soft);
+  --animate-pop-out: pop-out 120ms ease-in forwards;
+  --animate-slide-in-right: slide-in-right 220ms var(--ease-soft);
+  --animate-float: float 1.6s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* `scale` and `translate` are separate properties, so these never fight Tailwind's
+     translate utilities (the centred dialog) or Radix's popper transform. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      translate: 12px 0;
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -6px;
+    }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-[translate,scale,background-color,border-color,color] duration-150 ease-soft select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-card hover:bg-brand-700;
+  }
+  .btn-secondary {
+    @apply border border-line bg-card text-ink hover:-translate-y-px hover:border-kraft-300 hover:bg-kraft-50;
+  }
+  /* Square 44 px target for an icon-only button; pair with .btn-secondary or alone. */
+  .btn-icon {
+    @apply min-w-11 px-0;
+  }
+
+  .slider-track {
+    @apply relative h-1.5 grow rounded-full bg-kraft-100;
+  }
+  .slider-range {
+    @apply absolute h-full rounded-full bg-brand-500;
+  }
+  .slider-thumb {
+    @apply block h-7 w-7 rounded-full border-2 border-brand-500 bg-card shadow-card transition-[scale] duration-150 ease-soft hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-95;
+  }
+
+  /* Backdrop of a modal dialog or sheet. */
+  .overlay {
+    @apply fixed inset-0 z-40 bg-ink/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in;
+  }
+  /* A bottom sheet floating over the page: lifted by its shadow even without a backdrop. */
+  .sheet {
+    @apply fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t border-line bg-card p-4 pb-8 shadow-sheet;
+  }
+  .grab-bar {
+    @apply mx-auto h-1 w-10 rounded-full bg-kraft-300;
+  }
+
+  /* The ground behind the 3D model, the loading screen and the no-WebGL drawing. */
+  .canvas-ground {
+    background: radial-gradient(120% 90% at 50% 35%, var(--color-card) 0%, var(--color-kraft-50) 60%, var(--color-kraft-100) 100%);
+  }
+}
+
+/* One switch for every animation and transition in the app, including vaul's slide. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -38,4 +38,6 @@ OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/
 1. One Idea end to end: data + Fit, prerendered page with meta, Stock input, basic 3D viewer with tap-to-inspect   ← no accounts, so no tenancy; this slice proves the prerender ↔ client-only 3D seam instead
 2. Explode scrub + step mode, Param sliders, URL state, copy-link share
 3. Responsive shell polish, idle autorotate, OG image script, no-WebGL fallback
-4. Content: 5 Ideas built and tested (meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas)
+4. Polish 2: one lively design style with icons and micro animations, a 3D loading screen with real progress, autorotate 2 s after load, a floor grid, dialogs and sheets that stand out
+5. Part joints: how Parts lock together, shown in the viewer and explained in the Steps
+6. Content: 5 Ideas built and tested (meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas)

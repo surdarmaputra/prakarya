@@ -58,7 +58,7 @@ Feature spec: [polish-2](../features/polish-2.md) (amends [viewer-polish](../fea
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
-| 1 | - [ ] P4-01 Page style + icons | polish-2 1 | D1 | P3-06 |
+| 1 | - [x] P4-01 Page style + icons | polish-2 1 | D1 | P3-06 |
 | 1 | - [x] P4-02 Dialogs and sheets | polish-2 2 | D2 | P3-06 |
 | 2 | - [ ] P4-03 Loading screen + autorotate start | polish-2 3, viewer-polish 1 | D1 | P4-01 |
 | 2 | - [ ] P4-04 Viewer controls | polish-2 4 | D2 | P4-02 |

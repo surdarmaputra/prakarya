@@ -2,7 +2,8 @@ import type { Feature, Idea, ParamValues, Part, Vec3 } from '~/ideas/types'
 import type { Fit, FitPiece, FitStatus, Sheet, Splice, Stock } from './types'
 
 const SHRINK_STEP_MM = 10
-const OVERLAP_MM = 50
+/** The overlap of a Splice: two pieces of a split Part share this much. */
+export const SPLICE_OVERLAP_MM = 50
 const MAX_PIECES = 20
 
 /** True when the two largest dims fit the sheet in either orientation. */
@@ -83,7 +84,7 @@ function shrinkToFit(idea: Idea, params: ParamValues, stock: Stock): ParamValues
 
 /** Near-equal integer piece lengths summing to length + overlap × (n − 1). */
 function pieceLengths(length: number, n: number): number[] {
-  const total = length + OVERLAP_MM * (n - 1)
+  const total = length + SPLICE_OVERLAP_MM * (n - 1)
   const base = Math.floor(total / n)
   const extra = total - base * n
   return Array.from({ length: n }, (_, i) => base + (i < extra ? 1 : 0))
@@ -124,7 +125,7 @@ function splitPart(part: Part, maxSheet: Sheet, thickness: number): { pieces: Fi
   const length = cut[axis]
 
   let n = 2
-  while (n < MAX_PIECES && !fitsSheet(withAxis(cut, axis, Math.ceil((length + OVERLAP_MM * (n - 1)) / n)), maxSheet)) {
+  while (n < MAX_PIECES && !fitsSheet(withAxis(cut, axis, Math.ceil((length + SPLICE_OVERLAP_MM * (n - 1)) / n)), maxSheet)) {
     n++
   }
 
@@ -154,7 +155,7 @@ function splitPart(part: Part, maxSheet: Sheet, thickness: number): { pieces: Fi
       of: n,
       needsLargeSheet: false,
     })
-    start += len - OVERLAP_MM
+    start += len - SPLICE_OVERLAP_MM
   })
 
   const splices: Splice[] = pieces.slice(1).map((piece, i) => ({
@@ -162,7 +163,7 @@ function splitPart(part: Part, maxSheet: Sheet, thickness: number): { pieces: Fi
     partId: part.id,
     a: pieces[i].id,
     b: piece.id,
-    overlapMm: OVERLAP_MM,
+    overlapMm: SPLICE_OVERLAP_MM,
   }))
 
   return { pieces, splices }

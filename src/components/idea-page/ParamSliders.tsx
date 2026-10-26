@@ -23,8 +23,8 @@ export function ParamSliders({ params, requested, resolved, onChange, onCommit }
         return (
           <div key={param.key}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm font-medium text-neutral-700">{param.label}</span>
-              <span className="text-sm tabular-nums text-neutral-900">{`${value} mm`}</span>
+              <span className="text-sm font-medium text-ink">{param.label}</span>
+              <span className="text-sm font-semibold tabular-nums text-ink">{`${value} mm`}</span>
             </div>
             <Slider.Root
               className="relative flex h-11 w-full cursor-pointer touch-none items-center select-none"
@@ -35,20 +35,20 @@ export function ParamSliders({ params, requested, resolved, onChange, onCommit }
               onValueChange={([next]) => onChange(param.key, next)}
               onValueCommit={([next]) => onCommit(param.key, next)}
             >
-              <Slider.Track className="relative h-1.5 grow rounded-full bg-neutral-300">
-                <Slider.Range className="absolute h-full rounded-full bg-neutral-900" />
+              <Slider.Track className="slider-track">
+                <Slider.Range className="slider-range" />
               </Slider.Track>
               <Slider.Thumb
                 aria-label={param.label}
-                className="block h-7 w-7 rounded-full border-2 border-neutral-900 bg-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+                className="slider-thumb"
               />
             </Slider.Root>
-            <div className="flex justify-between text-xs tabular-nums text-neutral-500">
+            <div className="flex justify-between text-xs tabular-nums text-ink-soft">
               <span>{`${param.min} mm`}</span>
               <span>{`${param.max} mm`}</span>
             </div>
             {resolvedValue < value && (
-              <p className="mt-1 text-xs text-neutral-600">
+              <p className="mt-1 text-xs text-ink-soft">
                 {`Disesuaikan ke ${resolvedValue} mm agar muat di kardusmu`}
               </p>
             )}

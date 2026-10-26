@@ -9,7 +9,7 @@ export function PartsTable({ rows }: { rows: PartsRow[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[18rem] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-neutral-300 text-neutral-500">
+          <tr className="border-b border-line text-ink-soft">
             <th scope="col" className="py-2 pr-2 font-medium">
               Bagian
             </th>
@@ -23,17 +23,17 @@ export function PartsTable({ rows }: { rows: PartsRow[] }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-neutral-200 last:border-0">
-              <td className="py-2 pr-2 text-neutral-900">
+            <tr key={row.id} className="border-b border-line last:border-0">
+              <td className="py-2 pr-2 text-ink">
                 {row.label}
                 {row.needsLargeSheet && (
-                  <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                  <span className="ml-2 rounded bg-sun-100 px-1.5 py-0.5 text-xs font-medium text-sun-800">
                     perlu kardus besar
                   </span>
                 )}
               </td>
-              <td className="px-2 py-2 text-right text-neutral-700">{row.qty}</td>
-              <td className="py-2 pl-2 text-right text-neutral-700 tabular-nums">
+              <td className="px-2 py-2 text-right text-ink-soft">{row.qty}</td>
+              <td className="py-2 pl-2 text-right text-ink-soft tabular-nums">
                 {formatSize(row.size)}
               </td>
             </tr>

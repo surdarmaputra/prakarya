@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" font-family="Noto Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a211b"/></marker></defs>
+<polygon points="91.9,90.7 164.4,132.6 158.1,136.3 85.6,94.4" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="85.6,144.1 158.1,186.0 158.1,136.3 85.6,94.4" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="164.4,182.3 158.1,186.0 158.1,136.3 164.4,132.6" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="91.9,90.7 164.4,132.6 158.1,136.3 85.6,94.4" fill="#1f9d87" stroke="#136b5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="125.0,63.7 125.0,108.8" fill="none" stroke="#2a211b" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<polygon points="107.8,14.0 189.4,61.1 142.2,88.4 60.6,41.2" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.6,48.6 142.2,95.7 142.2,88.4 60.6,41.2" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="189.4,68.5 142.2,95.7 142.2,88.4 189.4,61.1" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="160.4" y="141.2" fill="#136b5c" text-anchor="start">lem</text></svg>

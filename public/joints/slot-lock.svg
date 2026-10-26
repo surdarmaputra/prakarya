@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" font-family="Noto Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a211b"/></marker></defs>
+<polygon points="93.2,119.4 161.3,158.7 155.0,162.4 86.9,123.1" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="86.9,146.7 155.0,186.0 155.0,162.4 86.9,123.1" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="161.3,182.3 155.0,186.0 155.0,162.4 161.3,158.7" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="93.2,93.2 124.1,111.0 117.7,114.7 86.9,96.9" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="86.9,123.1 117.7,140.9 117.7,114.7 86.9,96.9" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="124.1,137.2 117.7,140.9 117.7,114.7 124.1,111.0" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="130.4,114.7 161.3,132.5 155.0,136.2 124.1,118.4" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="124.1,144.6 155.0,162.4 155.0,136.2 124.1,118.4" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="161.3,158.7 155.0,162.4 155.0,136.2 161.3,132.5" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="117.7,114.7 117.7,140.9 124.1,144.6 124.1,118.4" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="124.1,95.3 124.1,112.1" fill="none" stroke="#2a211b" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<polygon points="160.4,40.2 166.8,43.9 130.4,64.9 124.1,61.2" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="124.1,87.4 130.4,91.1 130.4,64.9 124.1,61.2" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="166.8,70.1 130.4,91.1 130.4,64.9 166.8,43.9" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="117.7,64.9 124.1,68.5 89.6,88.5 83.2,84.8" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="83.2,111.0 89.6,114.7 89.6,88.5 83.2,84.8" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="124.1,94.8 89.6,114.7 89.6,88.5 124.1,68.5" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="130.4,91.1 130.4,64.9 124.1,68.5 124.1,94.8" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="160.4,14.0 166.8,17.7 89.6,62.2 83.2,58.6" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="83.2,84.8 89.6,88.5 89.6,62.2 83.2,58.6" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="166.8,43.9 89.6,88.5 89.6,62.2 166.8,17.7" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="155.9" y="155.1" fill="#136b5c" text-anchor="start">takik</text><text x="162.2" y="60.1" fill="#136b5c" text-anchor="end">takik</text></svg>

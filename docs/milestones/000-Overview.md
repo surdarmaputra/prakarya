@@ -70,12 +70,22 @@ Phase exit `[human]`: at 375 px and on a desktop the UI reads as one lively, cla
 
 ## P5 — Part joints (slice 5)
 
-Spec on LES-273 (owner gate: an entity change and a new ADR).
+Feature spec: [joints](../features/joints.md); [ADR-007](../decisions/adr-007-part-joints.md). Owner gate: the spec is approved before the first builder starts. P5 shares D1 and D2 with P4; "Depends on" includes the P4 items that own a file the P5 item touches (P4 files list above), and the lead may swap lanes to keep both builders busy.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P5-01 Rename Joint → Splice | joints 1 | D1 | P4-01 |
+| 2 | - [ ] P5-02 Joint data + meja-buku Joints | joints 2 | D1 | P5-01 |
+| 3 | - [ ] P5-03 Fit on cut size | joints 3 | D1 | P5-02 |
+| 3 | - [ ] P5-04 Steps explain their Joints | joints 4 | D2 | P5-02, P4-01, P4-03, P4-04, P4-05 |
+| 4 | - [ ] P5-05 Jointed meshes in the viewer | joints 5 | D1 | P5-03, P5-04 |
+| 4 | - [ ] P5-06 Cut list with layers, tabs and slots | joints 6 | D2 | P5-03, P5-04, P4-02 |
+
+Phase exit `[human]`: meja-buku shows every tab and slot in the viewer (exploded, selected and per Step), each Step says how its Joints are made, and the cut list gives every tab and slot with its position; the owner then cuts and assembles it from the guide alone and load-tests it.
 
 ## P6 — Content (slice 6)
 
-Five Ideas: meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas. Owner gate: each Idea is physically built and load-tested before it is published.
-
+Five Ideas: meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas. Each Idea ships with its Joints per [joints](../features/joints.md). Owner gate: each Idea is physically built and load-tested before it is published.
 ## P7 — Deploy
 
 Netlify static deploy with a 404 → shell rewrite and a real `VITE_SITE_URL`. Owner gate: Netlify account and site settings.

@@ -1,0 +1,11 @@
+# ADR-007: Part joints as tab and slot boxes on each Part; the split overlap becomes Splice
+Status: accepted
+Triggers: joint, splice, tab, slot, notch, lock, glue, tie, feature, cut size, mesh, geometry, boxgeometry, split, layers
+
+Rule: A Joint (how two Parts are fixed: `tab-slot`, `slot-lock`, `glue`, `tie`) is Idea data in `joints`, and its geometry lives on the Parts as `features`: tabs (boxes outside the body against one face, as thick as the Part) and slots (boxes through the full thickness inside the body, a notch when they touch an edge), in Part-local integer mm. Each Idea writes both sides of a Joint, and one test checks for every Idea that each tab sits in its slot when assembled. A Part's cut size is the bounding box of its body and tabs; Fit checks, shrinks and splits on cut size and clips features to each split piece. A piece's mesh is its body minus its slots, decomposed into boxes, plus its tab boxes, merged into one geometry per kind. The 50 mm overlap between split pieces is renamed `Splice`. This amends ADR-003 ("Meshes are `BoxGeometry` from `size`") and the term `Joint` in ADR-005; both stay accepted otherwise.
+
+Why: the owner wants the guide to show how Parts join, preferably with cardboard-only locks. Boxes keep the model generated from one data source (ADR-003), stay three-free and unit-testable, need no new dependency, and leave the assembled outline, the isometric drawing and the OG image unchanged, because every tab sits inside its slot. Writing tabs and slots explicitly keeps each Idea file readable as a cut list, and the mating test catches drift between them. `Joint` takes the owner's meaning because that is how Visitors and builders talk about it; the split overlap is the rarer concept.
+
+Rejected: a CSG library for holes (a new dependency and runtime cost for a few rectangles), `ExtrudeGeometry` from part outlines (needs polygon union for tabs and breaks the box-based drawing and UV mapping), slots as painted markings (no real hole when exploded, wrong after a split), deriving slots from tabs through the placement transforms (hidden math in production code for little saved data), a separate name for the new concept (keeps `Joint` meaning the opposite of what the owner and the UI say)
+
+Reversible: no

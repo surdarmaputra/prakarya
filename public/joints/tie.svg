@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" font-family="Noto Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a211b"/></marker></defs>
+<polygon points="170.7,14.0 181.1,20.1 68.9,84.9 58.4,78.8" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="58.4,173.9 68.9,179.9 68.9,84.9 58.4,78.8" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="181.1,115.1 68.9,179.9 68.9,84.9 181.1,20.1" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="181.1,20.1 191.6,26.1 79.3,90.9 68.9,84.9" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="68.9,179.9 79.3,186.0 79.3,90.9 68.9,84.9" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="191.6,121.2 79.3,186.0 79.3,90.9 191.6,26.1" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="166.2,85.7 166.2,75.4 157.2,80.6 157.2,90.9" fill="#4a3220" stroke="none" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="113.8,116.0 113.8,105.6 104.8,110.8 104.8,121.2" fill="#4a3220" stroke="none" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="161.7,83.1 110.0,113.8" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="136.2,98.7 146.7,78.0 137.7,79.7 136.2,98.7 127.2,89.2 118.3,90.9 136.2,98.7" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="136.2,98.7 140.7,121.2" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="136.2,98.7 130.2,125.5" fill="none" stroke="#1f9d87" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="170.2" y="101.7" fill="#2a211b" text-anchor="start">lubang</text><text x="135.5" y="71.5" fill="#136b5c" text-anchor="middle">tali</text></svg>

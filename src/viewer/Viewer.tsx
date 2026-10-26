@@ -1,7 +1,7 @@
 import { CameraControls, ContactShadows } from '@react-three/drei'
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
-import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
 import type { Step } from '~/ideas/types'
@@ -9,9 +9,12 @@ import Autorotate from './Autorotate'
 import Callout from './Callout'
 import ExplodeSlider from './ExplodeSlider'
 import StepControls from './StepControls'
+import { CANVAS_FRAME, ViewerLoading } from './ViewerLoading'
 import { getCardboardMaterial } from './cardboardMaterial'
 import { toMeshes } from './layout'
 import type { MeshInstance } from './layout'
+import { laterStage } from './loading'
+import type { LoadStage } from './loading'
 import { useSelection } from './selection'
 import { stepVisibility } from './steps'
 import type { StepView } from './steps'
@@ -26,6 +29,19 @@ const TAP_SLOP = 4
 // Breathing room around a focused piece so it does not sit on the canvas edge:
 // camera-controls paddings are in scene units, and 1 unit here is 1 m.
 const FRAME_PADDING_RATIO = 0.1
+
+/** Reports the model's first drawn frame, once. The rAF fires after that frame is on screen. */
+function FirstFrame({ onDrawn }: { onDrawn: () => void }) {
+  const done = useRef(false)
+
+  useFrame(() => {
+    if (done.current) return
+    done.current = true
+    requestAnimationFrame(onDrawn)
+  })
+
+  return null
+}
 
 function Scene({
   pieces,
@@ -153,6 +169,10 @@ function Scene({
 export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
   const [explode, setExplode] = useState(0)
   const [step, setStep] = useState<StepView>('all')
+  // The lazy chunk has resolved once this renders, so the code stage is already reached.
+  const [stage, setStage] = useState<LoadStage>('code')
+  const [overlay, setOverlay] = useState(true)
+  const advance = useCallback((next: LoadStage) => setStage((current) => laterStage(current, next)), [])
   const meshes = useMemo(() => toMeshes(pieces, explode), [pieces, explode])
   const { selectedKey, select } = useSelection()
 
@@ -175,22 +195,33 @@ export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: S
     <>
       {/* Phone: the canvas is pinned under the header, so this spacer keeps its place in the flow. */}
       <div aria-hidden className="h-[45svh] md:hidden" />
-      <div className="fixed inset-x-0 top-14 z-20 h-[45svh] overflow-hidden bg-neutral-100 md:static md:z-auto md:m-4 md:mb-0 md:h-auto md:min-h-0 md:flex-1 md:rounded-xl">
+      <div className={CANVAS_FRAME}>
         <Canvas
           frameloop="demand"
           dpr={[1, 2]}
           camera={{ fov: 40, near: 0.01, far: 50 }}
+          onCreated={() => advance('webgl')}
           onPointerMissed={() => select(null)}
         >
-          <color attach="background" args={['#f5f5f5']} />
           <Scene pieces={pieces} meshes={meshes} step={step} selectedKey={selectedKey} onSelect={select} />
-          <Autorotate selectedKey={selectedKey} explode={explode} step={step} />
+          <FirstFrame onDrawn={() => advance('frame')} />
+          <Autorotate selectedKey={selectedKey} explode={explode} step={step} ready={stage === 'frame'} />
         </Canvas>
+        {overlay ? (
+          <div
+            className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${stage === 'frame' ? 'opacity-0' : 'opacity-100'}`}
+            onTransitionEnd={(event) => {
+              if (event.target === event.currentTarget && stage === 'frame') setOverlay(false)
+            }}
+          >
+            <ViewerLoading stage={stage} />
+          </div>
+        ) : null}
       </div>
       {/* Phone: the sheet starts under the canvas and scrolls up beneath it; from 768 px it is
           the layer that holds the scrubs under the canvas. */}
-      <div className="relative z-10 rounded-t-2xl bg-white px-4 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:rounded-none md:bg-transparent md:shadow-none">
-        <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-neutral-300 md:hidden" />
+      <div className="relative z-10 rounded-t-2xl bg-card px-4 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:rounded-none md:bg-transparent md:shadow-none">
+        <div aria-hidden className="grab-bar mt-2 md:hidden" />
         <ExplodeSlider value={explode} onChange={setExplode} />
         <StepControls steps={steps} value={step} onChange={setStep} />
       </div>

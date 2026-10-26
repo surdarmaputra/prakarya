@@ -27,12 +27,12 @@ export function PartsTable({ rows }: { rows: PartsRow[] }) {
               <td className="py-2 pr-2 text-ink">
                 {row.label}
                 {row.needsLargeSheet && (
-                  <span className="ml-2 rounded bg-sun-100 px-1.5 py-0.5 text-xs font-medium text-sun-800">
+                  <span className="ml-2 inline-block whitespace-nowrap rounded bg-sun-100 px-1.5 py-0.5 text-xs font-medium text-sun-800">
                     perlu kardus besar
                   </span>
                 )}
                 {row.layers > 1 && (
-                  <span className="ml-2 rounded bg-kraft-100 px-1.5 py-0.5 text-xs font-medium text-kraft-700">
+                  <span className="ml-2 inline-block whitespace-nowrap rounded bg-kraft-100 px-1.5 py-0.5 text-xs font-medium text-kraft-700">
                     {`${row.layers} lapis`}
                   </span>
                 )}
@@ -45,7 +45,7 @@ export function PartsTable({ rows }: { rows: PartsRow[] }) {
                 )}
               </td>
               <td className="px-2 py-2 text-right text-ink-soft">{row.qty}</td>
-              <td className="py-2 pl-2 text-right text-ink-soft tabular-nums">
+              <td className="whitespace-nowrap py-2 pl-2 text-right text-ink-soft tabular-nums">
                 {formatSize(row.size)}
               </td>
             </tr>

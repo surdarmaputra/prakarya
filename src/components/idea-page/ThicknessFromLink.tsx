@@ -1,16 +1,14 @@
 /** "Ketebalan dari tautan": the link's `t` overrides the Stock thickness until cleared. */
+import { RotateCcw } from 'lucide-react'
 
 type ThicknessFromLinkProps = { t: number; onClear: () => void }
 
 export function ThicknessFromLink({ t, onClear }: ThicknessFromLinkProps) {
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-kraft-50 px-3 py-2 text-sm text-ink-soft">
       <span>{`Ketebalan dari tautan: ${t} mm`}</span>
-      <button
-        type="button"
-        onClick={onClear}
-        className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-900"
-      >
+      <button type="button" onClick={onClear} className="btn btn-secondary">
+        <RotateCcw size={16} />
         Pakai kardusku
       </button>
     </div>

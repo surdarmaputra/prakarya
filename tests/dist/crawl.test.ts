@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { ideas } from '../../src/ideas/index'
 import { SITE_URL } from '../../src/lib/site'
 import { DIST_DIR } from './paths'
 
@@ -8,7 +9,8 @@ test('sitemap lists the home page and every idea page as absolute urls', () => {
   const xml = readFileSync(join(DIST_DIR, 'sitemap.xml'), 'utf8')
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 
-  expect(locs.sort()).toEqual([`${SITE_URL}/`, `${SITE_URL}/ideas/meja-buku`].sort())
+  const expected = [`${SITE_URL}/`, ...ideas.map((idea) => `${SITE_URL}/ideas/${idea.slug}`)]
+  expect(locs.sort()).toEqual(expected.sort())
   for (const loc of locs) {
     expect(loc.startsWith('https://')).toBe(true)
     expect(loc).not.toContain('?')

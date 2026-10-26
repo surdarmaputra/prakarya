@@ -1,26 +1,9 @@
-import type { Feature, Idea, Joint, Part, ParamValues, Placement, Vec3 } from './types'
+import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
+import type { Idea, Joint, Part, ParamValues, Vec3 } from './types'
 
-const EXPLODE_MM = 150
 const OVERHANG_MM = 20
 const BACK_INSET_MM = 20
 const TAB_MM = 40
-
-const SIGNS = [-1, 1]
-
-function transform(pos: Vec3, offset: Vec3): Placement {
-  return {
-    assembled: { pos, rot: [0, 0, 0] },
-    exploded: { pos: [pos[0] + offset[0], pos[1] + offset[1], pos[2] + offset[2]], rot: [0, 0, 0] },
-  }
-}
-
-function tab(joint: string, at: Vec3, size: Vec3): Feature {
-  return { kind: 'tab', joint, at, size }
-}
-
-function slot(joint: string, at: Vec3, size: Vec3): Feature {
-  return { kind: 'slot', joint, at, size }
-}
 
 function parts(p: ParamValues, t: number): Part[] {
   const w = Math.round(p.w)

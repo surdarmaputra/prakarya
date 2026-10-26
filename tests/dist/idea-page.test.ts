@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import { ideas } from '../../src/ideas/index'
 import { DIST_DIR } from './paths'
 
 test('prerenders the meja-buku idea page with name, load rating and parts', () => {
@@ -21,9 +22,9 @@ test('lists the cut size, layers and tabs and slots of each piece', () => {
   )
 })
 
-test('links every idea from index.html', () => {
+test('links every published idea from index.html', () => {
   const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
-  expect(html).toContain('href="/ideas/meja-buku"')
+  for (const idea of ideas) expect(html).toContain(`href="/ideas/${idea.slug}"`)
 })
 
 test('prerenders the Joints each Step makes with a picture per method', () => {

@@ -1,0 +1,16 @@
+# Deploy (Netlify)
+
+## Scope
+The built `dist/client` folder goes live on Netlify as plain static files (ADR-002). Every prerendered page keeps its own HTML, an unknown URL answers 404 with the app shell, so the client router shows the right "not found" message, and hashed assets are cached for a year. Absolute URLs (canonical, `og:url`, `og:image`, sitemap, robots) come from `VITE_SITE_URL`, which the owner sets in the Netlify environment.
+
+## Not
+Netlify Functions, edge functions, the Netlify TanStack Start adapter or any server runtime, a `/* → /index.html` 200 rewrite (it would answer 200 with the home page for every unknown URL), `NODE_VERSION` in `netlify.toml` (Netlify and GitHub CI both read `.nvmrc`), cache rules for unhashed files (`/og/*`, `/joints/*`, HTML keep Netlify's defaults), deploy-preview-specific site URLs, a custom domain setup in the repo
+
+## Tasks
+1. The build writes `dist/client/404.html`: the app shell (root document and header, no page content) from TanStack Start's SPA shell, `spa: { enabled: true, maskPath: '/?shell', prerender: { outputPath: '/404' } }` in `vite.config.ts`. The mask path carries a query on purpose: Start dedupes prerender pages by path, and a plain `/` would replace `index.html` with the shell. `index.html`, every Idea page and the sitemap stay as they are. The root route gets a `notFoundComponent` in Bahasa Indonesia ("Halaman tidak ditemukan", a line of text and a link back to `/`), styled like the Idea page's `IdeaNotFound`. A static host that serves `404.html` for a missing file then shows "Ide tidak ditemukan" on `/ideas/<unknown>` and "Halaman tidak ditemukan" on any other unknown path.
+   ✓ built output has `404.html` with `lang="id"` and the client entry script, and without any Idea name; `index.html` still lists every Idea; the sitemap has no `404` or `shell` location
+   ✓ browser, `dist/client` served by `npx --yes serve -l 4311 dist/client` (it answers 404 with `404.html`): `/ideas/nope` shows "Ide tidak ditemukan", `/nope` shows "Halaman tidak ditemukan", `/ideas/meja-buku` shows the Idea, no console errors on any of them
+2. Add `netlify.toml` at the repo root: `[build]` with `command = "npm run build"` and `publish = "dist/client"`, and one `[[headers]]` rule for `/assets/*` with `Cache-Control = "public, max-age=31536000, immutable"`. No redirects: Netlify serves `404.html` for a missing file with status 404 on its own. The Node version comes from `.nvmrc`.
+   ✓ dist test: `publish` resolves to `DIST_DIR` (`tests/dist/paths.ts`); the `/assets/*` rule is `immutable` and `dist/client/assets` holds the hashed JS and CSS files; the file has no `[[redirects]]`
+3. `[owner]` Create the Netlify site from `github.com/surdarmaputra/prakarya` (branch `main`; build settings come from `netlify.toml`), choose the production domain, and set `VITE_SITE_URL` to it (https, no trailing slash) in the site's environment variables for builds. Trigger a deploy after setting it: the value is baked in at build time.
+   ✓ `[human]` each Idea page loads on the live URL; `/ideas/nope` shows the 404 page; view-source shows an https canonical and `og:image` on the real domain; `sitemap.xml` lists the five Ideas; a link preview unfurls with the Idea's OG image

@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
-import type { Step } from '~/ideas/types'
+import type { Joint, Step } from '~/ideas/types'
 import Autorotate from './Autorotate'
 import Callout from './Callout'
 import ExplodeSlider from './ExplodeSlider'
@@ -180,7 +180,15 @@ function Scene({
 }
 
 /** Client-only R3F canvas for the Fit, with the "Urai" scrub and Step mode; loaded through `LazyViewer`. */
-export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
+export default function Viewer({
+  pieces,
+  steps,
+  joints,
+}: {
+  pieces: FitPiece[]
+  steps: Step[]
+  joints: Joint[]
+}) {
   const [explode, setExplode] = useState(0)
   const [step, setStep] = useState<StepView>('all')
   // The lazy chunk has resolved once this renders, so the code stage is already reached.
@@ -237,7 +245,7 @@ export default function Viewer({ pieces, steps }: { pieces: FitPiece[]; steps: S
       <div className="relative z-10 rounded-t-2xl bg-card px-4 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:rounded-none md:bg-transparent md:shadow-none">
         <div aria-hidden className="grab-bar mt-2 md:hidden" />
         <ExplodeSlider value={explode} onChange={setExplode} />
-        <StepControls steps={steps} value={step} onChange={setStep} />
+        <StepControls steps={steps} joints={joints} value={step} onChange={setStep} />
       </div>
     </>
   )

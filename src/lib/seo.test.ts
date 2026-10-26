@@ -37,6 +37,14 @@ describe('ideaMeta', () => {
     expect(byKey('description')).toEqual({ name: 'description', content: idea.pitch })
   })
 
+  it('names the Joints a Step makes in the HowTo text', () => {
+    const jsonLd = JSON.parse(ideaMeta(idea).scripts[0].children) as HowTo
+    const sideTop = idea.joints.find((joint) => joint.id === 'side-top')!
+    const step = idea.steps.find((candidate) => candidate.n === sideTop.step)!
+    const jsonLdStep = jsonLd.step.find((candidate) => candidate.position === step.n)!
+    expect(jsonLdStep.text).toBe(`${step.text} Lidah dan celah: ${sideTop.text}`)
+  })
+
   it('embeds one parseable JSON-LD HowTo with at least three steps', () => {
     const { scripts } = ideaMeta(idea)
     expect(scripts).toHaveLength(1)

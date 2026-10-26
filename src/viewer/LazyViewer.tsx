@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { FitPiece } from '~/fit/types'
-import type { Step } from '~/ideas/types'
+import type { Joint, Step } from '~/ideas/types'
 import { DetailPanel } from './DetailPanel'
 import { drawingPolygons, isometricDrawing } from './drawing'
 import { hasMesh, useSelection } from './selection'
@@ -56,14 +56,22 @@ function DrawingFallback({ pieces }: { pieces: FitPiece[] }) {
 }
 
 /** The Canvas, or an isometric drawing when this browser cannot create a WebGL context. */
-function ViewerSurface({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
+function ViewerSurface({
+  pieces,
+  steps,
+  joints,
+}: {
+  pieces: FitPiece[]
+  steps: Step[]
+  joints: Joint[]
+}) {
   const [webgl] = useState(hasWebGL)
 
   if (!webgl) return <DrawingFallback pieces={pieces} />
 
   return (
     <Suspense fallback={<Placeholder stage="hydrated" />}>
-      <Viewer pieces={pieces} steps={steps} />
+      <Viewer pieces={pieces} steps={steps} joints={joints} />
     </Suspense>
   )
 }
@@ -87,12 +95,20 @@ function StalePartPrune({ pieces }: { pieces: FitPiece[] }) {
 }
 
 /** The 3D viewer, split into its own chunk and never rendered during prerendering. */
-export function LazyViewer({ pieces, steps }: { pieces: FitPiece[]; steps: Step[] }) {
+export function LazyViewer({
+  pieces,
+  steps,
+  joints,
+}: {
+  pieces: FitPiece[]
+  steps: Step[]
+  joints: Joint[]
+}) {
   return (
     // From 768 px this fills the viewer column and stacks the canvas above the scrubs.
     <div className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
       <ClientOnly fallback={<Placeholder stage="page" />}>
-        <ViewerSurface pieces={pieces} steps={steps} />
+        <ViewerSurface pieces={pieces} steps={steps} joints={joints} />
         <StalePartPrune pieces={pieces} />
         <DetailPanel pieces={pieces} />
       </ClientOnly>

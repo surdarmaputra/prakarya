@@ -1,10 +1,13 @@
 import { Html, Line } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
+import { useMemo } from 'react'
 import type { Vec3 } from '~/ideas/types'
 import { formatSize } from '~/lib/format'
 
 /** How far the dimension lines sit outside the piece, in mm. */
 const EDGE_GAP = 8
-const LINE_COLOR = '#8a5a2b'
+// plum-500 in styles.css; three cannot read CSS variables.
+const LINE_COLOR = '#8e4fb8'
 
 /** The callout label for a piece: its Fit size, longest side first. */
 export function calloutText(size: Vec3): string {
@@ -46,11 +49,17 @@ function DimensionLines({ size }: { size: Vec3 }) {
  * the piece centre (mm, the root group's 0.001 scale applies).
  */
 export default function Callout({ size }: { size: Vec3 }) {
+  const gl = useThree((state) => state.gl)
+  // drei's Html appends its label to R3F's event target, which is only connected after the
+  // first commit: the re-parent unmounts the label's root while React renders, so the label
+  // never comes back and a shared `?part=` link shows the dimension lines without the size.
+  const portal = useMemo(() => ({ current: gl.domElement.parentElement as HTMLElement }), [gl])
+
   return (
     <>
       <DimensionLines size={size} />
-      <Html position={[0, size[1] / 2 + EDGE_GAP * 2, 0]} center pointerEvents="none">
-        <div className="rounded-md bg-white/90 px-2 py-1 text-xs font-medium whitespace-nowrap text-neutral-800 shadow-sm ring-1 ring-black/5">
+      <Html portal={portal} position={[0, size[1] / 2 + EDGE_GAP * 2, 0]} center pointerEvents="none">
+        <div className="rounded-md bg-card/95 px-2 py-1 text-xs font-semibold whitespace-nowrap text-ink shadow-card ring-2 ring-plum-500">
           {calloutText(size)}
         </div>
       </Html>

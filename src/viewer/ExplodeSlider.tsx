@@ -1,4 +1,5 @@
 import * as Slider from '@radix-ui/react-slider'
+import { Move3d } from 'lucide-react'
 
 /** "Urai" scrub under the viewer: 0 % assembled, 100 % exploded. */
 export default function ExplodeSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -7,7 +8,8 @@ export default function ExplodeSlider({ value, onChange }: { value: number; onCh
   return (
     <div className="mt-3 flex items-center gap-3">
       {/* The slider's own `aria-label` carries the name for assistive tech. */}
-      <span aria-hidden className="text-xs font-medium text-neutral-600">
+      <span aria-hidden className="flex items-center gap-1 text-xs font-medium text-ink-soft">
+        <Move3d size={16} className="text-brand-600" />
         Urai
       </span>
       <Slider.Root
@@ -18,15 +20,12 @@ export default function ExplodeSlider({ value, onChange }: { value: number; onCh
         value={[percent]}
         onValueChange={([next]) => onChange(next / 100)}
       >
-        <Slider.Track className="relative h-1.5 grow rounded-full bg-neutral-300">
-          <Slider.Range className="absolute h-full rounded-full bg-neutral-900" />
+        <Slider.Track className="slider-track">
+          <Slider.Range className="slider-range" />
         </Slider.Track>
-        <Slider.Thumb
-          aria-label="Urai"
-          className="block h-7 w-7 rounded-full border-2 border-neutral-900 bg-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-        />
+        <Slider.Thumb aria-label="Urai" className="slider-thumb" />
       </Slider.Root>
-      <span className="w-12 text-right text-xs tabular-nums text-neutral-600">{`${percent} %`}</span>
+      <span className="w-12 text-right text-xs tabular-nums text-ink-soft">{`${percent} %`}</span>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
+import { Check, Copy, Share2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Drawer } from 'vaul'
 import { useMediaQuery } from '~/lib/useMediaQuery'
@@ -70,10 +71,8 @@ export function ShareLink() {
   }
 
   const trigger = (
-    <button
-      type="button"
-      className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-900"
-    >
+    <button type="button" className="btn btn-secondary">
+      <Share2 size={16} />
       Bagikan
     </button>
   )
@@ -85,18 +84,15 @@ export function ShareLink() {
         readOnly
         aria-label="Tautan halaman"
         value={href}
-        className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900"
+        className="min-h-11 w-full rounded-lg border border-line bg-card px-3 text-sm text-ink"
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-900"
-        >
+        <button type="button" onClick={() => void copy()} className="btn btn-primary">
+          {state === 'copied' ? <Check size={16} /> : <Copy size={16} />}
           Salin tautan
         </button>
         {state !== 'idle' && (
-          <p role="status" className="text-sm text-neutral-600">
+          <p role="status" className={`text-sm ${state === 'copied' ? 'text-leaf-700' : 'text-ink-soft'}`}>
             {state === 'copied' ? 'Tautan disalin' : 'Salin manual dari kolom di atas'}
           </p>
         )}
@@ -110,20 +106,20 @@ export function ShareLink() {
         <Dialog.Root open={open} onOpenChange={handleOpenChange}>
           <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
-            <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-4 shadow-xl">
+            <Dialog.Overlay className="overlay" />
+            <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-card p-5 shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <Dialog.Title className="text-base font-semibold text-neutral-900">{TITLE}</Dialog.Title>
-                  <Dialog.Description className="mt-1 text-sm text-neutral-600">
+                  <Dialog.Title className="text-base font-semibold text-ink">{TITLE}</Dialog.Title>
+                  <Dialog.Description className="mt-1 text-sm text-ink-soft">
                     {DESCRIPTION}
                   </Dialog.Description>
                 </div>
                 <Dialog.Close
                   aria-label="Tutup"
-                  className="-mr-1 -mt-1 flex min-h-11 min-w-11 items-center justify-center rounded-md text-xl text-neutral-500 hover:bg-neutral-100"
+                  className="btn btn-icon -mr-2 -mt-2 text-ink-soft hover:bg-kraft-50"
                 >
-                  ×
+                  <X size={18} />
                 </Dialog.Close>
               </div>
               {body}
@@ -139,11 +135,11 @@ export function ShareLink() {
       <Drawer.Root open={open} onOpenChange={handleOpenChange}>
         <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
         <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40" />
-          <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-8">
-            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300" />
-            <Drawer.Title className="text-base font-semibold text-neutral-900">{TITLE}</Drawer.Title>
-            <Drawer.Description className="mt-1 text-sm text-neutral-600">
+          <Drawer.Overlay className="overlay" />
+          <Drawer.Content className="sheet max-h-[90dvh] overflow-y-auto">
+            <div aria-hidden className="grab-bar mb-3" />
+            <Drawer.Title className="text-base font-semibold text-ink">{TITLE}</Drawer.Title>
+            <Drawer.Description className="mt-1 text-sm text-ink-soft">
               {DESCRIPTION}
             </Drawer.Description>
             {body}

@@ -1,4 +1,5 @@
 import { Drawer } from 'vaul'
+import { X } from 'lucide-react'
 import type { FitPiece } from '~/fit/types'
 import { formatSize } from '~/lib/format'
 import { useMediaQuery } from '~/lib/useMediaQuery'
@@ -11,19 +12,19 @@ function Details({ piece }: { piece: FitPiece }) {
   return (
     <dl className="space-y-2 text-sm">
       <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-neutral-500">Jumlah</dt>
-        <dd className="font-medium text-neutral-900">{piece.qty}</dd>
+        <dt className="text-ink-soft">Jumlah</dt>
+        <dd className="font-medium text-ink">{piece.qty}</dd>
       </div>
       <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-neutral-500">Ukuran</dt>
-        <dd className="font-medium tabular-nums text-neutral-900">{formatSize(piece.size)} mm</dd>
+        <dt className="text-ink-soft">Ukuran</dt>
+        <dd className="font-medium tabular-nums text-ink">{formatSize(piece.size)} mm</dd>
       </div>
       <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-neutral-500">Langkah</dt>
-        <dd className="font-medium text-neutral-900">{piece.step}</dd>
+        <dt className="text-ink-soft">Langkah</dt>
+        <dd className="font-medium text-ink">{piece.step}</dd>
       </div>
       {piece.of > 1 ? (
-        <p className="text-neutral-600">{`Disambung dengan tumpang ${JOINT_OVERLAP_MM} mm`}</p>
+        <p className="text-ink-soft">{`Disambung dengan tumpang ${JOINT_OVERLAP_MM} mm`}</p>
       ) : null}
     </dl>
   )
@@ -35,9 +36,9 @@ function CloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Tutup detail bagian"
-      className="-mr-1 -mt-1 rounded-md px-1.5 text-lg leading-6 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+      className="btn btn-icon -mr-2 -mt-2 text-ink-soft hover:bg-kraft-50"
     >
-      ×
+      <X size={18} />
     </button>
   )
 }
@@ -57,9 +58,9 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
   const close = () => select(null)
   const title = (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="font-semibold text-neutral-900">{piece.label}</span>
+      <span className="rounded-full bg-plum-100 px-2 py-0.5 font-semibold text-plum-700">{piece.label}</span>
       {piece.needsLargeSheet ? (
-        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">perlu kardus besar</span>
+        <span className="rounded-full bg-sun-100 px-2 py-0.5 text-xs font-medium text-sun-800">perlu kardus besar</span>
       ) : null}
     </span>
   )
@@ -68,7 +69,7 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
     return (
       <aside
         aria-label="Detail bagian"
-        className="absolute right-3 top-3 z-10 w-56 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-lg backdrop-blur-sm"
+        className="absolute right-8 top-8 z-10 w-60 rounded-2xl border border-line border-t-[3px] border-t-plum-500 bg-card p-3 shadow-pop animate-slide-in-right"
       >
         <div className="flex items-start justify-between gap-2">
           {title}
@@ -88,14 +89,14 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
         <Drawer.Content
           // Tapping "Bagikan" or a slider is not a reason to deselect the piece.
           onInteractOutside={(event) => event.preventDefault()}
-          className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white p-4 pb-8"
+          className="sheet"
         >
-          <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300" />
+          <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-plum-500" />
           <div className="flex items-start justify-between gap-2">
             <Drawer.Title className="text-base">{title}</Drawer.Title>
             <CloseButton onClick={close} />
           </div>
-          <Drawer.Description className="mt-1 text-sm text-neutral-600">
+          <Drawer.Description className="mt-1 text-sm text-ink-soft">
             Ukuran dan langkah pemasangan bagian ini.
           </Drawer.Description>
           <div className="mt-4">

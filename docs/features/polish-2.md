@@ -49,7 +49,7 @@ Shared classes: `btn` plus `btn-primary` (one per surface: "Simpan", "Salin taut
 **Performance.** `frameloop="demand"`, `dpr={[1,2]}` and baked ContactShadows stay. No `backdrop-blur` on full-screen layers. The icons and styles add no new request to the Idea page.
 
 ## Tasks
-1. **Page style.** Apply Warm craft to the header, the home page and the Idea page sidebar and phone sheet: tokens per the mapping, the icons in the map for the header, load rating, headings, "Bagikan" trigger, FitStatus badges and "Pakai kardusku", `btn-*` for every button, `slider-*` for the Param sliders. Home Idea cards become `bg-card` with `shadow-card` and lift 2 px on hover (`translate`). Text, order and the prerendered content stay the same.
+1. **Page style.** Apply Warm craft to the header, the home page and the Idea page sidebar and phone sheet: tokens per the mapping, the icons in the map for the header, load rating, headings, FitStatus badges and "Pakai kardusku", `btn-*` for every button, `slider-*` for the Param sliders. Home Idea cards become `bg-card` with `shadow-card` and lift 2 px on hover (`translate`). Text, order and the prerendered content stay the same.
    ✓ built HTML still has "Beban maksimal: 5 kg", "600 × 300 × 10" and the h1, pitch, "Ukuran", "Daftar bagian" order
    ✓ no `neutral-`, `emerald-` or `amber-` class remains in the touched files
    ✓ at 375 px and 1280 px every button shows its icon and a press scales it down
@@ -58,7 +58,7 @@ Shared classes: `btn` plus `btn-primary` (one per surface: "Simpan", "Salin taut
    - Phone share and Stock sheets: `overlay` backdrop plus `sheet` and `grab-bar`, so the sheet stands out from the white content sheet behind it.
    - Phone Part detail sheet: stays non-modal with no backdrop ([shell](shell.md) task 3), and becomes a `sheet` with `shadow-sheet`, a `plum-500` grab bar and a `plum-100` piece-name chip, so it reads as a layer above the content sheet.
    - Desktop detail panel: sits 16 px inside the canvas's top-right corner (the canvas has a 16 px margin, so `right-8 top-8` of the viewer column), `shadow-pop`, a 3 px `plum-500` top border and `animate-slide-in-right` when a piece is first selected. It no longer overhangs the canvas edge.
-   - Icons per the map for the close buttons, "Kardus saya", "Salin tautan" and "Simpan"; `btn-primary` for "Salin tautan" and "Simpan".
+   - Icons per the map for the close buttons, "Bagikan" (`Share2`), "Kardus saya", "Salin tautan" and "Simpan"; `btn-primary` for "Salin tautan" and "Simpan".
    ✓ at 1280 px with `?part=top.0`: the panel's top and right edges are 16 px inside the canvas
    ✓ at 375 px: "Bagikan" opens a sheet over a dimmed page; with `?part=top.0` the detail sheet casts a visible shadow on the content sheet and the page under it stays scrollable and tappable
    ✓ opening and closing the share dialog at 1280 px fades the backdrop and pops the card; with reduced motion emulated, both appear at once

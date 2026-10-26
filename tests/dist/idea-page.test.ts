@@ -10,6 +10,17 @@ test('prerenders the meja-buku idea page with name, load rating and parts', () =
   expect(html).toContain('600 × 300 × 10')
 })
 
+test('lists the cut size, layers and tabs and slots of each piece', () => {
+  const html = readFileSync(join(DIST_DIR, 'ideas/meja-buku/index.html'), 'utf8')
+  const parts = html.slice(html.indexOf('Daftar bagian'), html.indexOf('Cara merakit'))
+
+  expect(parts).toContain('300 × 300 × 10')
+  expect(parts).toContain('2 lapis')
+  expect(parts).toContain(
+    '4 celah 10 × 40 mm, 20 mm dari tepi kiri/kanan dan 55 mm dari tepi belakang/depan',
+  )
+})
+
 test('links every idea from index.html', () => {
   const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
   expect(html).toContain('href="/ideas/meja-buku"')
@@ -22,6 +33,8 @@ test('prerenders the Joints each Step makes with a picture per method', () => {
   expect(assembly).toContain('Istilah')
   expect(assembly).toContain('src="/joints/tab-slot.svg"')
   expect(assembly).toContain('alt="Lidah dan celah"')
+  expect(assembly).toContain('src="/joints/layers.svg"')
+  expect(assembly).toContain('alt="Lapis"')
   expect(assembly).toContain(
     'Lidah di tepi satu bagian masuk ke celah di bagian lain dan menahannya tanpa lem.',
   )

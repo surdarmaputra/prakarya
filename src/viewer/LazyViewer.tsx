@@ -110,7 +110,7 @@ export function LazyViewer({
       <ClientOnly fallback={<Placeholder stage="page" />}>
         <ViewerSurface pieces={pieces} steps={steps} joints={joints} />
         <StalePartPrune pieces={pieces} />
-        <DetailPanel pieces={pieces} />
+        <DetailPanel pieces={pieces} joints={joints} />
       </ClientOnly>
     </div>
   )

@@ -79,7 +79,7 @@ Feature spec: [joints](../features/joints.md); [ADR-007](../decisions/adr-007-pa
 | 3 | - [x] P5-03 Fit on cut size | joints 3 | D1 | P5-02 |
 | 3 | - [x] P5-04 Steps explain their Joints | joints 4 | D2 | P5-02, P4-01, P4-03, P4-04, P4-05 |
 | 4 | - [ ] P5-05 Jointed meshes in the viewer | joints 5 | D1 | P5-03, P5-04 |
-| 4 | - [ ] P5-06 Cut list with layers, tabs and slots | joints 6 | D2 | P5-03, P5-04, P4-02 |
+| 4 | - [x] P5-06 Cut list with layers, tabs and slots | joints 6 | D2 | P5-03, P5-04, P4-02 |
 
 Phase exit `[human]`: meja-buku shows every tab and slot in the viewer (exploded, selected and per Step), each Step says how its Joints are made, and the cut list gives every tab and slot with its position; the owner then cuts and assembles it from the guide alone and load-tests it.
 

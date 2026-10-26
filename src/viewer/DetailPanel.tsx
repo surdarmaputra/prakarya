@@ -1,32 +1,65 @@
 import { Drawer } from 'vaul'
 import { X } from 'lucide-react'
+import { cutNotes } from '~/fit/cutNotes'
+import { SPLICE_OVERLAP_MM } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
+import { JOINT_METHOD_LABELS } from '~/ideas/joints'
+import type { Joint } from '~/ideas/types'
 import { formatSize } from '~/lib/format'
 import { useMediaQuery } from '~/lib/useMediaQuery'
 import { pieceIdOf, useSelection } from './selection'
 
-/** The Fit joint overlap, mirrored from `fit.ts`'s `OVERLAP_MM` for the split note. */
-const JOINT_OVERLAP_MM = 50
+function Details({ piece, pieces, joints }: { piece: FitPiece; pieces: FitPiece[]; joints: Joint[] }) {
+  const notes = cutNotes(piece)
+  const pieceJoints = joints.filter((joint) => joint.a === piece.partId || joint.b === piece.partId)
 
-function Details({ piece }: { piece: FitPiece }) {
   return (
-    <dl className="space-y-2 text-sm">
-      <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-ink-soft">Jumlah</dt>
-        <dd className="font-medium text-ink">{piece.qty}</dd>
-      </div>
-      <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-ink-soft">Ukuran</dt>
-        <dd className="font-medium tabular-nums text-ink">{formatSize(piece.size)} mm</dd>
-      </div>
-      <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-ink-soft">Langkah</dt>
-        <dd className="font-medium text-ink">{piece.step}</dd>
-      </div>
+    <div className="space-y-2 text-sm">
+      <dl className="space-y-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink-soft">Jumlah</dt>
+          <dd className="font-medium text-ink">{piece.qty}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink-soft">Ukuran</dt>
+          <dd className="font-medium tabular-nums text-ink">{formatSize(piece.cutSize)} mm</dd>
+        </div>
+        {piece.layers > 1 ? (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-ink-soft">Lapisan</dt>
+            <dd className="font-medium text-ink">{`${piece.layers} lapis`}</dd>
+          </div>
+        ) : null}
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-ink-soft">Langkah</dt>
+          <dd className="font-medium text-ink">{piece.step}</dd>
+        </div>
+      </dl>
       {piece.of > 1 ? (
-        <p className="text-ink-soft">{`Disambung dengan tumpang ${JOINT_OVERLAP_MM} mm`}</p>
+        <p className="text-ink-soft">{`Disambung dengan tumpang ${SPLICE_OVERLAP_MM} mm`}</p>
       ) : null}
-    </dl>
+      {notes.length > 0 ? (
+        <ul className="space-y-0.5 text-xs text-ink-soft">
+          {notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
+      {pieceJoints.length > 0 ? (
+        <div>
+          <p className="text-ink-soft">Sambungan</p>
+          <ul className="mt-0.5 space-y-0.5">
+            {pieceJoints.map((joint) => {
+              const otherId = joint.a === piece.partId ? joint.b : joint.a
+              const otherLabel = pieces.find((candidate) => candidate.partId === otherId)?.label ?? otherId
+              return (
+                <li key={joint.id}>{`${JOINT_METHOD_LABELS[joint.method]} dengan ${otherLabel} · Langkah ${joint.step}`}</li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -48,7 +81,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
  * from 768 px, a vaul bottom sheet below it. Renders nothing while nothing is
  * selected, so prerendered HTML stays unchanged.
  */
-export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
+export function DetailPanel({ pieces, joints }: { pieces: FitPiece[]; joints: Joint[] }) {
   const { selectedKey, select } = useSelection()
   const isDesktop = useMediaQuery('(min-width: 768px)')
 
@@ -76,7 +109,7 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
           <CloseButton onClick={close} />
         </div>
         <div className="mt-2">
-          <Details piece={piece} />
+          <Details piece={piece} pieces={pieces} joints={joints} />
         </div>
       </aside>
     )
@@ -100,7 +133,7 @@ export function DetailPanel({ pieces }: { pieces: FitPiece[] }) {
             Ukuran dan langkah pemasangan bagian ini.
           </Drawer.Description>
           <div className="mt-4">
-            <Details piece={piece} />
+            <Details piece={piece} pieces={pieces} joints={joints} />
           </div>
         </Drawer.Content>
       </Drawer.Portal>

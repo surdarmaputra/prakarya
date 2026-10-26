@@ -1,6 +1,7 @@
 import { useHydrated } from '@tanstack/react-router'
 import { Ruler, Scissors, Weight } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { cutNotes } from '~/fit/cutNotes'
 import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { defaultParams } from '~/ideas'
@@ -20,7 +21,9 @@ function toRow(piece: FitPiece): PartsRow {
     id: piece.id,
     label: piece.of > 1 ? `${piece.label} ${piece.index + 1}/${piece.of}` : piece.label,
     qty: piece.qty,
-    size: piece.size,
+    size: piece.cutSize,
+    layers: piece.layers,
+    notes: cutNotes(piece),
     needsLargeSheet: piece.needsLargeSheet,
   }
 }
@@ -104,7 +107,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
             <PartsTable rows={f.pieces.map(toRow)} />
           </div>
         </section>
-        <AssemblySteps idea={idea} />
+        <AssemblySteps idea={idea} fit={f} />
       </div>
     </main>
   )

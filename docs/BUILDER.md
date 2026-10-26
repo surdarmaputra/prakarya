@@ -11,7 +11,7 @@ FitStatus: fits | fits-with-joints | too-large
 All dimensions: integer millimetres.
 
 ## Always
-- Stack: TanStack Start (React, Vite, TypeScript strict), three + @react-three/fiber v9 + @react-three/drei, default WebGLRenderer, zustand, zod, Tailwind + Radix + vaul, @use-gesture/react, maath/easing, vitest.
+- Stack: TanStack Start (React, Vite, TypeScript strict), three + @react-three/fiber v9 + @react-three/drei, default WebGLRenderer, zustand, zod, Tailwind + Radix + vaul, lucide-react icons, @use-gesture/react, maath/easing, vitest.
 - Build prerenders static HTML for `/` and every `/ideas/$slug`, each with full `head()` meta (title, description, og:*, twitter:card summary_large_image, canonical, JSON-LD HowTo). og:url, canonical and og:image are absolute https URLs from `VITE_SITE_URL`; canonical has no query string.
 - 3D Canvas renders client-only: `<ClientOnly>` + lazy import. Prerendered HTML holds name, pitch, load rating and a Parts table.
 - Each Idea is one file `src/ideas/<slug>.ts`: `{ slug, name, pitch, loadRatingKg, params, parts(p, t), steps }`. `parts()` is pure. Meshes are BoxGeometry from Part size; scene unit 1 = 1 mm, root group scaled 0.001.

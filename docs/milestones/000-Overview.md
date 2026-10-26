@@ -52,10 +52,30 @@ Feature specs: [shell](../features/shell.md), [crawl](../features/crawl.md), [vi
 
 Phase exit `[human]`: the shell reads well at 375 px and on a desktop; the pinned canvas stays usable while sliders move; autorotate is smooth and stops on touch; the OG image (attached to the phase-exit comment) is legible as a link-preview thumbnail.
 
-## P4 — Content (slice 4)
+## P4 — Polish 2 (slice 4)
+
+Feature spec: [polish-2](../features/polish-2.md) (amends [viewer-polish](../features/viewer-polish.md) task 1). The Warm craft tokens, shared classes and `lucide-react` merged with the spec. The owner delegated the style choice, so there is no spec gate.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P4-01 Page style + icons | polish-2 1 | D1 | P3-06 |
+| 1 | - [ ] P4-02 Dialogs and sheets | polish-2 2 | D2 | P3-06 |
+| 2 | - [ ] P4-03 Loading screen + autorotate start | polish-2 3, viewer-polish 1 | D1 | P4-01 |
+| 2 | - [ ] P4-04 Viewer controls | polish-2 4 | D2 | P4-02 |
+| 3 | - [ ] P4-05 Floor grid | polish-2 5 | D2 | P4-03 |
+
+Files per item, disjoint within a stage: P4-01 `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/components/idea-page/{IdeaPage,ParamSliders,FitSummary,PartsTable,ThicknessFromLink}.tsx`; P4-02 `src/components/idea-page/ShareLink.tsx`, `src/stock/StockForm.tsx`, `src/viewer/DetailPanel.tsx`; P4-03 `src/viewer/{LazyViewer,Viewer,Autorotate}.tsx`, `src/viewer/autorotate{,.test}.ts`, new `src/viewer/{loading,loading.test}.ts` and `src/viewer/ViewerLoading.tsx`; P4-04 `src/viewer/{ExplodeSlider,StepControls,Callout}.tsx`; P4-05 `src/viewer/Viewer.tsx`. A P5 item that touches one of these files waits until the P4 item that owns it has merged.
+
+Phase exit `[human]`: at 375 px and on a desktop the UI reads as one lively, classy style with icons on its buttons; buttons, dialogs and sheets move a little and stay still with reduced motion; the loading screen counts up to 100 % before the model shows and autorotate starts 2 s later; the desktop detail panel sits clear of the canvas corner; the phone share sheet and Part detail sheet stand out from the page; the floor grid is light.
+
+## P5 — Part joints (slice 5)
+
+Spec on LES-273 (owner gate: an entity change and a new ADR).
+
+## P6 — Content (slice 6)
 
 Five Ideas: meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas. Owner gate: each Idea is physically built and load-tested before it is published.
 
-## P5 — Deploy
+## P7 — Deploy
 
 Netlify static deploy with a 404 → shell rewrite and a real `VITE_SITE_URL`. Owner gate: Netlify account and site settings.

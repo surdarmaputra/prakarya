@@ -104,4 +104,13 @@ Phase exit `[human]`: on the dev server, each new Idea renders, fits a default k
 
 ## P7 — Deploy
 
-Netlify static deploy with a 404 → shell rewrite and a real `VITE_SITE_URL`. Owner gate: Netlify account and site settings.
+Feature spec: [deploy](../features/deploy.md). Netlify serves the prerendered pages as static files and the app shell as `404.html` for unknown URLs; `VITE_SITE_URL` is set in the Netlify environment. Owner gate: the Netlify account, the site linked to the GitHub repo, the production domain and the `VITE_SITE_URL` value (deploy task 3). P7-01 and P7-02 touch disjoint files and run in parallel; the lead resolves the adjacent-row tick conflict when merging the second.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P7-01 404 shell + root not-found | deploy 1 | D1 | P6-04 |
+| 1 | - [ ] P7-02 `netlify.toml` + cache headers | deploy 2 | D2 | P6-04 |
+
+Files per item: P7-01 `vite.config.ts`, `src/routes/__root.tsx`, new `tests/dist/not-found.test.ts`; P7-02 new `netlify.toml`, new `tests/dist/netlify.test.ts`.
+
+Phase exit `[human]` (on the live Netlify URL, after deploy task 3): each Idea page loads; `/ideas/nope` shows the 404 page; view-source shows an https canonical and `og:image` on the real domain; `sitemap.xml` lists the five Ideas; a link preview unfurls with the Idea's OG image.

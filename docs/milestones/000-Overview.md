@@ -62,7 +62,7 @@ Feature spec: [polish-2](../features/polish-2.md) (amends [viewer-polish](../fea
 | 1 | - [x] P4-02 Dialogs and sheets | polish-2 2 | D2 | P3-06 |
 | 2 | - [x] P4-03 Loading screen + autorotate start | polish-2 3, viewer-polish 1 | D1 | P4-01 |
 | 2 | - [x] P4-04 Viewer controls | polish-2 4 | D2 | P4-02 |
-| 3 | - [ ] P4-05 Floor grid | polish-2 5 | D2 | P4-03 |
+| 3 | - [x] P4-05 Floor grid | polish-2 5 | D2 | P4-03 |
 
 Files per item, disjoint within a stage: P4-01 `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/components/idea-page/{IdeaPage,ParamSliders,FitSummary,PartsTable,ThicknessFromLink}.tsx`; P4-02 `src/components/idea-page/ShareLink.tsx`, `src/stock/StockForm.tsx`, `src/viewer/DetailPanel.tsx`; P4-03 `src/viewer/{LazyViewer,Viewer,Autorotate}.tsx`, `src/viewer/autorotate{,.test}.ts`, new `src/viewer/{loading,loading.test}.ts` and `src/viewer/ViewerLoading.tsx`; P4-04 `src/viewer/{ExplodeSlider,StepControls,Callout}.tsx`; P4-05 `src/viewer/Viewer.tsx`. A P5 item that touches one of these files waits until the P4 item that owns it has merged.
 

@@ -1,4 +1,4 @@
-import { CameraControls, ContactShadows } from '@react-three/drei'
+import { CameraControls, ContactShadows, Grid } from '@react-three/drei'
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -157,6 +157,20 @@ function Scene({
           </group>
         ) : null}
       </group>
+
+      {/* Cutting-mat grid: 50 mm cells, 250 mm sections (scene unit is 1 m), fading into the canvas ground. */}
+      <Grid
+        position={[0, -0.0005, 0]}
+        cellSize={0.05}
+        cellThickness={0.6}
+        cellColor="#e7dccd"
+        sectionSize={0.25}
+        sectionThickness={1}
+        sectionColor="#d6c6b1"
+        fadeDistance={2.5}
+        fadeStrength={1.5}
+        infiniteGrid
+      />
 
       <ContactShadows position={[0, 0, 0]} scale={3} opacity={0.4} blur={2.4} far={2} frames={1} />
 

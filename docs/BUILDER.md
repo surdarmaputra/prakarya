@@ -24,7 +24,7 @@ All dimensions: integer millimetres.
 - Every displayed measurement comes from Fit.
 - Canvas: `frameloop="demand"`, `dpr={[1,2]}`, one shared cardboard material (canvas-generated, no image file) plus one flat Joint highlight material, baked ContactShadows only.
 - Mobile < 768 px: panels become vaul bottom sheets.
-- WebGL unavailable → show the Parts table instead of the Canvas.
+- WebGL unavailable → show an isometric drawing of the Fit instead of the Canvas.
 
 ## Never
 - accounts, auth, backend, database, server functions, server routes, API routes

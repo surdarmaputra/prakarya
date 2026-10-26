@@ -85,7 +85,23 @@ Phase exit `[human]`: meja-buku shows every tab and slot in the viewer (exploded
 
 ## P6 — Content (slice 6)
 
-Five Ideas: meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas. Each Idea ships with its Joints per [joints](../features/joints.md). Owner gate: each Idea is physically built and load-tested before it is published.
+Feature spec: [content](../features/content.md). Every new Idea uses only `tab-slot` Joints, which the P5 geometry test checks. Owner gates:
+- The spec is approved before the first builder starts. The owner approved the Ideas on LES-271, and the Joints follow the P5 spec.
+- Each Idea is physically built and load-tested before it is published (content → Publishing).
+
+Builders ship every new Idea as a draft. P6-02 and P6-03 both add one `catalog` line to `src/ideas/index.ts`, and the lead resolves that one-line conflict when merging the second.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P6-01 Draft registry + Rak Buku | content 1, 2 | D1 | P5-06 |
+| 2 | - [ ] P6-02 Kotak Dokumen | content 3 | D1 | P6-01 |
+| 2 | - [ ] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
+| 3 | - [ ] P6-04 Kotak Perkakas | content 5 | D2 | P6-03 |
+
+Published (owner-confirmed): meja-buku. Waiting for the owner's build and load test: rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas.
+
+Phase exit `[human]`: on the dev server, each new Idea renders, fits a default kardus, and its Steps and Joint pictures read in order.
+
 ## P7 — Deploy
 
 Netlify static deploy with a 404 → shell rewrite and a real `VITE_SITE_URL`. Owner gate: Netlify account and site settings.

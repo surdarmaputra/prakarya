@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" font-family="Noto Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a211b"/></marker></defs>
+<polygon points="81.8,51.9 174.3,105.3 106.5,144.5 14.0,91.1" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="14.0,98.2 106.5,151.6 106.5,144.5 14.0,91.1" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="174.3,112.5 106.5,151.6 106.5,144.5 174.3,105.3" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="143.5,87.5 174.3,105.3 106.5,144.5 75.7,126.7" fill="#1f9d87" stroke="#136b5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="143.5,48.4 236.0,101.8 168.2,140.9 75.7,87.5" fill="#ecd9bb" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="75.7,94.7 168.2,148.1 168.2,140.9 75.7,87.5" fill="#d6b88d" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="236.0,108.9 168.2,148.1 168.2,140.9 236.0,101.8" fill="#c4a073" stroke="#7c5530" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="86.2,110.0 86.2,132.8" fill="none" stroke="#2a211b" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="109.6" y="161.9" fill="#136b5c" text-anchor="start">tumpang</text></svg>

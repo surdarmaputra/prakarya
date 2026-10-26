@@ -1,16 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { AUTOROTATE_IDLE_MS, shouldAutorotate } from './autorotate'
+import { AUTOROTATE_IDLE_MS, AUTOROTATE_START_MS, shouldAutorotate } from './autorotate'
 import type { AutorotateState } from './autorotate'
 
-const base: AutorotateState = { idleMs: AUTOROTATE_IDLE_MS, selected: false, hidden: false, reducedMotion: false }
+const base: AutorotateState = {
+  sinceFrameMs: AUTOROTATE_START_MS,
+  sinceInputMs: null,
+  selected: false,
+  hidden: false,
+  reducedMotion: false,
+}
 
 describe('shouldAutorotate', () => {
-  it('turns once the idle time is reached', () => {
-    expect(shouldAutorotate(base)).toBe(true)
+  it('waits for the model to have drawn a frame', () => {
+    expect(shouldAutorotate({ ...base, sinceFrameMs: null })).toBe(false)
   })
 
-  it('waits while the Visitor is still active', () => {
-    expect(shouldAutorotate({ ...base, idleMs: AUTOROTATE_IDLE_MS - 1 })).toBe(false)
+  it('turns from two seconds after the first frame', () => {
+    expect(shouldAutorotate({ ...base, sinceFrameMs: AUTOROTATE_START_MS - 1 })).toBe(false)
+    expect(shouldAutorotate({ ...base, sinceFrameMs: AUTOROTATE_START_MS })).toBe(true)
+  })
+
+  it('waits five seconds after the last input, however long the frame has been up', () => {
+    expect(
+      shouldAutorotate({ ...base, sinceFrameMs: 60_000, sinceInputMs: AUTOROTATE_IDLE_MS - 1 }),
+    ).toBe(false)
+    expect(shouldAutorotate({ ...base, sinceFrameMs: 60_000, sinceInputMs: AUTOROTATE_IDLE_MS })).toBe(true)
   })
 
   it('does not turn while a piece is selected', () => {

@@ -1,30 +1,34 @@
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useRef } from 'react'
-import { AUTOROTATE_IDLE_MS, AUTOROTATE_SPEED, shouldAutorotate } from './autorotate'
+import { AUTOROTATE_IDLE_MS, AUTOROTATE_SPEED, AUTOROTATE_START_MS, shouldAutorotate } from './autorotate'
 import type { StepView } from './steps'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
- * Turns the model slowly around its vertical axis once the Visitor has left it alone
- * for `AUTOROTATE_IDLE_MS`, and stops on the next input. The Canvas stays on
- * `frameloop="demand"`: the idle timeout draws the first frame, each rotation frame
- * draws the next, and nothing is drawn once it stops.
+ * Turns the model slowly around its vertical axis: 2 s after its first frame (once
+ * `ready` is set), and, from the first input on, after `AUTOROTATE_IDLE_MS` without
+ * input. It stops on the next input. The Canvas stays on `frameloop="demand"`: the idle
+ * timeout draws the first frame, each rotation frame draws the next, and nothing is drawn
+ * once it stops.
  */
 export default function Autorotate({
   selectedKey,
   explode,
   step,
+  ready,
 }: {
   selectedKey: string | null
   explode: number
   step: StepView
+  ready: boolean
 }): null {
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null
   const gl = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
-  const lastInput = useRef(performance.now())
+  const lastInput = useRef<number | null>(null)
+  const readyAt = useRef<number | null>(null)
   const idleTimer = useRef<NodeJS.Timeout | undefined>(undefined)
   const reducedMotion = useRef<MediaQueryList | null>(null)
 
@@ -37,8 +41,6 @@ export default function Autorotate({
   }, [invalidate])
 
   useEffect(() => {
-    markInput()
-
     const media = window.matchMedia(REDUCED_MOTION_QUERY)
     reducedMotion.current = media
 
@@ -62,14 +64,31 @@ export default function Autorotate({
     }
   }, [gl, markInput])
 
-  // A change of explode, Step or selection restarts the countdown too.
+  // The first frame is when the 2 s countdown starts. Before any input, the timeout
+  // draws the frame that starts the first turn.
   useEffect(() => {
+    if (!ready || readyAt.current !== null) return
+    readyAt.current = performance.now()
+    if (lastInput.current === null) {
+      clearTimeout(idleTimer.current)
+      idleTimer.current = setTimeout(invalidate, AUTOROTATE_START_MS)
+    }
+  }, [ready, invalidate])
+
+  // A change of explode, Step or selection restarts the countdown too; mounting does not.
+  const previous = useRef({ selectedKey, explode, step })
+  useEffect(() => {
+    const before = previous.current
+    if (before.selectedKey === selectedKey && before.explode === explode && before.step === step) return
+    previous.current = { selectedKey, explode, step }
     markInput()
   }, [selectedKey, explode, step, markInput])
 
   useFrame((_, delta) => {
+    const now = performance.now()
     const turning = shouldAutorotate({
-      idleMs: performance.now() - lastInput.current,
+      sinceFrameMs: readyAt.current === null ? null : now - readyAt.current,
+      sinceInputMs: lastInput.current === null ? null : now - lastInput.current,
       selected: selectedKey !== null,
       hidden: document.visibilityState === 'hidden',
       reducedMotion: reducedMotion.current?.matches ?? false,

@@ -1,0 +1,11 @@
+# Static deploy (ADR-002). Node comes from .nvmrc; VITE_SITE_URL is set in the Netlify UI.
+# Unknown URLs get dist/client/404.html with status 404, which Netlify serves on its own.
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+
+# Vite puts content-hashed JS and CSS in /assets/, so a file never changes under its name.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

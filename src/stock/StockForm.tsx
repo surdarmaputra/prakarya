@@ -1,4 +1,5 @@
 import * as Popover from '@radix-ui/react-popover'
+import { Check, Package } from 'lucide-react'
 import { useState } from 'react'
 import type { ButtonHTMLAttributes, FormEvent } from 'react'
 import { Drawer } from 'vaul'
@@ -42,7 +43,7 @@ type NumberFieldProps = {
 function NumberField({ id, label, value, error, onChange, min, max }: NumberFieldProps) {
   return (
     <div className="min-w-0 flex-1">
-      <label htmlFor={id} className="block text-xs text-neutral-600">
+      <label htmlFor={id} className="block text-xs text-ink-soft">
         {label}
       </label>
       <input
@@ -56,7 +57,7 @@ function NumberField({ id, label, value, error, onChange, min, max }: NumberFiel
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="mt-1 w-full rounded-md border border-neutral-300 px-2 py-1.5 text-sm text-neutral-900"
+        className="mt-1 w-full rounded-lg border border-line bg-card px-2 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-brand-500"
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1 text-xs text-red-600">
@@ -69,11 +70,8 @@ function NumberField({ id, label, value, error, onChange, min, max }: NumberFiel
 
 function Trigger(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button
-      {...props}
-      type="button"
-      className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-100"
-    >
+    <button {...props} type="button" className="btn btn-secondary">
+      <Package size={16} />
       Kardus saya
     </button>
   )
@@ -120,7 +118,7 @@ export function StockForm() {
   const form = (
     <form onSubmit={submit} noValidate className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-medium text-neutral-900">Kardus terkecil</legend>
+        <legend className="text-sm font-medium text-ink">Kardus terkecil</legend>
         <div className="mt-2 flex items-start gap-2">
           <NumberField
             id="stock-min-w"
@@ -129,7 +127,7 @@ export function StockForm() {
             error={errors.minW}
             onChange={change('minW')}
           />
-          <span aria-hidden className="mt-6 text-sm text-neutral-500">
+          <span aria-hidden className="mt-6 text-sm text-ink-soft">
             ×
           </span>
           <NumberField
@@ -143,7 +141,7 @@ export function StockForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-medium text-neutral-900">Kardus terbesar</legend>
+        <legend className="text-sm font-medium text-ink">Kardus terbesar</legend>
         <div className="mt-2 flex items-start gap-2">
           <NumberField
             id="stock-max-w"
@@ -152,7 +150,7 @@ export function StockForm() {
             error={errors.maxW}
             onChange={change('maxW')}
           />
-          <span aria-hidden className="mt-6 text-sm text-neutral-500">
+          <span aria-hidden className="mt-6 text-sm text-ink-soft">
             ×
           </span>
           <NumberField
@@ -175,10 +173,8 @@ export function StockForm() {
         max={15}
       />
 
-      <button
-        type="submit"
-        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-700"
-      >
+      <button type="submit" className="btn btn-primary w-full">
+        <Check size={16} />
         Simpan
       </button>
     </form>
@@ -195,10 +191,10 @@ export function StockForm() {
             sideOffset={8}
             align="end"
             collisionPadding={8}
-            className="z-50 w-80 rounded-xl border border-neutral-200 bg-white p-4 shadow-xl"
+            className="z-50 w-80 origin-[var(--radix-popover-content-transform-origin)] rounded-2xl border border-line bg-card p-4 shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out"
           >
             {form}
-            <Popover.Arrow width={12} height={6} className="fill-white" />
+            <Popover.Arrow width={12} height={6} className="fill-card" />
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -211,11 +207,11 @@ export function StockForm() {
         <Trigger />
       </Drawer.Trigger>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-8">
-          <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-neutral-300" />
-          <Drawer.Title className="text-base font-semibold text-neutral-900">Kardus saya</Drawer.Title>
-          <Drawer.Description className="mt-1 text-sm text-neutral-600">
+        <Drawer.Overlay className="overlay" />
+        <Drawer.Content className="sheet max-h-[90dvh] overflow-y-auto">
+          <div aria-hidden className="grab-bar mb-3" />
+          <Drawer.Title className="text-base font-semibold text-ink">Kardus saya</Drawer.Title>
+          <Drawer.Description className="mt-1 text-sm text-ink-soft">
             Ukuran kardus yang Anda punya.
           </Drawer.Description>
           <div className="mt-4">{form}</div>

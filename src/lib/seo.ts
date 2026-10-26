@@ -1,3 +1,4 @@
+import { JOINT_METHOD_LABELS, jointsOfStep } from '~/ideas/joints'
 import type { Idea, Step } from '~/ideas/types'
 import { OG_HEIGHT, OG_WIDTH } from '~/og/size'
 import { SITE_NAME, SITE_URL } from './site'
@@ -74,7 +75,12 @@ export function howTo(idea: Idea): HowTo {
         '@type': 'HowToStep',
         position: step.n,
         name: step.title,
-        text: step.text,
+        text: [
+          step.text,
+          ...jointsOfStep(idea.joints, step.n).map(
+            (joint) => `${JOINT_METHOD_LABELS[joint.method]}: ${joint.text}`,
+          ),
+        ].join(' '),
       }),
     ),
   }

@@ -14,3 +14,22 @@ test('links every idea from index.html', () => {
   const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
   expect(html).toContain('href="/ideas/meja-buku"')
 })
+
+test('prerenders the Joints each Step makes with a picture per method', () => {
+  const html = readFileSync(join(DIST_DIR, 'ideas/meja-buku/index.html'), 'utf8')
+  const assembly = html.slice(html.indexOf('Cara merakit'))
+
+  expect(assembly).toContain('Istilah')
+  expect(assembly).toContain('src="/joints/tab-slot.svg"')
+  expect(assembly).toContain('alt="Lidah dan celah"')
+  expect(assembly).toContain(
+    'Lidah di tepi satu bagian masuk ke celah di bagian lain dan menahannya tanpa lem.',
+  )
+  expect(assembly).toContain(
+    'Tekan Atas ke bawah sampai lidah kedua Sisi masuk ke celahnya dan rata dengan permukaan Atas.',
+  )
+  expect(assembly.match(/<li/g)).toHaveLength(3)
+  for (const picture of ['slot-lock', 'glue', 'tie']) {
+    expect(assembly).not.toContain(`/joints/${picture}.svg`)
+  }
+})

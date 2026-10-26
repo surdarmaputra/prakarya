@@ -7,6 +7,7 @@ import { defaultParams } from '~/ideas'
 import type { Idea, ParamValues } from '~/ideas/types'
 import { useStock } from '~/stock/store'
 import { LazyViewer } from '~/viewer/LazyViewer'
+import { AssemblySteps } from './AssemblySteps'
 import { FitSummary } from './FitSummary'
 import { ParamSliders } from './ParamSliders'
 import { PartsTable } from './PartsTable'
@@ -67,7 +68,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
     // from 768 px the sidebar takes the left column and the canvas fills the rest.
     <main className="pinned-canvas md:grid md:h-[calc(100dvh-3.5rem)] md:grid-cols-[360px_1fr]">
       <div className="md:col-start-2 md:row-start-1 md:flex md:min-h-0 md:flex-col">
-        <LazyViewer pieces={f.pieces} steps={idea.steps} />
+        <LazyViewer pieces={f.pieces} steps={idea.steps} joints={idea.joints} />
       </div>
       <div className="relative z-10 bg-card px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-line md:bg-paper">
         <h1 className="text-3xl font-bold tracking-tight text-ink">{idea.name}</h1>
@@ -103,6 +104,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
             <PartsTable rows={f.pieces.map(toRow)} />
           </div>
         </section>
+        <AssemblySteps idea={idea} />
       </div>
     </main>
   )

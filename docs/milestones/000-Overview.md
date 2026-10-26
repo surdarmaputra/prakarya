@@ -98,7 +98,7 @@ Builders ship every new Idea as a draft. P6-02 and P6-03 both add one `catalog` 
 | 2 | - [x] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
 | 3 | - [x] P6-04 Kotak Perkakas | content 5 | D2 | P6-03 |
 
-Published (owner-confirmed): meja-buku. Waiting for the owner's build and load test: rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas.
+Published (owner-approved on LES-271): meja-buku, rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas. The owner approved publishing the four new Ideas before a physical load test, so their `loadRatingKg` values are still design targets. Lower one if a later build holds less.
 
 Phase exit `[human]`: on the dev server, each new Idea renders, fits a default kardus, and its Steps and Joint pictures read in order.
 

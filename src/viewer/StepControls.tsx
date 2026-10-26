@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Step } from '~/ideas/types'
 import type { StepView } from './steps'
 
@@ -16,11 +17,11 @@ export default function StepControls({ steps, value, onChange }: StepControlsPro
           aria-label="Langkah sebelumnya"
           onClick={() => onChange(current <= 1 ? 'all' : current - 1)}
           disabled={value === 'all'}
-          className="min-h-11 min-w-11 rounded-md border border-neutral-300 bg-white font-medium text-neutral-900 disabled:opacity-40"
+          className="btn btn-secondary btn-icon"
         >
-          ‹
+          <ChevronLeft size={18} />
         </button>
-        <span className="text-sm font-medium text-neutral-700">
+        <span className="text-sm font-medium text-ink">
           {value === 'all' ? 'Semua' : `Langkah ${value} dari ${steps.length}`}
         </span>
         <button
@@ -28,15 +29,15 @@ export default function StepControls({ steps, value, onChange }: StepControlsPro
           aria-label="Langkah berikutnya"
           onClick={() => onChange(current + 1)}
           disabled={current >= steps.length}
-          className="min-h-11 min-w-11 rounded-md border border-neutral-300 bg-white font-medium text-neutral-900 disabled:opacity-40"
+          className="btn btn-secondary btn-icon"
         >
-          ›
+          <ChevronRight size={18} />
         </button>
       </div>
       {shown ? (
-        <div className="mt-2 rounded-lg bg-neutral-100 px-3 py-2">
-          <p className="font-semibold text-neutral-900">{shown.title}</p>
-          <p className="mt-1 text-sm text-neutral-700">{shown.text}</p>
+        <div key={shown.n} className="mt-2 animate-fade-in rounded-lg border-l-4 border-leaf-500 bg-kraft-50 px-3 py-2">
+          <p className="font-semibold text-ink">{shown.title}</p>
+          <p className="mt-1 text-sm text-ink-soft">{shown.text}</p>
         </div>
       ) : null}
     </div>

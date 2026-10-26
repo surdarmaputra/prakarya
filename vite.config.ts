@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => {
           failOnError: true,
         },
         sitemap: { enabled: true, host: siteUrl },
+        // The SPA shell becomes 404.html for unknown URLs. The mask path carries a query because
+        // Start dedupes prerender pages by path: a plain '/' would overwrite index.html with the shell.
+        spa: { enabled: true, maskPath: '/?shell', prerender: { outputPath: '/404' } },
       }),
       ogImages(),
       robotsFile(siteUrl),

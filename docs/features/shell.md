@@ -1,5 +1,7 @@
 # Responsive shell
 
+> Amended by [viewer-ux](viewer-ux.md): task 2 here no longer applies (below 768 px the canvas is in page flow and the content is a plain block, viewer-ux task 1), and "Urai" in task 1 moved into the viewer toolbar (viewer-ux task 2).
+
 ## Scope
 The Idea page becomes a two-pane shell: from 768 px a left sidebar holds the Idea's text and controls next to a viewer that fills the rest of the screen; below 768 px the viewer stays pinned at the top while the same content scrolls up under it as a bottom sheet. A selected piece's detail sheet on a phone no longer blocks the page, so a link with `part` can be copied.
 

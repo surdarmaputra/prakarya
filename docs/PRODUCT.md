@@ -22,7 +22,7 @@ FitStatus: fits | fits-with-splices | too-large
 ## v1 boundary
 One route per Idea that unfurls correctly when shared and shows a 3D model sized to the Visitor's Stock, explodable into measured Parts.
 
-IN   Idea catalog (static data; 1 seed Idea in slice 1, 5 by v1), 3D viewer (rotate, pinch, zoom), idle autorotate, tap Part → isolate + callout + measurements, detail panel, explode scrub, step mode, Stock input + Fit/split, Param sliders, URL state, copy-link share, prerendered per-Idea meta (OG, Twitter, canonical, JSON-LD HowTo), OG image script, sitemap + robots, responsive shell (left sidebar ↔ bottom sheet), no-WebGL fallback (isometric drawing), Part Joints (tabs and slots in the model, the cut list and the Steps)
+IN   Idea catalog (static data; 1 seed Idea in slice 1, 5 by v1), 3D viewer (rotate, pinch, zoom), idle autorotate, tap Part → isolate + callout + measurements, detail panel, explode scrub, step mode, Stock input + Fit/split, Param sliders, URL state, copy-link share, prerendered per-Idea meta (OG, Twitter, canonical, JSON-LD HowTo), OG image script, sitemap + robots, responsive shell (left sidebar ↔ content in page flow under the canvas on a phone), floating viewer toolbar (Urai, zoom, reset view), Idea dock, no-WebGL fallback (isometric drawing), Part Joints (tabs and slots in the model, the cut list and the Steps)
 
 OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/ratings, analytics, drag-and-drop Parts, fold animations, box-dimension (L×W×H) input, printable cut template, PWA/offline, English UI, Web Share API sheet, WebGPU, physics/load simulation, per-share dynamic OG images
 
@@ -43,3 +43,4 @@ OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/
 4. Polish 2: one lively design style with icons and micro animations, a 3D loading screen with real progress, autorotate 2 s after load, a floor grid, dialogs and sheets that stand out
 5. Part joints: every Idea shows how its Parts lock together, in the 3D model, the cut list and the Steps (meja-buku first)
 6. Content: 5 Ideas built and tested (meja buku, rak buku, kotak dokumen, kotak snack, kotak perkakas)
+7. Viewer UX: the phone page scrolls in plain flow, the 3D controls float in the viewer, a dock links every Idea

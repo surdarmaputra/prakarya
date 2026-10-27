@@ -47,3 +47,18 @@ test('prerenders the Joints each Step makes with a picture per method', () => {
     expect(assembly).not.toContain(`/joints/${picture}.svg`)
   }
 })
+
+test('renders the idea dock with a link to Home and every published idea', () => {
+  const html = readFileSync(join(DIST_DIR, 'ideas/meja-buku/index.html'), 'utf8')
+  const start = html.indexOf('<nav aria-label="Ide"')
+  expect(start).toBeGreaterThan(-1)
+  const dock = html.slice(start, html.indexOf('</nav>', start))
+  const tags = dock.match(/<a\b[^>]*>/g) ?? []
+
+  expect(tags.some((tag) => tag.includes('href="/"'))).toBe(true)
+  for (const idea of ideas) {
+    expect(tags.some((tag) => tag.includes(`href="/ideas/${idea.slug}"`))).toBe(true)
+  }
+  expect(tags.find((tag) => tag.includes('href="/ideas/meja-buku"'))).toContain('aria-current="page"')
+  expect(tags.find((tag) => tag.includes('href="/"'))).not.toContain('aria-current')
+})

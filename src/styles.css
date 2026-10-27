@@ -102,6 +102,11 @@
   html:has(main.idea-page) {
     overscroll-behavior-y: none;
   }
+
+  /* The Idea page mains reserve this band (viewer-ux task 1), so the dock never covers content. */
+  html:has(nav.idea-dock) {
+    --dock-band: 5rem;
+  }
 }
 
 @layer components {
@@ -139,6 +144,19 @@
   }
   .grab-bar {
     @apply mx-auto h-1 w-10 rounded-full bg-kraft-300;
+  }
+
+  /* A dock tile: grows from its bottom edge under a hover-capable pointer, like the macOS Dock. */
+  .dock-tile {
+    @apply relative flex h-11 w-11 shrink-0 origin-bottom items-center justify-center rounded-xl bg-kraft-50 text-ink-soft transition-[scale,color] duration-150 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-95 data-[status=active]:text-brand-600;
+  }
+  @media (hover: hover) {
+    .dock-tile:hover {
+      scale: 1.25;
+    }
+  }
+  .dock-dot {
+    @apply absolute -bottom-1 left-1/2 hidden h-1 w-1 -translate-x-1/2 rounded-full bg-brand-500 group-data-[status=active]:block;
   }
 
   /* The ground behind the 3D model, the loading screen and the no-WebGL drawing. */

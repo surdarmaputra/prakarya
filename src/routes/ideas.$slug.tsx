@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { IdeaDock } from '~/components/dock/IdeaDock'
 import { IdeaPage } from '~/components/idea-page/IdeaPage'
 import { getIdea } from '~/ideas'
 import { parseIdeaSearch, validateIdeaSearch } from '~/ideas/search'
@@ -27,26 +28,31 @@ function IdeaRoute() {
   const idea = getIdea(slug)!
 
   return (
-    <IdeaPage
-      idea={idea}
-      search={parseIdeaSearch(idea, search)}
-      onParamChange={(key, value) =>
-        navigate({
-          search: (prev) => ({ ...prev, [key]: value }),
-          replace: true,
-          // A search-only change must not scroll the page back to the top: the
-          // visitor releases a slider in "Ukuran" and keeps reading there.
-          resetScroll: false,
-        })
-      }
-      onClearThickness={() =>
-        navigate({
-          search: (prev) => ({ ...prev, t: undefined }),
-          replace: true,
-          resetScroll: false,
-        })
-      }
-    />
+    <>
+      {/* The key remounts the page per Idea, so explode, Step and camera start fresh. */}
+      <IdeaPage
+        key={slug}
+        idea={idea}
+        search={parseIdeaSearch(idea, search)}
+        onParamChange={(key, value) =>
+          navigate({
+            search: (prev) => ({ ...prev, [key]: value }),
+            replace: true,
+            // A search-only change must not scroll the page back to the top: the
+            // visitor releases a slider in "Ukuran" and keeps reading there.
+            resetScroll: false,
+          })
+        }
+        onClearThickness={() =>
+          navigate({
+            search: (prev) => ({ ...prev, t: undefined }),
+            replace: true,
+            resetScroll: false,
+          })
+        }
+      />
+      <IdeaDock />
+    </>
   )
 }
 

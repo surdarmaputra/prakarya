@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues } from './types'
+import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -90,6 +90,39 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+const FOLDER_MM: Vec3 = [310, 230, 15]
+const FOLDER_COLORS: ItemColor[] = ['brand', 'leaf', 'sun']
+
+function usage(p: ParamValues, t: number): Usage {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const ih = h - 2 * thickness
+  const innerWidth = w - 4 * INSET_MM - 2 * thickness
+  const innerDepth = d - 2 * INSET_MM - 2 * thickness
+  const topY = 2 * thickness
+
+  const width = Math.round(Math.min(FOLDER_MM[0], innerWidth))
+  const height = Math.round(Math.min(FOLDER_MM[1], ih))
+  const depth = Math.round(Math.min(FOLDER_MM[2], innerDepth))
+  const band = innerDepth / 3
+
+  return {
+    openings: [
+      { parts: ['lid', 'lip'], path: [[0, 80, 0], [0, 80, -(d + 60)], [0, LIP_MM - h, -(d + 60)]] },
+    ],
+    items: [0, 1, 2].map((slot) => ({
+      id: `folder-${slot + 1}`,
+      shape: 'box',
+      size: [width, height, depth],
+      at: { pos: [0, topY + height / 2, -innerDepth / 2 + (slot + 0.5) * band], rot: [0, 0, 0] },
+      color: FOLDER_COLORS[slot],
+    })),
+  }
+}
+
 const joints: Joint[] = [
   {
     id: 'wall-base',
@@ -159,4 +192,5 @@ export const kotakDokumen: Idea = {
       text: 'Pasang kedua Bibir tutup di bawah Tutup. Saat Tutup dipasang, bibirnya masuk ke dalam kotak dan menahan Tutup agar tidak bergeser.',
     },
   ],
+  usage,
 }

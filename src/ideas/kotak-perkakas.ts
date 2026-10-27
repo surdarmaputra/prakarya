@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues } from './types'
+import type { Idea, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -70,6 +70,79 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+const SCREWDRIVER_MM: Vec3 = [25, 180, 25]
+const TAPE_MM: Vec3 = [65, 35, 65]
+const PLIERS_MM: Vec3 = [160, 20, 50]
+const TOOL_GAP_MM = 20
+const TOOL_EDGE_MM = 20
+
+function usage(p: ParamValues, t: number): Usage {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const iw = w - 4 * thickness
+  const innerDepth = d - 2 * INSET_MM - 2 * thickness
+  const topY = INSET_MM + 2 * thickness
+  const handleBottom = h + RISE_MM - INSET_MM - GRIP_MM
+
+  const rowLength = PLIERS_MM[0] + TAPE_MM[0] + TOOL_GAP_MM
+  const rowDepth = SCREWDRIVER_MM[0] + TAPE_MM[2] + TOOL_GAP_MM
+  const scale = Math.min(
+    1,
+    (iw - 2 * TOOL_EDGE_MM) / rowLength,
+    (innerDepth - 2) / rowDepth,
+    (handleBottom - topY - 1) / TAPE_MM[1],
+  )
+
+  const driverSide = Math.max(1, Math.round(SCREWDRIVER_MM[0] * scale))
+  const driverLength = Math.max(1, Math.round(SCREWDRIVER_MM[1] * scale))
+  const tape: Vec3 = [
+    Math.max(1, Math.round(TAPE_MM[0] * scale)),
+    Math.max(1, Math.round(TAPE_MM[1] * scale)),
+    Math.max(1, Math.round(TAPE_MM[2] * scale)),
+  ]
+  const pliers: Vec3 = [
+    Math.max(1, Math.round(PLIERS_MM[0] * scale)),
+    Math.max(1, Math.round(PLIERS_MM[1] * scale)),
+    Math.max(1, Math.round(PLIERS_MM[2] * scale)),
+  ]
+  const gap = Math.max(1, Math.round(TOOL_GAP_MM * scale))
+
+  const depth = driverSide + tape[2] + gap
+  const driverZ = -depth / 2 + driverSide / 2
+  const rowZ = -depth / 2 + driverSide + gap + tape[2] / 2
+  const start = -(tape[0] + gap + pliers[0]) / 2
+
+  return {
+    openings: [],
+    items: [
+      {
+        id: 'screwdriver',
+        shape: 'cylinder',
+        size: [driverSide, driverLength, driverSide],
+        at: { pos: [0, topY + driverSide / 2, driverZ], rot: [0, 0, -Math.PI / 2] },
+        color: 'brand',
+      },
+      {
+        id: 'tape-measure',
+        shape: 'box',
+        size: tape,
+        at: { pos: [start + tape[0] / 2, topY + tape[1] / 2, rowZ], rot: [0, 0, 0] },
+        color: 'sun',
+      },
+      {
+        id: 'pliers',
+        shape: 'box',
+        size: pliers,
+        at: { pos: [start + tape[0] + gap + pliers[0] / 2, topY + pliers[1] / 2, rowZ], rot: [0, 0, 0] },
+        color: 'plum',
+      },
+    ],
+  }
+}
+
 const joints: Joint[] = [
   {
     id: 'base-end',
@@ -131,4 +204,5 @@ export const kotakPerkakas: Idea = {
       text: 'Rekatkan lapisan Gagang lalu tancapkan ke celah teratas. Tekan Dinding ujung kedua dari atas sampai semua lidah masuk, lalu berdirikan kotak.',
     },
   ],
+  usage,
 }

@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues, Vec3 } from './types'
+import type { Idea, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const OVERHANG_MM = 20
 const BACK_INSET_MM = 20
@@ -66,6 +66,40 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+const BOOK_MM: Vec3 = [210, 30, 150]
+const MUG_MM: Vec3 = [80, 95, 80]
+const ITEM_GAP_MM = 20
+const ITEM_EDGE_MM = 20
+
+function usage(p: ParamValues, t: number): Usage {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+
+  const roomX = w - 2 * ITEM_EDGE_MM
+  const roomZ = d - 2 * ITEM_EDGE_MM
+  const needX = 2 * BOOK_MM[0] + MUG_MM[0] + 2 * ITEM_GAP_MM
+  const scale = Math.min(1, roomX / needX, roomZ / BOOK_MM[2])
+
+  const book: Vec3 = [Math.round(BOOK_MM[0] * scale), Math.round(BOOK_MM[1] * scale), Math.round(BOOK_MM[2] * scale)]
+  const mug: Vec3 = [Math.round(MUG_MM[0] * scale), Math.round(MUG_MM[1] * scale), Math.round(MUG_MM[2] * scale)]
+  const gap = Math.round(ITEM_GAP_MM * scale)
+  const topY = h
+
+  const firstX = -(2 * book[0] + mug[0] + 2 * gap) / 2 + book[0] / 2
+  const mugX = firstX + book[0] / 2 + gap + mug[0] / 2
+  const secondX = mugX + mug[0] / 2 + gap + book[0] / 2
+
+  return {
+    openings: [],
+    items: [
+      { id: 'book-1', shape: 'box', size: book, at: { pos: [firstX, topY + book[1] / 2, 0], rot: [0, 0, 0] }, color: 'leaf' },
+      { id: 'mug', shape: 'cylinder', size: mug, at: { pos: [mugX, topY + mug[1] / 2, 0], rot: [0, 0, 0] }, color: 'sun' },
+      { id: 'book-2', shape: 'box', size: book, at: { pos: [secondX, topY + book[1] / 2, 0], rot: [0, 0, 0] }, color: 'brand' },
+    ],
+  }
+}
+
 const joints: Joint[] = [
   {
     id: 'back-side',
@@ -114,4 +148,5 @@ export const mejaBuku: Idea = {
       text: 'Rekatkan lapisan Atas dan tunggu kering, lalu potong celahnya tepat pada garis agar sambungan rapat. Letakkan Atas di atas rangka.',
     },
   ],
+  usage,
 }

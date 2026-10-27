@@ -9,4 +9,8 @@ export type ParamValues = Record<string, number>
 export type Param = { key: string; label: string; min: number; max: number; default: number }
 export type Part = { id: string; label: string; size: Vec3; qty: number; step: number; placements: Placement[]; features: Feature[] } // placements.length === qty
 export type Step = { n: number; title: string; text: string }
-export type Idea = { slug: string; name: string; pitch: string; loadRatingKg: number; params: Param[]; parts: (p: ParamValues, t: number) => Part[]; joints: Joint[]; steps: Step[] }
+export type ItemColor = 'brand' | 'leaf' | 'sun' | 'plum'
+export type Item = { id: string; shape: 'box' | 'cylinder'; size: Vec3; at: Transform; color: ItemColor } // size mm; cylinder = [diameter, height, diameter]; at = rest pose, model frame
+export type Opening = { parts: string[]; path: Vec3[] } // mm offsets from closed, one leg per entry
+export type Usage = { openings: Opening[]; items: Item[] }
+export type Idea = { slug: string; name: string; pitch: string; loadRatingKg: number; params: Param[]; parts: (p: ParamValues, t: number) => Part[]; joints: Joint[]; steps: Step[]; usage: (p: ParamValues, t: number) => Usage }

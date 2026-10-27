@@ -67,13 +67,13 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
   }
 
   return (
-    // Phone: the viewer column pins its canvas and hands the rest to the sheet below it;
+    // Below 768 px the page is one plain scrolling document with a band reserved for the dock;
     // from 768 px the sidebar takes the left column and the canvas fills the rest.
-    <main className="pinned-canvas md:grid md:h-[calc(100dvh-3.5rem)] md:grid-cols-[360px_1fr]">
+    <main className="idea-page pb-[var(--dock-band,0px)] md:grid md:h-[calc(100dvh_-_3.5rem_-_var(--dock-band,0px))] md:grid-cols-[360px_1fr] md:pb-0">
       <div className="md:col-start-2 md:row-start-1 md:flex md:min-h-0 md:flex-col">
         <LazyViewer pieces={f.pieces} steps={idea.steps} joints={idea.joints} />
       </div>
-      <div className="relative z-10 bg-card px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-line md:bg-paper">
+      <div className="px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-line md:bg-paper">
         <h1 className="text-3xl font-bold tracking-tight text-ink">{idea.name}</h1>
         <p className="mt-3 text-ink-soft">{idea.pitch}</p>
         <p className="mt-4 flex items-center gap-1.5 text-sm text-ink-soft">

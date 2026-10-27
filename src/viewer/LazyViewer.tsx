@@ -12,17 +12,14 @@ import { hasWebGL } from './webgl'
 const Viewer = lazy(() => import('./Viewer'))
 
 /**
- * The viewer area before the Canvas exists. The phone spacer reserves the pinned canvas,
- * so the sheet content starts under it, and the loading screen keeps the same frame.
+ * The viewer area before the Canvas exists: the loading screen fills the same frame, so
+ * nothing jumps when the real canvas replaces it.
  */
 function Placeholder({ stage }: { stage: LoadStage }) {
   return (
-    <>
-      <div aria-hidden className="h-[45svh] md:hidden" />
-      <div className={CANVAS_FRAME}>
-        <ViewerLoading stage={stage} />
-      </div>
-    </>
+    <div className={CANVAS_FRAME}>
+      <ViewerLoading stage={stage} />
+    </div>
   )
 }
 
@@ -42,7 +39,7 @@ function DrawingFallback({ pieces }: { pieces: FitPiece[] }) {
   const drawing = useMemo(() => isometricDrawing(pieces, FALLBACK_FRAME), [pieces])
 
   return (
-    <div className="relative z-10 rounded-t-2xl bg-card p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:m-4 md:mb-0 md:flex md:min-h-0 md:flex-1 md:flex-col md:rounded-xl md:bg-kraft-50 md:shadow-none">
+    <div className="p-4 md:m-4 md:mb-0 md:flex md:min-h-0 md:flex-1 md:flex-col md:rounded-xl md:bg-kraft-50">
       <p className="text-sm text-ink-soft">Perangkat ini tidak mendukung tampilan 3D.</p>
       <svg
         role="img"

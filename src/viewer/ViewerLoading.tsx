@@ -3,11 +3,12 @@ import { LOAD_PERCENT } from './loading'
 import type { LoadStage } from './loading'
 
 /**
- * The viewer's canvas box: the pinned frame on a phone, the column's flex child from
- * 768 px. The loading screen wears the same frame, so nothing jumps when it goes.
+ * The viewer's canvas box: a full-width block under the header on a phone, the column's
+ * flex child from 768 px. `relative` lets the overlay and the toolbar sit inside it. The
+ * loading screen wears the same frame, so nothing jumps when it goes.
  */
 export const CANVAS_FRAME =
-  'fixed inset-x-0 top-14 z-20 h-[45svh] overflow-hidden canvas-ground md:relative md:inset-auto md:z-auto md:m-4 md:mb-0 md:h-auto md:min-h-0 md:flex-1 md:rounded-xl'
+  'relative h-[45svh] overflow-hidden canvas-ground md:m-4 md:mb-0 md:h-auto md:min-h-0 md:flex-1 md:rounded-xl'
 
 /** What fills the viewer area until the model's first frame is drawn. */
 export function ViewerLoading({ stage }: { stage: LoadStage }) {

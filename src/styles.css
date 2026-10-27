@@ -97,6 +97,11 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
   }
+
+  /* The Idea page's canvas takes drags; a pull at the top must not reload the page. */
+  html:has(main.idea-page) {
+    overscroll-behavior-y: none;
+  }
 }
 
 @layer components {

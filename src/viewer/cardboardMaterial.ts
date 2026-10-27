@@ -1,4 +1,5 @@
 import { CanvasTexture, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three'
+import type { ItemColor } from '~/ideas/types'
 
 const TEXTURE_SIZE = 256
 
@@ -88,4 +89,27 @@ let joint: MeshStandardMaterial | undefined
 export function getJointMaterial(): MeshStandardMaterial {
   joint ??= new MeshStandardMaterial({ color: '#1f9d87', roughness: 0.9, metalness: 0 })
   return joint
+}
+
+// The Item colours, copied from `src/styles.css`: three cannot read CSS variables.
+const ITEM_COLORS: Record<ItemColor, string> = {
+  brand: '#e8622c',
+  leaf: '#1f9d87',
+  sun: '#f4b82c',
+  plum: '#8e4fb8',
+}
+
+const itemMaterials = new Map<ItemColor, MeshStandardMaterial>()
+
+/**
+ * The one flat material Items of a colour share, so a box of Items costs one material
+ * per colour. Created on first use, like the cardboard and joint materials.
+ */
+export function getItemMaterial(color: ItemColor): MeshStandardMaterial {
+  let material = itemMaterials.get(color)
+  if (!material) {
+    material = new MeshStandardMaterial({ color: ITEM_COLORS[color], roughness: 0.8, metalness: 0 })
+    itemMaterials.set(color, material)
+  }
+  return material
 }

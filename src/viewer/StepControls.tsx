@@ -9,10 +9,12 @@ type StepControlsProps = {
   joints: Joint[]
   value: StepView
   onChange: (v: StepView) => void
+  /** Playback takes over the model, so both step buttons are disabled. */
+  disabled?: boolean
 }
 
 /** Step mode under the viewer: previous / next through "Semua" and Step 1…n. */
-export default function StepControls({ steps, joints, value, onChange }: StepControlsProps) {
+export default function StepControls({ steps, joints, value, onChange, disabled = false }: StepControlsProps) {
   const current = value === 'all' ? 0 : value
   const shown = value === 'all' ? undefined : steps.find((step) => step.n === value)
   const shownJoints = shown ? jointsOfStep(joints, shown.n) : []
@@ -24,7 +26,7 @@ export default function StepControls({ steps, joints, value, onChange }: StepCon
           type="button"
           aria-label="Langkah sebelumnya"
           onClick={() => onChange(current <= 1 ? 'all' : current - 1)}
-          disabled={value === 'all'}
+          disabled={disabled || value === 'all'}
           className="btn btn-secondary btn-icon"
         >
           <ChevronLeft size={18} />
@@ -36,7 +38,7 @@ export default function StepControls({ steps, joints, value, onChange }: StepCon
           type="button"
           aria-label="Langkah berikutnya"
           onClick={() => onChange(current + 1)}
-          disabled={current >= steps.length}
+          disabled={disabled || current >= steps.length}
           className="btn btn-secondary btn-icon"
         >
           <ChevronRight size={18} />

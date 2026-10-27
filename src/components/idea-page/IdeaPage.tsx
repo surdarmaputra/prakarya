@@ -62,6 +62,16 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
     [idea, requested, t, stock],
   )
 
+  // The Usage of the same resolved Fit the model draws: playback must match the parts.
+  // `search` hands a fresh `params` object to every navigation (clearing a selection
+  // included), so key it on its values: an unchanged Fit keeps the same Usage object,
+  // and only a real Fit change stops a running playback.
+  const fitKey = JSON.stringify(f.params)
+  const usage = useMemo(
+    () => idea.usage(f.params, t ?? stock.thickness),
+    [idea, fitKey, t, stock.thickness],
+  )
+
   const commitParam = (key: string, value: number) => {
     void onParamChange(key, value).then(() => setDraft(null))
   }
@@ -71,7 +81,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
     // from 768 px the sidebar takes the left column and the canvas fills the rest.
     <main className="idea-page pb-[var(--dock-band,0px)] md:grid md:h-[calc(100dvh_-_3.5rem_-_var(--dock-band,0px))] md:grid-cols-[360px_1fr] md:pb-0">
       <div className="md:col-start-2 md:row-start-1 md:flex md:min-h-0 md:flex-col">
-        <LazyViewer pieces={f.pieces} steps={idea.steps} joints={idea.joints} />
+        <LazyViewer pieces={f.pieces} steps={idea.steps} joints={idea.joints} usage={usage} />
       </div>
       <div className="px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-line md:bg-paper">
         <h1 className="text-3xl font-bold tracking-tight text-ink">{idea.name}</h1>

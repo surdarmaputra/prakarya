@@ -23,7 +23,7 @@ All dimensions: integer millimetres.
 - Param values, thickness `t` and selected `part` go in URL search params validated by zod; invalid → default. Share = copy current URL.
 - Every displayed measurement comes from Fit.
 - Canvas: `frameloop="demand"`, `dpr={[1,2]}`, one shared cardboard material (canvas-generated, no image file) plus one flat Joint highlight material, baked ContactShadows only.
-- Mobile < 768 px: panels become vaul bottom sheets.
+- Mobile < 768 px: dialogs (share, Stock, Part detail) become vaul bottom sheets; the Idea content stays in page flow under the canvas.
 - WebGL unavailable → show an isometric drawing of the Fit instead of the Canvas.
 
 ## Never

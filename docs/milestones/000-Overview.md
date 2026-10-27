@@ -114,3 +114,17 @@ Feature spec: [deploy](../features/deploy.md). Netlify serves the prerendered pa
 Files per item: P7-01 `vite.config.ts`, `src/routes/__root.tsx`, new `tests/dist/not-found.test.ts`; P7-02 new `netlify.toml`, new `tests/dist/netlify.test.ts`.
 
 Phase exit `[human]` (on the live Netlify URL, after deploy task 3): each Idea page loads; `/ideas/nope` shows the 404 page; view-source shows an https canonical and `og:image` on the real domain; `sitemap.xml` lists the five Ideas; a link preview unfurls with the Idea's OG image.
+
+## P8 — Viewer UX (slice 7)
+
+Feature spec: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features/shell.md) tasks 1 and 2). Owner request on LES-292; the spec follows the owner's instructions, so there is no spec gate. Each item waits for the item that owns a file it touches.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P8-01 Phone layout in page flow | viewer-ux 1 | D1 | P7-02 |
+| 2 | - [ ] P8-02 Floating viewer toolbar (adds `@radix-ui/react-tooltip`) | viewer-ux 2 | D1 | P8-01 |
+| 3 | - [ ] P8-03 Idea dock | viewer-ux 3 | D2 | P8-01, P8-02 |
+
+Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/components/idea-page/IdeaPage.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`.
+
+Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reloads on a scroll; the toolbar buttons are easy to hit and show tooltips on a desktop; the dock moves between Ideas and feels like the macOS Dock.

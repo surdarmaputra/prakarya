@@ -117,14 +117,16 @@ Phase exit `[human]` (on the live Netlify URL, after deploy task 3): each Idea p
 
 ## P8 — Viewer UX (slice 7)
 
-Feature spec: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features/shell.md) tasks 1 and 2). Owner request on LES-292; the spec follows the owner's instructions, so there is no spec gate. Each item waits for the item that owns a file it touches.
+Feature specs: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features/shell.md) tasks 1 and 2), [usage](../features/usage.md); [ADR-008](../decisions/adr-008-usage.md). Owner request on LES-292. The viewer-ux spec follows the owner's instructions, so it has no spec gate. Owner gate: the usage spec and ADR-008 (new entities `Usage` and `Item`) are approved before P8-04 starts. Each item waits for the item that owns a file it touches.
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | - [ ] P8-01 Phone layout in page flow | viewer-ux 1 | D1 | P7-02 |
+| 1 | - [ ] P8-04 Usage data + pose | usage 1 | D2 | usage spec approved |
 | 2 | - [ ] P8-02 Floating viewer toolbar (adds `@radix-ui/react-tooltip`) | viewer-ux 2 | D1 | P8-01 |
 | 3 | - [ ] P8-03 Idea dock | viewer-ux 3 | D2 | P8-01, P8-02 |
+| 3 | - [ ] P8-05 Usage playback in the viewer | usage 2 | D1 | P8-02, P8-04 |
 
-Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`.
+Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`; P8-04 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/usage.test.ts`, new `src/viewer/{usage,usage.test}.ts`; P8-05 `src/viewer/{Viewer,ViewerToolbar,StepControls,Autorotate,LazyViewer}.tsx`, `src/viewer/cardboardMaterial.ts`, new `src/viewer/UsageItems.tsx`, `src/components/idea-page/IdeaPage.tsx`.
 
-Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reloads on a scroll; the toolbar buttons are easy to hit and show tooltips on a desktop; the dock moves between Ideas and feels like the macOS Dock.
+Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reloads on a scroll; the toolbar buttons are easy to hit and show tooltips on a desktop; the dock moves between Ideas and feels like the macOS Dock; each Idea's usage simulation makes clear what it is for and how it opens.

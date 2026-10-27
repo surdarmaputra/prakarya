@@ -13,7 +13,7 @@ A draggable sheet, a dock on the home page, dock auto-hide, neighbour magnificat
    - The header is in normal flow on every page; the Idea page's sticky-header rule goes.
    - Pull-to-refresh and scroll chaining are off on the Idea page: `html` gets `overscroll-behavior-y: none` while an Idea page is shown, keyed on an `idea-page` class on its `main` (it replaces the `pinned-canvas` marker). Other pages keep the browser default.
    - Dialogs stay as they are: the share and Stock sheets, and the non-modal Part detail sheet (shell task 3).
-   - From 768 px nothing changes.
+   - The Idea page `main` reserves a bottom band for the dock (task 3) through a CSS variable that defaults to nothing: below 768 px bottom padding `var(--dock-band, 0px)`; from 768 px the shell's height is the viewport minus the header minus `var(--dock-band, 0px)`. Until the dock sets the variable, nothing else changes from 768 px.
    ✓ at 375 × 667: the canvas scrolls away with the page; no element above the content is `position: fixed`; no grab bar shows under the canvas
    ✓ at 375 × 667: a drag on the canvas rotates the model and does not scroll the page; a drag on the content scrolls it; computed `overscroll-behavior-y` of `html` is `none` on an Idea page and `auto` on `/`
    ✓ at 1280 × 800 the shell looks as before (shell task 1)
@@ -39,7 +39,7 @@ A draggable sheet, a dock on the home page, dock auto-hide, neighbour magnificat
    - With a hover-capable pointer (`@media (hover: hover)`), the hovered tile scales to 1.25 from its bottom edge (`transform` only, 160 ms `ease-soft`); a press scales it to 0.95. Reduced motion turns this off through the global rule.
    - Icons live in `src/components/dock/ideaIcons.ts`, a map from slug to `lucide-react` icon: `meja-buku` `BookOpen`, `rak-buku` `Library`, `kotak-dokumen` `FileBox`, `kotak-snack` `Cookie`, `kotak-perkakas` `Toolbox`. A new Idea adds its line there.
    - The dock is in the prerendered HTML (plain links). The links carry no search params, so the next Idea opens at its defaults, and the viewer resets (explode 0 %, "Semua", no selection, first-frame camera).
-   - The dock never covers content: a `--dock-band` of `5rem` is reserved under the Idea page. Below 768 px the page gets that much bottom padding; from 768 px the shell's height becomes the viewport minus the header and the band, so the page still does not scroll. If the dock is wider than the viewport minus 16 px, it scrolls horizontally inside its pill.
+   - The dock never covers content: it sets `--dock-band` to `5rem` on the Idea page, which `main` reserves (task 1), so below 768 px the page ends above the dock and from 768 px the shell stops above it and the page still does not scroll. If the dock is wider than the viewport minus 16 px, it scrolls horizontally inside its pill.
    ✓ unit: every Idea in `catalog` has an icon
    ✓ built `ideas/meja-buku/index.html` has the `Ide` nav with a link to `/` and to every published Idea, the meja-buku link with `aria-current="page"`
    ✓ at 375 × 667: the last Step scrolls fully clear above the dock; tapping the Kotak Snack tile opens Kotak Snack at its defaults and its tile shows the dot

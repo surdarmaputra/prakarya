@@ -125,6 +125,6 @@ Feature spec: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features/
 | 2 | - [ ] P8-02 Floating viewer toolbar (adds `@radix-ui/react-tooltip`) | viewer-ux 2 | D1 | P8-01 |
 | 3 | - [ ] P8-03 Idea dock | viewer-ux 3 | D2 | P8-01, P8-02 |
 
-Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/components/idea-page/IdeaPage.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`.
+Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`.
 
 Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reloads on a scroll; the toolbar buttons are easy to hit and show tooltips on a desktop; the dock moves between Ideas and feels like the macOS Dock.

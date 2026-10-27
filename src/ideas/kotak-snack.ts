@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues } from './types'
+import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -79,6 +79,69 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+const PACK_MM: Vec3 = [60, 25, 40]
+const COOKIE_MM: Vec3 = [50, 12, 50]
+const SNACK_GAP_MM = 10
+const PACK_COLORS: ItemColor[] = ['sun', 'leaf', 'brand']
+
+function usage(p: ParamValues, t: number): Usage {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const ih = h - 2 * thickness
+  const innerHalfX = w / 2 - 2 * INSET_MM - thickness
+  const innerDepth = d - 2 * INSET_MM - 2 * thickness
+  const dx = (w - 4 * INSET_MM - 4 * thickness) / 6 + thickness / 2
+  const topY = 2 * thickness
+  const needY = PACK_MM[2] + COOKIE_MM[2] + SNACK_GAP_MM
+
+  const compartments = [
+    { center: -(innerHalfX + dx + thickness / 2) / 2, width: innerHalfX - dx - thickness / 2 },
+    { center: 0, width: 2 * dx - thickness },
+    { center: (innerHalfX + dx + thickness / 2) / 2, width: innerHalfX - dx - thickness / 2 },
+  ]
+
+  return {
+    openings: [],
+    items: compartments.flatMap((compartment, index) => {
+      const scale = Math.min(1, (compartment.width - 2) / PACK_MM[0], (innerDepth - 2) / needY, ih / PACK_MM[1])
+      const pack: Vec3 = [
+        Math.max(1, Math.round(PACK_MM[0] * scale)),
+        Math.max(1, Math.round(PACK_MM[1] * scale)),
+        Math.max(1, Math.round(PACK_MM[2] * scale)),
+      ]
+      const cookie: Vec3 = [
+        Math.max(1, Math.round(COOKIE_MM[0] * scale)),
+        Math.max(1, Math.round(COOKIE_MM[1] * scale)),
+        Math.max(1, Math.round(COOKIE_MM[2] * scale)),
+      ]
+      const gap = Math.round(SNACK_GAP_MM * scale)
+      const start = -(pack[2] + cookie[2] + gap) / 2
+      return [
+        {
+          id: `pack-${index + 1}`,
+          shape: 'box' as const,
+          size: pack,
+          at: { pos: [compartment.center, topY + pack[1] / 2, start + pack[2] / 2] as Vec3, rot: [0, 0, 0] as Vec3 },
+          color: PACK_COLORS[index],
+        },
+        {
+          id: `cookie-${index + 1}`,
+          shape: 'cylinder' as const,
+          size: cookie,
+          at: {
+            pos: [compartment.center, topY + cookie[1] / 2, start + pack[2] + gap + cookie[2] / 2] as Vec3,
+            rot: [0, 0, 0] as Vec3,
+          },
+          color: 'plum' as const,
+        },
+      ]
+    }),
+  }
+}
+
 const joints: Joint[] = [
   {
     id: 'wall-base',
@@ -151,4 +214,5 @@ export const kotakSnack: Idea = {
       text: 'Turunkan kedua Sekat dari atas ke takik dan celahnya untuk membagi nampan menjadi tiga ruang.',
     },
   ],
+  usage,
 }

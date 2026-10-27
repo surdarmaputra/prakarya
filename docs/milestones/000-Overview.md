@@ -122,7 +122,7 @@ Feature specs: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P8-01 Phone layout in page flow | viewer-ux 1 | D1 | P7-02 |
-| 1 | - [ ] P8-04 Usage data + pose | usage 1 | D2 | usage spec approved |
+| 1 | - [x] P8-04 Usage data + pose | usage 1 | D2 | usage spec approved |
 | 2 | - [ ] P8-02 Floating viewer toolbar (adds `@radix-ui/react-tooltip`) | viewer-ux 2 | D1 | P8-01 |
 | 3 | - [ ] P8-03 Idea dock | viewer-ux 3 | D2 | P8-01, P8-02 |
 | 3 | - [ ] P8-05 Usage playback in the viewer | usage 2 | D1 | P8-02, P8-04 |

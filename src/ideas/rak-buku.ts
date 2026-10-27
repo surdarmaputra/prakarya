@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues } from './types'
+import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -66,6 +66,46 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+const BOOK_MM: Vec3 = [30, 220, 150]
+const BOOK_CLEARANCE_MM = 20
+const BOOK_EDGE_MM = 20
+const BOOK_COLORS: ItemColor[] = ['brand', 'leaf', 'sun', 'plum']
+
+function usage(p: ParamValues, t: number): Usage {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const iw = w - 4 * thickness
+  const sd = d - INSET_MM - thickness
+  const sz = (INSET_MM + thickness) / 2
+  const ys = [INSET_MM + thickness, h / 2, h - INSET_MM - thickness]
+
+  const band = (iw - 2 * BOOK_EDGE_MM) / 3
+  const width = Math.round(Math.min(BOOK_MM[0], band))
+  const depth = Math.round(Math.min(BOOK_MM[2], sd))
+
+  return {
+    openings: [],
+    items: ys.flatMap((y, shelf) => {
+      const above = shelf + 1 < ys.length ? ys[shelf + 1] : Number.POSITIVE_INFINITY
+      const headroom = above - thickness - (y + thickness) - BOOK_CLEARANCE_MM
+      const height = Math.round(Math.min(BOOK_MM[1], headroom))
+      return [0, 1, 2].map((slot) => ({
+        id: `book-${shelf + 1}-${slot + 1}`,
+        shape: 'box' as const,
+        size: [width, height, depth] as Vec3,
+        at: {
+          pos: [-(iw - 2 * BOOK_EDGE_MM) / 2 + (slot + 0.5) * band, y + thickness + height / 2, sz] as Vec3,
+          rot: [0, 0, 0] as Vec3,
+        },
+        color: BOOK_COLORS[(shelf * 3 + slot) % BOOK_COLORS.length],
+      }))
+    }),
+  }
+}
+
 const joints: Joint[] = [
   {
     id: 'back-side',
@@ -114,4 +154,5 @@ export const rakBuku: Idea = {
       text: 'Rekatkan lapisan tiap Papan rak lalu potong lengkap dengan lidahnya. Tancapkan ketiga papan ke Sisi yang berbaring, tekan Sisi kedua dari atas sampai semua lidah masuk, lalu berdirikan rak.',
     },
   ],
+  usage,
 }

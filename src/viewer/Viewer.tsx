@@ -7,10 +7,12 @@ import type { RefObject } from 'react'
 import type { BufferGeometry, Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
 import { jointsOfStep } from '~/ideas/joints'
-import type { Box, Joint, Step } from '~/ideas/types'
+import type { Box, Joint, Step, Usage } from '~/ideas/types'
+import { useMediaQuery } from '~/lib/useMediaQuery'
 import Autorotate from './Autorotate'
 import Callout from './Callout'
 import StepControls from './StepControls'
+import UsageItems from './UsageItems'
 import { CANVAS_FRAME, ViewerLoading } from './ViewerLoading'
 import ViewerToolbar from './ViewerToolbar'
 import { mergeBoxes } from './boxGeometry'
@@ -42,6 +44,8 @@ const ZOOM_STEP = 0.8
 
 /** The camera moves the toolbar asks for; `Scene` fills it in through `useImperativeHandle`. */
 export type CameraApi = { zoom: (direction: 'in' | 'out') => void; reset: () => void }
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 type PieceGeometry = { body: BufferGeometry; tabs: Map<string, BufferGeometry> }
 
@@ -100,6 +104,10 @@ function Scene({
   selectedKey,
   onSelect,
   cameraApi,
+  usage,
+  playingSince,
+  reducedMotion,
+  onPlaybackDone,
 }: {
   pieces: FitPiece[]
   meshes: MeshInstance[]
@@ -108,6 +116,11 @@ function Scene({
   selectedKey: string | null
   onSelect: (key: string) => void
   cameraApi: RefObject<CameraApi | null>
+  usage: Usage
+  /** `performance.now()` at the press, or `null` when nothing plays. */
+  playingSince: number | null
+  reducedMotion: boolean
+  onPlaybackDone: () => void
 }) {
   const material = useMemo(getCardboardMaterial, [])
   // One faded clone shared by every unselected piece, not one per mesh.
@@ -143,6 +156,8 @@ function Scene({
   const controls = useRef<CameraControlsImpl>(null)
   const model = useRef<Group>(null)
   const meshByKey = useRef(new Map<string, Mesh>())
+  const groupByKey = useRef(new Map<string, Group>())
+  const playing = playingSince !== null
   const invalidate = useThree((state) => state.invalidate)
 
   // Frame the whole model at rest, or the tapped piece once something is selected.
@@ -177,6 +192,10 @@ function Scene({
   // draw one frame for the new layout.
   useEffect(() => invalidate(), [meshes, step, invalidate])
 
+  // Playback moves Parts and Items outside React: draw its first frame, and the rest
+  // frame after it stops (`UsageItems` restores the Parts as it unmounts).
+  useEffect(() => invalidate(), [playingSince, invalidate])
+
   // The toolbar's zoom and reset, in place of a `ref` forwarded through the Canvas.
   useImperativeHandle(
     cameraApi,
@@ -208,6 +227,21 @@ function Scene({
   const selected = visible.find((mesh) => mesh.key === selectedKey)
   const calloutPiece = selected ? pieceById.get(selected.pieceId) : undefined
 
+  // The Part groups an Opening moves: every piece of those Parts, split pieces included.
+  const openingGroups = useCallback(
+    (opening: number) => {
+      const parts = new Set(usage.openings[opening]?.parts ?? [])
+      const groups: Group[] = []
+      for (const mesh of visible) {
+        const piece = pieceById.get(mesh.pieceId)
+        const group = groupByKey.current.get(mesh.key)
+        if (piece && group && parts.has(piece.partId)) groups.push(group)
+      }
+      return groups
+    },
+    [usage, visible, pieceById],
+  )
+
   return (
     <>
       <ambientLight intensity={1.1} />
@@ -227,13 +261,22 @@ function Scene({
               ? stepFadedMaterial
               : material
           const onTap = (event: ThreeEvent<MouseEvent>) => {
+            if (playing) return
             if (event.delta > TAP_SLOP) return
             event.stopPropagation()
             onSelect(mesh.key)
           }
 
           return (
-            <group key={mesh.key} position={mesh.pos} rotation={mesh.rot}>
+            <group
+              key={mesh.key}
+              position={mesh.pos}
+              rotation={mesh.rot}
+              ref={(node) => {
+                if (node) groupByKey.current.set(mesh.key, node)
+                else groupByKey.current.delete(mesh.key)
+              }}
+            >
               <mesh
                 ref={(node) => {
                   if (node) meshByKey.current.set(mesh.key, node)
@@ -254,6 +297,16 @@ function Scene({
             </group>
           )
         })}
+
+        {playingSince !== null ? (
+          <UsageItems
+            usage={usage}
+            startedAt={playingSince}
+            reducedMotion={reducedMotion}
+            onDone={onPlaybackDone}
+            openingGroups={openingGroups}
+          />
+        ) : null}
 
         {selected && calloutPiece ? (
           <group position={selected.pos} rotation={selected.rot}>
@@ -288,10 +341,12 @@ export default function Viewer({
   pieces,
   steps,
   joints,
+  usage,
 }: {
   pieces: FitPiece[]
   steps: Step[]
   joints: Joint[]
+  usage: Usage
 }) {
   const [explode, setExplode] = useState(0)
   const [step, setStep] = useState<StepView>('all')
@@ -304,6 +359,20 @@ export default function Viewer({
   const cameraApi = useRef<CameraApi>(null)
   // The toolbar is inside the frame, so its presses count as input for autorotate too.
   const frame = useRef<HTMLDivElement>(null)
+
+  // A Usage playback starts from the assembled, un-exploded model at Step "Semua".
+  const [playingSince, setPlayingSince] = useState<number | null>(null)
+  const playing = playingSince !== null
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
+  const play = useCallback(() => {
+    setExplode(0)
+    setStep('all')
+    select(null)
+    setPlayingSince(performance.now())
+  }, [select])
+  const stop = useCallback(() => setPlayingSince(null), [])
+  // A new Fit (Param, thickness or Stock) changes the Usage: the running scene no longer fits it.
+  useEffect(() => setPlayingSince(null), [usage])
 
   // Deselecting already reframes the model through the effect; otherwise reset the camera here.
   const reset = useCallback(() => {
@@ -334,7 +403,9 @@ export default function Viewer({
           dpr={[1, 2]}
           camera={{ fov: 40, near: 0.01, far: 50 }}
           onCreated={() => advance('webgl')}
-          onPointerMissed={() => select(null)}
+          onPointerMissed={() => {
+            if (!playing) select(null)
+          }}
         >
           <Scene
             pieces={pieces}
@@ -344,12 +415,17 @@ export default function Viewer({
             selectedKey={selectedKey}
             onSelect={select}
             cameraApi={cameraApi}
+            usage={usage}
+            playingSince={playingSince}
+            reducedMotion={reducedMotion}
+            onPlaybackDone={stop}
           />
           <FirstFrame onDrawn={() => advance('frame')} />
           <Autorotate
             selectedKey={selectedKey}
             explode={explode}
             step={step}
+            playing={playing}
             ready={stage === 'frame'}
             inputTarget={frame}
           />
@@ -359,6 +435,9 @@ export default function Viewer({
           onExplodeChange={setExplode}
           onZoom={(direction) => cameraApi.current?.zoom(direction)}
           onReset={reset}
+          playing={playing}
+          onPlay={play}
+          onStop={stop}
         />
         {overlay ? (
           <div
@@ -373,7 +452,7 @@ export default function Viewer({
       </div>
       {/* The Step controls sit under the canvas on every width, in plain page flow. */}
       <div className="px-4 pb-4">
-        <StepControls steps={steps} joints={joints} value={step} onChange={setStep} />
+        <StepControls steps={steps} joints={joints} value={step} onChange={setStep} disabled={playing} />
       </div>
     </>
   )

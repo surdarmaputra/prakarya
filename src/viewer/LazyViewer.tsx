@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { FitPiece } from '~/fit/types'
-import type { Joint, Step } from '~/ideas/types'
+import type { Joint, Step, Usage } from '~/ideas/types'
 import { DetailPanel } from './DetailPanel'
 import { drawingPolygons, isometricDrawing } from './drawing'
 import { hasMesh, useSelection } from './selection'
@@ -57,10 +57,12 @@ function ViewerSurface({
   pieces,
   steps,
   joints,
+  usage,
 }: {
   pieces: FitPiece[]
   steps: Step[]
   joints: Joint[]
+  usage: Usage
 }) {
   const [webgl] = useState(hasWebGL)
 
@@ -68,7 +70,7 @@ function ViewerSurface({
 
   return (
     <Suspense fallback={<Placeholder stage="hydrated" />}>
-      <Viewer pieces={pieces} steps={steps} joints={joints} />
+      <Viewer pieces={pieces} steps={steps} joints={joints} usage={usage} />
     </Suspense>
   )
 }
@@ -96,16 +98,18 @@ export function LazyViewer({
   pieces,
   steps,
   joints,
+  usage,
 }: {
   pieces: FitPiece[]
   steps: Step[]
   joints: Joint[]
+  usage: Usage
 }) {
   return (
     // From 768 px this fills the viewer column and stacks the canvas above the scrubs.
     <div className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
       <ClientOnly fallback={<Placeholder stage="page" />}>
-        <ViewerSurface pieces={pieces} steps={steps} joints={joints} />
+        <ViewerSurface pieces={pieces} steps={steps} joints={joints} usage={usage} />
         <StalePartPrune pieces={pieces} />
         <DetailPanel pieces={pieces} joints={joints} />
       </ClientOnly>

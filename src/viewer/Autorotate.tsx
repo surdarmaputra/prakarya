@@ -18,12 +18,15 @@ export default function Autorotate({
   selectedKey,
   explode,
   step,
+  playing,
   ready,
   inputTarget,
 }: {
   selectedKey: string | null
   explode: number
   step: StepView
+  /** A Usage playback owns the model and the frame loop: never turn while it runs. */
+  playing: boolean
   ready: boolean
   /** Pointer input on the canvas frame itself counts too, so a toolbar press stops the turn. */
   inputTarget: RefObject<HTMLElement | null>
@@ -79,16 +82,24 @@ export default function Autorotate({
     }
   }, [ready, invalidate])
 
-  // A change of explode, Step or selection restarts the countdown too; mounting does not.
-  const previous = useRef({ selectedKey, explode, step })
+  // A change of explode, Step, selection or playback restarts the countdown too; mounting does not.
+  const previous = useRef({ selectedKey, explode, step, playing })
   useEffect(() => {
     const before = previous.current
-    if (before.selectedKey === selectedKey && before.explode === explode && before.step === step) return
-    previous.current = { selectedKey, explode, step }
+    if (
+      before.selectedKey === selectedKey &&
+      before.explode === explode &&
+      before.step === step &&
+      before.playing === playing
+    ) {
+      return
+    }
+    previous.current = { selectedKey, explode, step, playing }
     markInput()
-  }, [selectedKey, explode, step, markInput])
+  }, [selectedKey, explode, step, playing, markInput])
 
   useFrame((_, delta) => {
+    if (playing) return
     const now = performance.now()
     const turning = shouldAutorotate({
       sinceFrameMs: readyAt.current === null ? null : now - readyAt.current,

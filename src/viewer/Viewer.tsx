@@ -282,8 +282,6 @@ export default function Viewer({
 
   return (
     <>
-      {/* Phone: the canvas is pinned under the header, so this spacer keeps its place in the flow. */}
-      <div aria-hidden className="h-[45svh] md:hidden" />
       <div className={CANVAS_FRAME}>
         <Canvas
           frameloop="demand"
@@ -307,10 +305,8 @@ export default function Viewer({
           </div>
         ) : null}
       </div>
-      {/* Phone: the sheet starts under the canvas and scrolls up beneath it; from 768 px it is
-          the layer that holds the scrubs under the canvas. */}
-      <div className="relative z-10 rounded-t-2xl bg-card px-4 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:static md:z-auto md:rounded-none md:bg-transparent md:shadow-none">
-        <div aria-hidden className="grab-bar mt-2 md:hidden" />
+      {/* The scrubs sit under the canvas on every width, in plain page flow. */}
+      <div className="px-4 pb-4">
         <ExplodeSlider value={explode} onChange={setExplode} />
         <StepControls steps={steps} joints={joints} value={step} onChange={setStep} />
       </div>

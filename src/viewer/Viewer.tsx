@@ -2,16 +2,17 @@ import { CameraControls, ContactShadows, Grid } from '@react-three/drei'
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import type { BufferGeometry, Mesh, Group } from 'three'
 import type { FitPiece } from '~/fit/types'
 import { jointsOfStep } from '~/ideas/joints'
 import type { Box, Joint, Step } from '~/ideas/types'
 import Autorotate from './Autorotate'
 import Callout from './Callout'
-import ExplodeSlider from './ExplodeSlider'
 import StepControls from './StepControls'
 import { CANVAS_FRAME, ViewerLoading } from './ViewerLoading'
+import ViewerToolbar from './ViewerToolbar'
 import { mergeBoxes } from './boxGeometry'
 import { getCardboardMaterial, getJointMaterial } from './cardboardMaterial'
 import { toMeshes } from './layout'
@@ -33,6 +34,14 @@ const TAP_SLOP = 4
 // Breathing room around a focused piece so it does not sit on the canvas edge:
 // camera-controls paddings are in scene units, and 1 unit here is 1 m.
 const FRAME_PADDING_RATIO = 0.1
+
+// Zoom limits and step, in camera-controls units (1 = 1 m).
+const MIN_DISTANCE = 0.15
+const MAX_DISTANCE = 6
+const ZOOM_STEP = 0.8
+
+/** The camera moves the toolbar asks for; `Scene` fills it in through `useImperativeHandle`. */
+export type CameraApi = { zoom: (direction: 'in' | 'out') => void; reset: () => void }
 
 type PieceGeometry = { body: BufferGeometry; tabs: Map<string, BufferGeometry> }
 
@@ -90,6 +99,7 @@ function Scene({
   step,
   selectedKey,
   onSelect,
+  cameraApi,
 }: {
   pieces: FitPiece[]
   meshes: MeshInstance[]
@@ -97,6 +107,7 @@ function Scene({
   step: StepView
   selectedKey: string | null
   onSelect: (key: string) => void
+  cameraApi: RefObject<CameraApi | null>
 }) {
   const material = useMemo(getCardboardMaterial, [])
   // One faded clone shared by every unselected piece, not one per mesh.
@@ -165,6 +176,32 @@ function Scene({
   // Exploding repositions every mesh at rest and a Step change hides or fades some;
   // draw one frame for the new layout.
   useEffect(() => invalidate(), [meshes, step, invalidate])
+
+  // The toolbar's zoom and reset, in place of a `ref` forwarded through the Canvas.
+  useImperativeHandle(
+    cameraApi,
+    () => ({
+      zoom: (direction) => {
+        const handle = controls.current
+        if (!handle) return
+        const distance = handle.distance * (direction === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP)
+        void handle.dollyTo(Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, distance)), true)
+        invalidate()
+      },
+      reset: () => {
+        const handle = controls.current
+        const group = model.current
+        if (!handle || !group) return
+        // Same framing as the first, but with a transition: `matrixWorld` is stale here.
+        group.updateMatrixWorld(true)
+        void handle
+          .fitToSphere(group, true)
+          .then(() => handle.rotateTo(THREE_QUARTER_THETA, THREE_QUARTER_PHI, true))
+        invalidate()
+      },
+    }),
+    [invalidate],
+  )
 
   // Hidden meshes are not drawn at all, so they cannot be tapped either.
   const visible = meshes.filter((mesh) => stepVisibility(mesh.step, step) !== 'hidden')
@@ -241,12 +278,12 @@ function Scene({
 
       <ContactShadows position={[0, 0, 0]} scale={3} opacity={0.4} blur={2.4} far={2} frames={1} />
 
-      <CameraControls ref={controls} makeDefault />
+      <CameraControls ref={controls} makeDefault minDistance={MIN_DISTANCE} maxDistance={MAX_DISTANCE} />
     </>
   )
 }
 
-/** Client-only R3F canvas for the Fit, with the "Urai" scrub and Step mode; loaded through `LazyViewer`. */
+/** Client-only R3F canvas for the Fit, with the 3D toolbar and Step mode; loaded through `LazyViewer`. */
 export default function Viewer({
   pieces,
   steps,
@@ -264,6 +301,15 @@ export default function Viewer({
   const advance = useCallback((next: LoadStage) => setStage((current) => laterStage(current, next)), [])
   const meshes = useMemo(() => toMeshes(pieces, explode), [pieces, explode])
   const { selectedKey, select } = useSelection()
+  const cameraApi = useRef<CameraApi>(null)
+  // The toolbar is inside the frame, so its presses count as input for autorotate too.
+  const frame = useRef<HTMLDivElement>(null)
+
+  // Deselecting already reframes the model through the effect; otherwise reset the camera here.
+  const reset = useCallback(() => {
+    if (selectedKey) select(null)
+    else cameraApi.current?.reset()
+  }, [selectedKey, select])
 
   // A Step that hides the selected mesh leaves a key without a mesh: drop it instead.
   useEffect(() => {
@@ -282,7 +328,7 @@ export default function Viewer({
 
   return (
     <>
-      <div className={CANVAS_FRAME}>
+      <div ref={frame} className={CANVAS_FRAME}>
         <Canvas
           frameloop="demand"
           dpr={[1, 2]}
@@ -290,10 +336,30 @@ export default function Viewer({
           onCreated={() => advance('webgl')}
           onPointerMissed={() => select(null)}
         >
-          <Scene pieces={pieces} meshes={meshes} joints={joints} step={step} selectedKey={selectedKey} onSelect={select} />
+          <Scene
+            pieces={pieces}
+            meshes={meshes}
+            joints={joints}
+            step={step}
+            selectedKey={selectedKey}
+            onSelect={select}
+            cameraApi={cameraApi}
+          />
           <FirstFrame onDrawn={() => advance('frame')} />
-          <Autorotate selectedKey={selectedKey} explode={explode} step={step} ready={stage === 'frame'} />
+          <Autorotate
+            selectedKey={selectedKey}
+            explode={explode}
+            step={step}
+            ready={stage === 'frame'}
+            inputTarget={frame}
+          />
         </Canvas>
+        <ViewerToolbar
+          explode={explode}
+          onExplodeChange={setExplode}
+          onZoom={(direction) => cameraApi.current?.zoom(direction)}
+          onReset={reset}
+        />
         {overlay ? (
           <div
             className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${stage === 'frame' ? 'opacity-0' : 'opacity-100'}`}
@@ -305,9 +371,8 @@ export default function Viewer({
           </div>
         ) : null}
       </div>
-      {/* The scrubs sit under the canvas on every width, in plain page flow. */}
+      {/* The Step controls sit under the canvas on every width, in plain page flow. */}
       <div className="px-4 pb-4">
-        <ExplodeSlider value={explode} onChange={setExplode} />
         <StepControls steps={steps} joints={joints} value={step} onChange={setStep} />
       </div>
     </>

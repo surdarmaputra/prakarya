@@ -1,6 +1,7 @@
 import type { CameraControls as CameraControlsImpl } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 import { AUTOROTATE_IDLE_MS, AUTOROTATE_SPEED, AUTOROTATE_START_MS, shouldAutorotate } from './autorotate'
 import type { StepView } from './steps'
 
@@ -18,11 +19,14 @@ export default function Autorotate({
   explode,
   step,
   ready,
+  inputTarget,
 }: {
   selectedKey: string | null
   explode: number
   step: StepView
   ready: boolean
+  /** Pointer input on the canvas frame itself counts too, so a toolbar press stops the turn. */
+  inputTarget: RefObject<HTMLElement | null>
 }): null {
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null
   const gl = useThree((state) => state.gl)
@@ -44,7 +48,7 @@ export default function Autorotate({
     const media = window.matchMedia(REDUCED_MOTION_QUERY)
     reducedMotion.current = media
 
-    const element = gl.domElement
+    const element = inputTarget.current ?? gl.domElement
     element.addEventListener('pointerdown', markInput)
     element.addEventListener('pointermove', markInput)
     element.addEventListener('wheel', markInput)
@@ -62,7 +66,7 @@ export default function Autorotate({
       clearTimeout(idleTimer.current)
       idleTimer.current = undefined
     }
-  }, [gl, markInput])
+  }, [gl, markInput, inputTarget])
 
   // The first frame is when the 2 s countdown starts. Before any input, the timeout
   // draws the frame that starts the first turn.

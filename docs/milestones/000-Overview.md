@@ -104,16 +104,17 @@ Phase exit `[human]`: on the dev server, each new Idea renders, fits a default k
 
 ## P7 — Deploy
 
-Feature spec: [deploy](../features/deploy.md). Netlify serves the prerendered pages as static files and the app shell as `404.html` for unknown URLs; `VITE_SITE_URL` is set in the Netlify environment. Owner gate: the Netlify account, the site linked to the GitHub repo, the production domain and the `VITE_SITE_URL` value (deploy task 3). P7-01 and P7-02 touch disjoint files and run in parallel; the lead resolves the adjacent-row tick conflict when merging the second.
+Feature spec: [deploy](../features/deploy.md). Netlify serves the prerendered pages as static files and the app shell as `404.html` for unknown URLs. The site is `https://brosur-prakarya.netlify.app`, deployed only by the manual `Deploy` GitHub workflow (owner decision on LES-289); Netlify's Git builds and deploy previews are off. Owner gates: the Netlify site (deploy task 3, done) and the repository secrets (deploy task 5). P7-01 and P7-02 touch disjoint files and run in parallel; the lead resolves the adjacent-row tick conflict when merging the second.
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P7-01 404 shell + root not-found | deploy 1 | D1 | P6-04 |
 | 1 | - [x] P7-02 `netlify.toml` + cache headers | deploy 2 | D2 | P6-04 |
+| 2 | - [ ] P7-03 Manual deploy workflow | deploy 4 | D1 | P7-02 |
 
-Files per item: P7-01 `vite.config.ts`, `src/routes/__root.tsx`, new `tests/dist/not-found.test.ts`; P7-02 new `netlify.toml`, new `tests/dist/netlify.test.ts`.
+Files per item: P7-01 `vite.config.ts`, `src/routes/__root.tsx`, new `tests/dist/not-found.test.ts`; P7-02 new `netlify.toml`, new `tests/dist/netlify.test.ts`; P7-03 new `.github/workflows/deploy.yml`, `netlify.toml`, `tests/dist/netlify.test.ts`, `src/lib/siteUrl.ts`, `.env.example`.
 
-Phase exit `[human]` (on the live Netlify URL, after deploy task 3): each Idea page loads; `/ideas/nope` shows the 404 page; view-source shows an https canonical and `og:image` on the real domain; `sitemap.xml` lists the five Ideas; a link preview unfurls with the Idea's OG image.
+Phase exit `[human]` (on the live URL, after deploy task 5): each Idea page loads; `/ideas/nope` shows the 404 page; view-source shows an https canonical and `og:image` on `brosur-prakarya.netlify.app`; `sitemap.xml` lists the five Ideas; a link preview unfurls with the Idea's OG image; a push to `main` creates no Netlify deploy.
 
 ## P8 — Viewer UX (slice 7)
 

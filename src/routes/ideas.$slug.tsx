@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
 import { IdeaDock } from '~/components/dock/IdeaDock'
+import { ErrorPage } from '~/components/error/ErrorPage'
 import { IdeaPage } from '~/components/idea-page/IdeaPage'
 import { getIdea } from '~/ideas'
 import { parseIdeaSearch, validateIdeaSearch } from '~/ideas/search'
@@ -58,14 +60,15 @@ function IdeaRoute() {
 
 function IdeaNotFound() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-8">
-      <h1 className="text-2xl font-bold text-neutral-900">Ide tidak ditemukan</h1>
-      <p className="mt-3 text-neutral-700">
-        Ide yang kamu cari belum ada di Prakarya.
-      </p>
-      <Link to="/" className="mt-4 inline-block font-medium text-emerald-700 underline">
+    <ErrorPage
+      code="404"
+      title="Ide tidak ditemukan"
+      message="Ide yang kamu cari belum ada di Prakarya. Lihat ide lain yang sudah siap dibuat."
+    >
+      <Link to="/" className="btn btn-primary">
+        <ArrowLeft size={18} />
         Kembali ke daftar ide
       </Link>
-    </main>
+    </ErrorPage>
   )
 }

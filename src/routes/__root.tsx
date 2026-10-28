@@ -1,7 +1,9 @@
 import { ClientOnly, createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
-import { PackageOpen } from 'lucide-react'
+import type { ErrorComponentProps } from '@tanstack/react-router'
+import { ArrowLeft, PackageOpen, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { ErrorPage } from '~/components/error/ErrorPage'
 import { SITE_NAME } from '~/lib/site'
 import { StockForm } from '~/stock/StockForm'
 import { useStock } from '~/stock/store'
@@ -21,6 +23,7 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
   component: RootComponent,
   notFoundComponent: RootNotFound,
+  errorComponent: RootError,
 })
 
 function RootComponent() {
@@ -62,16 +65,40 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 
 function RootNotFound() {
   // The static 404 shell holds the root route only, so rendering the message during hydration
-  // would mismatch it; the shell hydrates first and the message mounts right after.
+  // would mismatch it; the shell hydrates first and the page mounts right after.
   return (
     <ClientOnly>
-      <main className="mx-auto max-w-2xl px-6 py-8">
-        <h1 className="text-2xl font-bold text-neutral-900">Halaman tidak ditemukan</h1>
-        <p className="mt-3 text-neutral-700">Halaman yang kamu cari tidak ada di Prakarya.</p>
-        <Link to="/" className="mt-4 inline-block font-medium text-emerald-700 underline">
-          Kembali ke daftar ide
+      <ErrorPage
+        code="404"
+        title="Halaman tidak ditemukan"
+        message="Halaman yang kamu cari tidak ada di Prakarya. Mungkin alamatnya salah ketik, atau halamannya sudah dipindah."
+      >
+        <Link to="/" className="btn btn-primary">
+          <ArrowLeft size={18} />
+          Kembali ke beranda
         </Link>
-      </main>
+      </ErrorPage>
+    </ClientOnly>
+  )
+}
+
+/** Any runtime failure below the root route: no crash page, the same illustration and a retry. */
+function RootError({ reset }: ErrorComponentProps) {
+  return (
+    <ClientOnly>
+      <ErrorPage
+        code="Ups"
+        title="Halaman gagal dimuat"
+        message="Ada yang tidak beres saat memuat halaman ini. Coba lagi; ide-ide Prakarya tidak terpengaruh."
+      >
+        <button type="button" onClick={reset} className="btn btn-primary">
+          <RotateCcw size={18} />
+          Coba lagi
+        </button>
+        <Link to="/" className="btn btn-secondary">
+          Kembali ke beranda
+        </Link>
+      </ErrorPage>
     </ClientOnly>
   )
 }

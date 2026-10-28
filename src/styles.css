@@ -92,6 +92,43 @@
   }
 }
 
+/* Error page illustration (docs/features/error-page.md): transform-only, so the compositor
+   does the work. The reduced-motion switch at the bottom freezes every one of them. */
+@keyframes error-turn {
+  from {
+    transform: rotateY(-35deg);
+  }
+  to {
+    transform: rotateY(325deg);
+  }
+}
+@keyframes error-drift {
+  0%,
+  100% {
+    transform: rotateX(-14deg) rotateZ(2deg);
+  }
+  50% {
+    transform: rotateX(-22deg) rotateZ(-2deg);
+  }
+}
+@keyframes error-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -14deg;
+  }
+  50% {
+    translate: 0 -9px;
+    rotate: 10deg;
+  }
+}
+@keyframes error-breathe {
+  50% {
+    scale: 0.92;
+    opacity: 0.6;
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
@@ -171,6 +208,101 @@
   /* The ground behind the 3D model, the loading screen and the no-WebGL drawing. */
   .canvas-ground {
     background: radial-gradient(120% 90% at 50% 35%, var(--color-card) 0%, var(--color-kraft-50) 60%, var(--color-kraft-100) 100%);
+  }
+
+  /* A cardboard box skeleton on the error page. `--box` is one cube edge; faces are square
+     and centred, so the half-edge offset places them on the cube. */
+  .error-art {
+    --box: clamp(6rem, 18vw, 9rem);
+    --half: calc(var(--box) / 2);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: calc(var(--box) + 5.5rem);
+    perspective: 900px;
+  }
+  .error-stage {
+    position: relative;
+    z-index: 1;
+    width: var(--box);
+    height: var(--box);
+    /* The base transforms matter: reduced motion runs each animation once for 0.01 ms with no
+       fill mode, so the 3/4 pose below is what a still page shows instead of a flat square. */
+    transform: rotateX(-14deg) rotateZ(2deg);
+    transform-style: preserve-3d;
+    animation: error-drift 9s ease-in-out infinite;
+  }
+  .error-box {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(-35deg);
+    transform-style: preserve-3d;
+    animation: error-turn 28s linear infinite;
+  }
+  /* Edges carry the shape; the faint fill only hints at cardboard and lets back edges show. */
+  .error-face {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-kraft-500);
+    background: color-mix(in srgb, var(--color-kraft-100) 14%, transparent);
+    backface-visibility: visible;
+  }
+  .error-face-front {
+    transform: translateZ(var(--half));
+  }
+  .error-face-back {
+    transform: rotateY(180deg) translateZ(var(--half));
+  }
+  .error-face-right {
+    transform: rotateY(90deg) translateZ(var(--half));
+  }
+  .error-face-left {
+    transform: rotateY(-90deg) translateZ(var(--half));
+  }
+  /* The dashed top is the missing lid: the box is empty. */
+  .error-face-top {
+    transform: rotateX(90deg) translateZ(var(--half));
+    border-color: var(--color-kraft-300);
+    border-style: dashed;
+    background: none;
+  }
+  .error-face-bottom {
+    transform: rotateX(-90deg) translateZ(var(--half));
+  }
+  .error-ground {
+    position: absolute;
+    left: 50%;
+    bottom: 1.1rem;
+    width: calc(var(--box) * 1.5);
+    height: 1.4rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(42 33 27 / 0.2), transparent);
+    animation: error-breathe 9s ease-in-out infinite;
+  }
+  /* Two loose tabs floating off the box. */
+  .error-shard {
+    position: absolute;
+    z-index: 2;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--color-brand-500);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-brand-100) 70%, transparent);
+    animation: error-float 7s ease-in-out infinite;
+  }
+  .error-shard-a {
+    top: 20%;
+    left: 24%;
+  }
+  .error-shard-b {
+    top: 26%;
+    right: 23%;
+    width: 0.55rem;
+    height: 0.55rem;
+    animation-duration: 9s;
+    animation-direction: reverse;
   }
 }
 

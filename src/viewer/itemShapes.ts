@@ -69,17 +69,23 @@ function folder([l, h, t]: Vec3): ItemPiece[] {
   ]
 }
 
-/** [width, height, thickness]: a pillow body, crimped seals top and bottom, and a label disc on the front. */
+/**
+ * [width, height, thickness]: a chip bag. The body is a tube along x with an elliptic cross-section,
+ * so it bulges front and back and thins to an edge at top and bottom, where the flat crimped seals
+ * overlap it by 2 mm. A flat label sits on the front. A stretched sphere read as an egg.
+ */
 function snackBag([w, h, t]: Vec3): ItemPiece[] {
-  const sealHeight = Math.min(10, h / 2)
+  const sealHeight = Math.min(10, h / 4)
   const sealDepth = Math.min(3, t)
+  const bodyHeight = Math.max(1, Math.min(h, h - 2 * sealHeight + 4))
+  // The body is 1 mm thinner than the bag, so the label's face stands proud of its bulge.
+  const bodyDepth = Math.max(1, t - 1)
   return [
-    piece('sphere', [w, Math.max(1, h - 20), t], ZERO, 'accent'),
+    // A cylinder turned to lie along x: its own [⌀, length, ⌀] is [body height, width, thickness].
+    piece('cylinder', [bodyHeight, w, bodyDepth], ZERO, 'accent', [0, 0, Math.PI / 2]),
     piece('box', [w, sealHeight, sealDepth], [0, h / 2 - sealHeight / 2, 0], 'accent'),
     piece('box', [w, sealHeight, sealDepth], [0, -(h / 2 - sealHeight / 2), 0], 'accent'),
-    // The label sits on the front face: at the brief's `t/2 - 1.5` the pillow swallowed all
-    // but its rim and it read as a ring, not a label.
-    piece('cylinder', [w * 0.45, Math.min(1, t / 2), w * 0.45], [0, 0, t / 2 - 0.5], 'paper', [Math.PI / 2, 0, 0]),
+    piece('box', [w * 0.55, bodyHeight * 0.38, Math.min(1, t / 2)], [0, 0, t / 2 - Math.min(1, t / 2) / 2], 'paper'),
   ]
 }
 

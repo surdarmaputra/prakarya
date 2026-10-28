@@ -1,13 +1,20 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
-import { BoxGeometry } from 'three'
-import type { Group, Mesh, Vector3 } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three'
+import type { BufferGeometry, Group, Vector3 } from 'three'
 import type { Usage } from '~/ideas/types'
-import { getItemMaterial } from './cardboardMaterial'
+import { getItemMaterial, getPieceMaterial } from './cardboardMaterial'
+import type { PieceGeometry } from './itemShapes'
+import { itemPieces } from './itemShapes'
 import { usagePose } from './usage'
 
-// One unit mesh per Item: every kind is drawn as its bounding box until P8-08 adds the shapes.
-const BOX = new BoxGeometry(1, 1, 1)
+// One shared unit geometry per piece geometry: every mesh scales it to the piece's mm size.
+const GEOMETRIES: Record<PieceGeometry, BufferGeometry> = {
+  box: new BoxGeometry(1, 1, 1),
+  cylinder: new CylinderGeometry(0.5, 0.5, 1, 24),
+  sphere: new SphereGeometry(0.5, 20, 14),
+  torus: new TorusGeometry(0.4, 0.1, 10, 24),
+}
 
 /**
  * Plays the Idea's Usage on the assembled model: each frame it poses the Items and
@@ -29,11 +36,13 @@ export default function UsageItems({
   /** Groups to move for the Opening at this index. */
   openingGroups: (opening: number) => Group[]
 }) {
-  const meshes = useRef<(Mesh | null)[]>([])
+  const groups = useRef<(Group | null)[]>([])
   // The assembled position of each moved Part group, taken before the first offset.
   const basePositions = useRef(new Map<Group, Vector3>())
   const done = useRef(false)
   const invalidate = useThree((state) => state.invalidate)
+  // Each kind's pieces are fixed by its size, so they are built once per Usage.
+  const pieces = useMemo(() => usage.items.map((item) => itemPieces(item.kind, item.size)), [usage])
 
   // Stop and the end of playback both unmount this component: put every Part back.
   useEffect(() => {
@@ -47,18 +56,14 @@ export default function UsageItems({
   useFrame(() => {
     const pose = usagePose(usage, performance.now() - startedAt, reducedMotion)
 
-    usage.items.forEach((item, index) => {
-      const mesh = meshes.current[index]
+    usage.items.forEach((_, index) => {
+      const group = groups.current[index]
       const itemPose = pose.items[index]
-      if (!mesh || !itemPose) return
-      mesh.position.set(itemPose.pos[0], itemPose.pos[1], itemPose.pos[2])
-      mesh.rotation.set(itemPose.rot[0], itemPose.rot[1], itemPose.rot[2])
-      mesh.scale.set(
-        item.size[0] * itemPose.scale,
-        item.size[1] * itemPose.scale,
-        item.size[2] * itemPose.scale,
-      )
-      mesh.visible = itemPose.visible
+      if (!group || !itemPose) return
+      group.position.set(itemPose.pos[0], itemPose.pos[1], itemPose.pos[2])
+      group.rotation.set(itemPose.rot[0], itemPose.rot[1], itemPose.rot[2])
+      group.scale.setScalar(itemPose.scale)
+      group.visible = itemPose.visible
     })
 
     usage.openings.forEach((_, index) => {
@@ -85,16 +90,26 @@ export default function UsageItems({
   return (
     <>
       {usage.items.map((item, index) => (
-        <mesh
+        <group
           key={item.id}
           ref={(node) => {
-            meshes.current[index] = node
+            groups.current[index] = node
           }}
-          geometry={BOX}
-          material={getItemMaterial(item.color)}
-          scale={item.size}
           visible={false}
-        />
+        >
+          {pieces[index].map((piece, pieceIndex) => (
+            <mesh
+              key={`${piece.geometry}-${pieceIndex}`}
+              geometry={GEOMETRIES[piece.geometry]}
+              position={piece.pos}
+              rotation={piece.rot}
+              scale={piece.size}
+              material={
+                piece.material === 'accent' ? getItemMaterial(item.color) : getPieceMaterial(piece.material)
+              }
+            />
+          ))}
+        </group>
       ))}
     </>
   )

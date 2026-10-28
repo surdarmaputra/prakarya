@@ -94,7 +94,7 @@ A physics engine or collisions, Items the Visitor picks or drags, a loop or auto
    - book: two accent covers and an accent spine around a paper page block, set back 3 mm from the top, bottom and fore-edge; a paper label across the spine at two-thirds height.
    - mug: an accent body cylinder, a coffee disc just under the rim, and an accent torus handle on +x.
    - folder: two accent covers with paper sheets showing between them at the top, and an accent tab rising from one cover.
-   - snack-bag: a pillow-shaped accent body (a sphere stretched to the bag), flat accent crimped seals at top and bottom, and a paper label disc on the front.
+   - snack-bag: a chip bag. The accent body is a tube along its width with an elliptic cross-section: it bulges front and back and thins to an edge at the top and bottom, where flat accent crimped seals overlap it. A flat paper label sits on the front. (A stretched sphere read as an egg on the dev server.)
    - cookie: a cookie-coloured cylinder with 5 chocolate chips set into its top.
    - screwdriver: an accent handle over the lower 40 %, a metal ferrule, a thin metal shaft, and a flat metal tip at +y.
    - tape-measure: an accent body with a rounded front and a square back, a paper label disc on top, and a metal tape end with an ink hook at the front.

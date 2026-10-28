@@ -17,14 +17,14 @@ Stock     the Visitor's cardboard: minSheet [w,h], maxSheet [w,h], thickness (mm
 Fit       result of fitting an Idea to Stock: resolved Param values, final Parts (incl. split pieces, each with cut size, features and layers), Splices, status.
 Splice    50 mm overlap joining two pieces of a split Part.
 Usage     how a finished Idea is used: its Openings (Parts that move together to open it, e.g. a lid) and its Items, for given Params and thickness (ADR-008).
-Item      one thing an Idea holds in its Usage: box or cylinder, size, resting pose, colour.
+Item      one thing an Idea holds in its Usage: kind (book, mug, folder…), size, resting pose, colour, path in and out.
 
 FitStatus: fits | fits-with-splices | too-large
 
 ## v1 boundary
 One route per Idea that unfurls correctly when shared and shows a 3D model sized to the Visitor's Stock, explodable into measured Parts.
 
-IN   Idea catalog (static data; 1 seed Idea in slice 1, 5 by v1), 3D viewer (rotate, pinch, zoom), idle autorotate, tap Part → isolate + callout + measurements, detail panel, explode scrub, step mode, Stock input + Fit/split, Param sliders, URL state, copy-link share, prerendered per-Idea meta (OG, Twitter, canonical, JSON-LD HowTo), OG image script, sitemap + robots, responsive shell (left sidebar ↔ content in page flow under the canvas on a phone), floating viewer toolbar (Urai, zoom, reset view), Idea dock, usage simulation (scripted: open, put Items in, throw them out, close), no-WebGL fallback (isometric drawing), Part Joints (tabs and slots in the model, the cut list and the Steps)
+IN   Idea catalog (static data; 1 seed Idea in slice 1, 5 by v1), 3D viewer (rotate, pinch, zoom), idle autorotate, tap Part → isolate + callout + measurements, detail panel, explode scrub, step mode, Stock input + Fit/split, Param sliders, URL state, copy-link share, prerendered per-Idea meta (OG, Twitter, canonical, JSON-LD HowTo), OG image script, sitemap + robots, responsive shell (left sidebar ↔ content in page flow under the canvas on a phone), floating viewer toolbar (Urai, zoom, reset view), Idea dock, usage simulation (scripted and realistic: open, put Items in the way a person would, take them out the same way, close), no-WebGL fallback (isometric drawing), Part Joints (tabs and slots in the model, the cut list and the Steps)
 
 OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/ratings, analytics, drag-and-drop Parts, fold animations (folding flat cardboard), box-dimension (L×W×H) input, printable cut template, PWA/offline, English UI, Web Share API sheet, WebGPU, physics/load simulation, per-share dynamic OG images
 

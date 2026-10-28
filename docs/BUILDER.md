@@ -8,7 +8,7 @@ Idea has many Param, Part, Joint, Step, and one Usage. Part and Joint each belon
 Joint fixes Part a to Part b: tab-slot | slot-lock | glue | tie. Its tabs and slots are `features` on those Parts (ADR-007).
 Fit = fit(Idea, Param values, Stock) → resolved Params, Parts (split pieces included, with cut size, features, layers), Splices, FitStatus.
 Splice joins two pieces of a split Part with a 50 mm overlap.
-Usage = usage(p, t) → Openings (Parts that move together to open the Idea, as mm offset paths) + Items (boxes and cylinders it holds, resting on Part top faces) (ADR-008).
+Usage = usage(p, t) → Openings (Parts that move together to open the Idea, as mm offset paths) + Items (things it holds, each of a kind drawn from primitive pieces, resting on a Part or another Item, with its own path in and out) (ADR-008).
 FitStatus: fits | fits-with-splices | too-large
 All dimensions: integer millimetres.
 
@@ -23,7 +23,7 @@ All dimensions: integer millimetres.
 - Dev server: port 4310 (`strictPort`), bound to all interfaces so it is reachable over Tailscale.
 - Param values, thickness `t` and selected `part` go in URL search params validated by zod; invalid → default. Share = copy current URL.
 - Every displayed measurement comes from Fit.
-- Canvas: `frameloop="demand"`, `dpr={[1,2]}`, one shared cardboard material (canvas-generated, no image file) plus one flat Joint highlight material and one flat material per Item colour, baked ContactShadows only.
+- Canvas: `frameloop="demand"`, `dpr={[1,2]}`, one shared cardboard material (canvas-generated, no image file) plus one flat Joint highlight material and one flat material per Item colour and per fixed Item piece colour, baked ContactShadows only.
 - Mobile < 768 px: dialogs (share, Stock, Part detail) become vaul bottom sheets; the Idea content stays in page flow under the canvas.
 - WebGL unavailable → show an isometric drawing of the Fit instead of the Canvas.
 

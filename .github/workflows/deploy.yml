@@ -1,0 +1,26 @@
+name: Deploy
+# Manual only (owner decision on LES-289): Actions tab → Deploy → Run workflow on main.
+on:
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VITE_SITE_URL: https://brosur-prakarya.netlify.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The full gate; it also builds dist/client with VITE_SITE_URL baked in.
+      - run: ./scripts/ci.sh
+      # netlify.toml is uploaded with the files, so its headers still apply.
+      - run: npx --yes netlify-cli@27.15.0 deploy --prod --no-build --dir dist/client --site "$NETLIFY_SITE_ID" --message "${{ github.sha }}"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

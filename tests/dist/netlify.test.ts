@@ -30,3 +30,8 @@ test('caches hashed assets for a year and adds no redirects', () => {
 
   expect(NETLIFY_TOML).not.toContain('[[redirects]]')
 })
+
+test('cancels every Git-triggered build, so only the manual workflow deploys', () => {
+  const ignore = NETLIFY_TOML.match(/^\s*ignore\s*=\s*"([^"]+)"/m)?.[1]
+  expect(ignore).toBe('exit 0')
+})

@@ -12,7 +12,15 @@ export default defineConfig(({ mode }) => {
   const siteUrl = resolveSiteUrl(loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL)
 
   return {
-    server: { port: 4310, strictPort: true, host: true, allowedHosts: ['.ts.net', 'pisanggoreng'] },
+    server: {
+      port: 4310,
+      strictPort: true,
+      host: true,
+      allowedHosts: ['.ts.net', 'pisanggoreng'],
+      // Builder worktrees live inside the checkout: a tsconfig change there would clear the
+      // dev server's dependency cache and break open pages with "Outdated Optimize Dep".
+      watch: { ignored: ['**/.worktrees/**'] },
+    },
     plugins: [
       tsconfigPaths(),
       tailwindcss(),

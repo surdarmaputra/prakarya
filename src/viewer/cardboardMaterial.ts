@@ -1,5 +1,6 @@
 import { CanvasTexture, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three'
 import type { ItemColor } from '~/ideas/types'
+import type { PieceMaterial } from './itemShapes'
 
 const TEXTURE_SIZE = 256
 
@@ -112,6 +113,36 @@ export function getItemMaterial(color: ItemColor): MeshStandardMaterial {
   if (!material) {
     material = new MeshStandardMaterial({ color: ITEM_COLORS[color], roughness: 0.8, metalness: 0 })
     itemMaterials.set(color, material)
+  }
+  return material
+}
+
+// The fixed colours of the real things, not design tokens: a page reads as paper and a shaft
+// as metal whatever the brand colours are. `accent` is the Item's own colour, not in here.
+const PIECE_COLORS: Record<
+  Exclude<PieceMaterial, 'accent'>,
+  { color: string; roughness: number; metalness: number }
+> = {
+  paper: { color: '#fbf7f1', roughness: 0.95, metalness: 0 },
+  ink: { color: '#2a211b', roughness: 0.8, metalness: 0 },
+  coffee: { color: '#3b2416', roughness: 0.8, metalness: 0 },
+  cookie: { color: '#c98d4e', roughness: 0.8, metalness: 0 },
+  chocolate: { color: '#4a2c1a', roughness: 0.8, metalness: 0 },
+  metal: { color: '#a9b0b6', roughness: 0.35, metalness: 0.7 },
+}
+
+const pieceMaterials = new Map<Exclude<PieceMaterial, 'accent'>, MeshStandardMaterial>()
+
+/**
+ * The one material every piece of a detail material shares, so all the drawings of an Item
+ * kind cost one material per detail. Created on first use, like the Item materials.
+ */
+export function getPieceMaterial(key: Exclude<PieceMaterial, 'accent'>): MeshStandardMaterial {
+  let material = pieceMaterials.get(key)
+  if (!material) {
+    const { color, roughness, metalness } = PIECE_COLORS[key]
+    material = new MeshStandardMaterial({ color, roughness, metalness })
+    pieceMaterials.set(key, material)
   }
   return material
 }

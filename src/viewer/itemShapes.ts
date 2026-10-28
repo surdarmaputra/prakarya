@@ -36,7 +36,8 @@ function book([t, h, d]: Vec3): ItemPiece[] {
   return [
     piece('box', [2, h, d], [t / 2 - 1, 0, 0], 'accent'),
     piece('box', [2, h, d], [-(t / 2 - 1), 0, 0], 'accent'),
-    piece('box', [t, h, 2], [0, 0, d / 2 - 1], 'accent'),
+    // The spine ends 0.5 mm behind the label's face instead of sharing it: coplanar faces z-fight.
+    piece('box', [t, h, 2], [0, 0, d / 2 - 1.5], 'accent'),
     piece('box', [t - pageThickness, h - pageHeight, d - pageDepth], [0, 0, -0.5], 'paper'),
     piece('box', [t * 0.7, h * 0.12, 1], [0, h * 0.17, d / 2 - 0.5], 'paper'),
   ]
@@ -47,7 +48,8 @@ function mug([w, h, m]: Vec3): ItemPiece[] {
   const bodyX = -(w - m) / 2
   const coffee = m - Math.min(8, m - 1)
   return [
-    piece('cylinder', [m, h, m], [bodyX, 0, 0], 'accent'),
+    // The body stops 1 mm under the rim so its cap does not share the coffee disc's plane.
+    piece('cylinder', [m, h - 1, m], [bodyX, -0.5, 0], 'accent'),
     piece('cylinder', [coffee, 2, coffee], [bodyX, h / 2 - 1, 0], 'coffee'),
     piece('torus', [2 * (w - m), h * 0.6, Math.min(40, m * 5)], [w / 2 - (w - m), 0, 0], 'accent'),
   ]
@@ -120,8 +122,9 @@ function screwdriver([s, l, s2]: Vec3): ItemPiece[] {
 function tapeMeasure([w, t, d]: Vec3): ItemPiece[] {
   const frontZ = d / 2 - w / 2
   return [
-    piece('cylinder', [w, t, w], [0, 0, frontZ], 'accent'),
-    piece('box', [w, t, Math.max(1, d - w / 2)], [0, 0, -w / 4], 'accent'),
+    // Both body pieces stop 1 mm under the top so the label disc sits proud, not coplanar.
+    piece('cylinder', [w, t - 1, w], [0, -0.5, frontZ], 'accent'),
+    piece('box', [w, t - 1, Math.max(1, d - w / 2)], [0, -0.5, -w / 4], 'accent'),
     piece('cylinder', [w * 0.55, Math.min(1, t / 2), w * 0.55], [0, t / 2 - 0.5, frontZ], 'paper'),
     piece('box', [w * 0.35, Math.min(2, t / 2), 3], [0, -t / 2 + Math.min(4, t / 2), d / 2 - 1.5], 'metal'),
     piece('box', [w * 0.38, Math.min(6, t), 1.5], [0, -t / 2 + Math.min(6, t) / 2, d / 2 - 3.75], 'ink'),

@@ -1,8 +1,10 @@
-# Static deploy (ADR-002). Node comes from .nvmrc; VITE_SITE_URL is set in the Netlify UI.
+# Static deploy (ADR-002). Node comes from .nvmrc; VITE_SITE_URL is set in .github/workflows/deploy.yml.
 # Unknown URLs get dist/client/404.html with status 404, which Netlify serves on its own.
 [build]
   command = "npm run build"
   publish = "dist/client"
+  # Deploys come only from .github/workflows/deploy.yml; cancel every Git-triggered build and deploy preview.
+  ignore = "exit 0"
 
 # Vite puts content-hashed JS and CSS in /assets/, so a file never changes under its name.
 [[headers]]

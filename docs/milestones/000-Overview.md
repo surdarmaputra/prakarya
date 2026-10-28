@@ -110,7 +110,7 @@ Feature spec: [deploy](../features/deploy.md). Netlify serves the prerendered pa
 | --- | --- | --- | --- | --- |
 | 1 | - [x] P7-01 404 shell + root not-found | deploy 1 | D1 | P6-04 |
 | 1 | - [x] P7-02 `netlify.toml` + cache headers | deploy 2 | D2 | P6-04 |
-| 2 | - [ ] P7-03 Manual deploy workflow | deploy 4 | D1 | P7-02 |
+| 2 | - [x] P7-03 Manual deploy workflow | deploy 4 | D1 | P7-02 |
 
 Files per item: P7-01 `vite.config.ts`, `src/routes/__root.tsx`, new `tests/dist/not-found.test.ts`; P7-02 new `netlify.toml`, new `tests/dist/netlify.test.ts`; P7-03 new `.github/workflows/deploy.yml`, `netlify.toml`, `tests/dist/netlify.test.ts`, `src/lib/siteUrl.ts`, `.env.example`.
 

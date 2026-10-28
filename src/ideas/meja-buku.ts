@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, Item, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const OVERHANG_MM = 20
 const BACK_INSET_MM = 20
@@ -66,10 +66,18 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
-const BOOK_MM: Vec3 = [210, 30, 150]
-const MUG_MM: Vec3 = [80, 95, 80]
+const DESK_BOOKS: { size: Vec3; color: ItemColor }[] = [
+  { size: [35, 240, 170], color: 'leaf' },
+  { size: [28, 220, 155], color: 'brand' },
+  { size: [32, 200, 145], color: 'plum' },
+  { size: [22, 180, 130], color: 'sun' },
+]
+const MUG_MM: Vec3 = [105, 95, 80]
 const ITEM_GAP_MM = 20
 const ITEM_EDGE_MM = 20
+const LIFT_MM = 250
+/** A book lies flat: its own y (height) turns into the world x (length). */
+const FLAT_ROT: Vec3 = [0, 0, Math.PI / 2]
 
 function usage(p: ParamValues, t: number): Usage {
   const w = Math.round(p.w)
@@ -78,26 +86,45 @@ function usage(p: ParamValues, t: number): Usage {
 
   const roomX = w - 2 * ITEM_EDGE_MM
   const roomZ = d - 2 * ITEM_EDGE_MM
-  const needX = 2 * BOOK_MM[0] + MUG_MM[0] + 2 * ITEM_GAP_MM
-  const scale = Math.min(1, roomX / needX, roomZ / BOOK_MM[2])
+  const needX = DESK_BOOKS[0].size[1] + ITEM_GAP_MM + MUG_MM[0]
+  const scale = Math.min(1, roomX / needX, roomZ / DESK_BOOKS[0].size[2])
 
-  const book: Vec3 = [Math.round(BOOK_MM[0] * scale), Math.round(BOOK_MM[1] * scale), Math.round(BOOK_MM[2] * scale)]
-  const mug: Vec3 = [Math.round(MUG_MM[0] * scale), Math.round(MUG_MM[1] * scale), Math.round(MUG_MM[2] * scale)]
+  const books = DESK_BOOKS.map(
+    (book) => book.size.map((value) => Math.max(1, Math.round(value * scale))) as Vec3,
+  )
+  const mug = MUG_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
   const gap = Math.round(ITEM_GAP_MM * scale)
-  const topY = h
+  const stackWidth = Math.max(...books.map((book) => book[1]))
+  const stackDepth = Math.max(...books.map((book) => book[2]))
+  const left = -(stackWidth + gap + mug[0]) / 2
+  const stackX = left + stackWidth / 2
+  const mugX = left + stackWidth + gap + mug[0] / 2
+  const lift: Vec3[] = [[0, LIFT_MM, 0]]
 
-  const firstX = -(2 * book[0] + mug[0] + 2 * gap) / 2 + book[0] / 2
-  const mugX = firstX + book[0] / 2 + gap + mug[0] / 2
-  const secondX = mugX + mug[0] / 2 + gap + book[0] / 2
+  const items: Item[] = []
+  let bottom = h
+  DESK_BOOKS.forEach((book, index) => {
+    const size = books[index]
+    items.push({
+      id: `book-${index + 1}`,
+      kind: 'book',
+      size,
+      at: { pos: [stackX, bottom + size[0] / 2, stackDepth / 2 - size[2] / 2], rot: FLAT_ROT },
+      color: book.color,
+      path: lift,
+    })
+    bottom += size[0]
+  })
+  items.push({
+    id: 'mug',
+    kind: 'mug',
+    size: mug,
+    at: { pos: [mugX, h + mug[1] / 2, 0], rot: [0, 0, 0] },
+    color: 'sun',
+    path: lift,
+  })
 
-  return {
-    openings: [],
-    items: [
-      { id: 'book-1', shape: 'box', size: book, at: { pos: [firstX, topY + book[1] / 2, 0], rot: [0, 0, 0] }, color: 'leaf' },
-      { id: 'mug', shape: 'cylinder', size: mug, at: { pos: [mugX, topY + mug[1] / 2, 0], rot: [0, 0, 0] }, color: 'sun' },
-      { id: 'book-2', shape: 'box', size: book, at: { pos: [secondX, topY + book[1] / 2, 0], rot: [0, 0, 0] }, color: 'brand' },
-    ],
-  }
+  return { openings: [], items }
 }
 
 const joints: Joint[] = [

@@ -6,6 +6,7 @@ import type { Box, Idea, Item, ParamValues, Part, Opening, Vec3 } from './types'
 const THICKNESS = 5
 const TOLERANCE_MM = 1
 const QUARTER_TURN = Math.PI / 2
+const SAMPLE_MM = 5
 
 function paramSets(idea: Idea): { name: string; values: ParamValues }[] {
   return [
@@ -91,18 +92,18 @@ const cases = catalog.flatMap((idea) =>
 )
 
 describe.each(cases)('Usage rules on $label', ({ parts, usage, bodies }) => {
-  it('rests every Item on a Part top face, inside its footprint', () => {
-    for (const item of usage.items) {
+  it('rests every Item on a Part top face or the Item below it, inside that face', () => {
+    usage.items.forEach((item, index) => {
       const box = itemBox(item)
       const bottom = span(box, 1)[0]
-      const supports = bodies.filter(
-        (body) =>
-          Math.abs(span(body, 1)[1] - bottom) <= TOLERANCE_MM &&
-          within(span(box, 0), span(body, 0)) &&
-          within(span(box, 2), span(body, 2)),
+      const supports = [...bodies, ...usage.items.slice(0, index).map(itemBox)].filter(
+        (support) =>
+          Math.abs(span(support, 1)[1] - bottom) <= TOLERANCE_MM &&
+          within(span(box, 0), span(support, 0)) &&
+          within(span(box, 2), span(support, 2)),
       )
-      expect(supports.length, `${item.id} rests on a Part top face`).toBeGreaterThan(0)
-    }
+      expect(supports.length, `${item.id} rests on a top face`).toBeGreaterThan(0)
+    })
   })
 
   it('names only existing Parts in an Opening, with a path', () => {
@@ -125,6 +126,55 @@ describe.each(cases)('Usage rules on $label', ({ parts, usage, bodies }) => {
     })
   })
 
+  it('takes every Item out along a clear path', () => {
+    const solid = solids(parts, usage.openings)
+    usage.items.forEach((item, index) => {
+      const earlier = usage.items.slice(0, index).map(itemBox)
+      let point: Vec3 = [0, 0, 0]
+      for (const leg of item.path) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(leg[0], leg[1], leg[2]) / SAMPLE_MM))
+        for (let step = 0; step <= steps; step++) {
+          const here: Vec3 = [
+            point[0] + (leg[0] * step) / steps,
+            point[1] + (leg[1] * step) / steps,
+            point[2] + (leg[2] * step) / steps,
+          ]
+          const box = offsetBy(itemBox(item), here)
+          for (const other of solid) {
+            expect(overlaps(box, other), `${item.id} clears a Part on its path`).toBe(false)
+          }
+          for (const other of earlier) {
+            expect(overlaps(box, other), `${item.id} clears an earlier Item on its path`).toBe(false)
+          }
+        }
+        point = [point[0] + leg[0], point[1] + leg[1], point[2] + leg[2]]
+      }
+    })
+  })
+
+  it('ends every path outside the model', () => {
+    const solid = solids(parts, usage.openings)
+    const low: Vec3 = [0, 1, 2].map((axis) => Math.min(...solid.map((box) => span(box, axis)[0]))) as Vec3
+    const high: Vec3 = [0, 1, 2].map((axis) => Math.max(...solid.map((box) => span(box, axis)[1]))) as Vec3
+    const model: Box = {
+      at: [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2],
+      size: [high[0] - low[0], high[1] - low[1], high[2] - low[2]],
+    }
+
+    for (const item of usage.items) {
+      let last: Vec3 = [0, 0, 0]
+      for (const leg of item.path) last = [last[0] + leg[0], last[1] + leg[1], last[2] + leg[2]]
+      expect(overlaps(offsetBy(itemBox(item), last), model), `${item.id} ends outside`).toBe(false)
+    }
+  })
+
+  it('has a path with at least one leg of finite values', () => {
+    for (const item of usage.items) {
+      expect(item.path.length).toBeGreaterThanOrEqual(1)
+      for (const leg of item.path) for (const value of leg) expect(Number.isFinite(value), `${item.id} path`).toBe(true)
+    }
+  })
+
   it('turns every Item by quarter turns only', () => {
     for (const item of usage.items) {
       for (const angle of item.at.rot) {
@@ -140,6 +190,38 @@ describe.each(cases)('Usage rules on $label', ({ parts, usage, bodies }) => {
         expect(value).toBeGreaterThanOrEqual(1)
       }
       for (const value of [...item.at.pos, ...item.at.rot]) expect(Number.isFinite(value)).toBe(true)
+    }
+  })
+})
+
+describe('realistic content at the default Params', () => {
+  const defaults = (slug: string) => {
+    const idea = catalog.find((candidate) => candidate.slug === slug)
+    if (!idea) throw new Error(`no Idea ${slug}`)
+    return idea.usage(defaultParams(idea), THICKNESS)
+  }
+
+  it('fills every rak-buku shelf with at least 12 books, 1 mm apart', () => {
+    const shelves = new Map<string, Item[]>()
+    for (const item of defaults('rak-buku').items) {
+      const [, shelf] = item.id.split('-')
+      shelves.set(shelf, [...(shelves.get(shelf) ?? []), item])
+    }
+
+    expect(shelves.size).toBe(3)
+    for (const [shelf, books] of shelves) {
+      expect(books.length, `shelf ${shelf} is full`).toBeGreaterThanOrEqual(12)
+      for (let index = 1; index < books.length; index++) {
+        expect(span(itemBox(books[index]), 0)[0] - span(itemBox(books[index - 1]), 0)[1]).toBeCloseTo(1, 6)
+      }
+    }
+  })
+
+  it('stacks the meja-buku books with no gap', () => {
+    const books = defaults('meja-buku').items.filter((item) => item.kind === 'book')
+    expect(books).toHaveLength(4)
+    for (let index = 1; index < books.length; index++) {
+      expect(span(itemBox(books[index]), 1)[0]).toBeCloseTo(span(itemBox(books[index - 1]), 1)[1], 6)
     }
   })
 })

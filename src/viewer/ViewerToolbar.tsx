@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Tooltip } from '~/components/ui/Tooltip'
 import ExplodeSlider from './ExplodeSlider'
 
-const BUTTON = 'btn btn-secondary btn-icon'
+const BUTTON = 'btn btn-secondary btn-icon rounded-xl'
 
 /** The 3D controls that float inside the canvas frame: Simulasi, Urai, zoom out/in, reset. */
 export default function ViewerToolbar({
@@ -32,7 +32,7 @@ export default function ViewerToolbar({
     <div
       role="toolbar"
       aria-label="Kontrol 3D"
-      className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-card p-1 shadow-pop"
+      className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-line bg-card p-1.5 shadow-pop"
     >
       <Tooltip label={playLabel}>
         <button
@@ -68,7 +68,7 @@ export default function ViewerToolbar({
         </Popover.Portal>
       </Popover.Root>
 
-      <span aria-hidden className="mx-0.5 h-6 w-px bg-line" />
+      <span aria-hidden className="mx-0.5 h-8 w-px bg-line" />
 
       <Tooltip label="Perbesar">
         <button type="button" aria-label="Perbesar" className={BUTTON} onClick={() => onZoom('in')}>

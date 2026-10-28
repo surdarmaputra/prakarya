@@ -150,9 +150,18 @@
   .dock-tile {
     @apply relative flex h-11 w-11 shrink-0 origin-bottom items-center justify-center rounded-xl bg-kraft-50 text-ink-soft transition-[scale,color] duration-150 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-95 data-[status=active]:text-brand-600;
   }
+  /* The tile's lift shadow: fades in on its own so the tile's motion stays transform-only. */
+  .dock-tile::after {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 shadow-pop transition-opacity duration-150 ease-soft content-[''];
+  }
   @media (hover: hover) {
     .dock-tile:hover {
       scale: 1.25;
+      @apply bg-card;
+    }
+
+    .dock-tile:hover::after {
+      opacity: 1;
     }
   }
   .dock-dot {

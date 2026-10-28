@@ -1,30 +1,32 @@
 import type { Item, Opening, Usage, Vec3 } from '~/ideas/types'
 
 export const OPEN_LEG_MS = 400
-export const PUT_GAP_MS = 250
-export const PUT_MS = 500
-export const DROP_MM = 300
+export const ITEM_GAP_MS = 250
+export const ITEM_SPREAD_MS = 1300
+export const MOVE_MS = 700
+export const APPEAR_MS = 150
 export const HOLD_MS = 1200
-export const THROW_GAP_MS = 150
-export const THROW_MS = 600
-export const THROW_SIDE_MM = 450
-export const THROW_PEAK_MM = 250
 
 export type ItemPose = { pos: Vec3; rot: Vec3; scale: number; visible: boolean }
 export type UsagePose = { openings: Vec3[]; items: ItemPose[]; done: boolean }
 
-type Timeline = { openEnd: number; holdStart: number; holdEnd: number; throwStart: number; closeStart: number; duration: number }
+type Timeline = { openEnd: number; holdEnd: number; closeStart: number; duration: number }
 
 const ZERO: Vec3 = [0, 0, 0]
+
+/** Spacing between the starts of neighbouring Items, so the last one starts at most ITEM_SPREAD_MS after the first. */
+export function itemGap(count: number): number {
+  return count < 2 ? 0 : Math.min(ITEM_GAP_MS, ITEM_SPREAD_MS / (count - 1))
+}
 
 function timeline(usage: Usage): Timeline {
   const legs = usage.openings.reduce((max, opening) => Math.max(max, opening.path.length), 0)
   const count = usage.items.length
   const openEnd = legs * OPEN_LEG_MS
-  const holdStart = openEnd + (count === 0 ? 0 : (count - 1) * PUT_GAP_MS + PUT_MS)
-  const holdEnd = holdStart + HOLD_MS
-  const closeStart = holdEnd + (count === 0 ? 0 : (count - 1) * THROW_GAP_MS + THROW_MS)
-  return { openEnd, holdStart, holdEnd, throwStart: holdEnd, closeStart, duration: closeStart + openEnd }
+  // Putting in and taking out take the same time: one MOVE_MS each, spread by the gap.
+  const phase = count === 0 ? 0 : (count - 1) * itemGap(count) + MOVE_MS
+  const holdEnd = openEnd + phase + HOLD_MS
+  return { openEnd, holdEnd, closeStart: holdEnd + phase, duration: holdEnd + phase + openEnd }
 }
 
 /** Length of the whole scripted scene, in ms. */
@@ -39,11 +41,6 @@ function clamp01(value: number): number {
 function easeInOut(value: number): number {
   const x = clamp01(value)
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
-}
-
-function easeOut(value: number): number {
-  const x = clamp01(value)
-  return 1 - Math.pow(1 - x, 3)
 }
 
 function mix(from: Vec3, to: Vec3, progress: number): Vec3 {
@@ -81,41 +78,54 @@ function hiddenPose(item: Item): ItemPose {
   return { pos: item.at.pos, rot: item.at.rot, scale: 0, visible: false }
 }
 
+/**
+ * The Item `elapsed` ms into its MOVE_MS travel between the end of its `path` and its rest
+ * pose, easing in and out over the path's whole length. Taking out runs it backwards.
+ */
+function movingPose(item: Item, elapsed: number): ItemPose {
+  const points: Vec3[] = [ZERO, ...item.path]
+  const legs = points.slice(1).map((point, index) =>
+    Math.hypot(
+      point[0] - points[index][0],
+      point[1] - points[index][1],
+      point[2] - points[index][2],
+    ),
+  )
+  const total = legs.reduce((sum, length) => sum + length, 0)
+  let remaining = (1 - easeInOut(elapsed / MOVE_MS)) * total
+  let offset: Vec3 = ZERO
+  for (const [index, length] of legs.entries()) {
+    if (remaining <= length || index === legs.length - 1) {
+      offset = mix(points[index], points[index + 1], length === 0 ? 0 : clamp01(remaining / length))
+      break
+    }
+    remaining -= length
+  }
+
+  return {
+    pos: [item.at.pos[0] + offset[0], item.at.pos[1] + offset[1], item.at.pos[2] + offset[2]],
+    rot: item.at.rot,
+    scale: clamp01(elapsed / APPEAR_MS),
+    visible: true,
+  }
+}
+
 function itemPose(item: Item, index: number, count: number, ms: number, time: Timeline, reducedMotion: boolean): ItemPose {
   // At the press itself nothing has moved yet, so even a Usage without an Opening starts at rest.
   if (ms <= 0) return hiddenPose(item)
 
-  const putStart = time.openEnd + index * PUT_GAP_MS
-  const throwStart = time.throwStart + (count - 1 - index) * THROW_GAP_MS
+  const gap = itemGap(count)
+  const putStart = time.openEnd + index * gap
+  const takeStart = time.holdEnd + (count - 1 - index) * gap
 
-  if (reducedMotion) return ms >= putStart && ms < throwStart ? restPose(item) : hiddenPose(item)
+  if (reducedMotion) return ms >= putStart && ms < takeStart ? restPose(item) : hiddenPose(item)
 
   if (ms < putStart) return hiddenPose(item)
-  if (ms < putStart + PUT_MS) {
-    const drop = DROP_MM * (1 - easeOut((ms - putStart) / PUT_MS))
-    return {
-      pos: [item.at.pos[0], item.at.pos[1] + drop, item.at.pos[2]],
-      rot: item.at.rot,
-      scale: 1,
-      visible: true,
-    }
-  }
-  if (ms < throwStart) return restPose(item)
+  if (ms < putStart + MOVE_MS) return movingPose(item, ms - putStart)
+  if (ms < takeStart) return restPose(item)
 
-  const progress = clamp01((ms - throwStart) / THROW_MS)
-  if (progress >= 1) return hiddenPose(item)
-
-  const side = item.at.pos[0] < 0 ? -1 : 1
-  return {
-    pos: [
-      item.at.pos[0] + side * THROW_SIDE_MM * progress,
-      item.at.pos[1] + 4 * THROW_PEAK_MM * progress * (1 - progress),
-      item.at.pos[2],
-    ],
-    rot: [item.at.rot[0], item.at.rot[1] + Math.PI * progress, item.at.rot[2]],
-    scale: progress <= 0.7 ? 1 : 1 - (progress - 0.7) / 0.3,
-    visible: true,
-  }
+  const out = ms - takeStart
+  return out < MOVE_MS ? movingPose(item, MOVE_MS - out) : hiddenPose(item)
 }
 
 /** Opening offsets and Item poses `ms` after the press. Before 0 and from the end the pose is the rest state. */

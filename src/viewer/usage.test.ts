@@ -1,19 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { defaultParams } from '~/ideas/index'
-import { kotakDokumen } from '~/ideas/kotak-dokumen'
-import { mejaBuku } from '~/ideas/meja-buku'
-import type { Usage } from '~/ideas/types'
-import { HOLD_MS, OPEN_LEG_MS, PUT_GAP_MS, PUT_MS, usageDuration, usagePose } from './usage'
+import { catalog, defaultParams } from '~/ideas'
+import type { Item, Usage, Vec3 } from '~/ideas/types'
+import {
+  HOLD_MS,
+  ITEM_GAP_MS,
+  ITEM_SPREAD_MS,
+  MOVE_MS,
+  OPEN_LEG_MS,
+  itemGap,
+  usageDuration,
+  usagePose,
+} from './usage'
 
-const catalogue: { name: string; usage: Usage }[] = [
-  { name: 'kotak-dokumen', usage: kotakDokumen.usage(defaultParams(kotakDokumen), 5) },
-  { name: 'meja-buku', usage: mejaBuku.usage(defaultParams(mejaBuku), 5) },
-]
+const catalogue: { name: string; usage: Usage }[] = catalog.map((idea) => ({
+  name: idea.slug,
+  usage: idea.usage(defaultParams(idea), 5),
+}))
 
-function holdWindow(usage: Usage): { start: number; end: number } {
+function item(id: string, path: Vec3[]): Item {
+  return { id, kind: 'book', size: [10, 20, 30], at: { pos: [0, 100, 0], rot: [0, 0, 0] }, color: 'brand', path }
+}
+
+const openLong: Usage = {
+  openings: [{ parts: ['lid'], path: [[0, 20, 0], [0, 20, 40], [0, 0, 40]] }],
+  items: [
+    item('a', [[0, 50, 0]]),
+    item('b', [[0, 50, 0]]),
+    item('c', [[0, 0, 30]]),
+    item('d', [[0, 0, 30]]),
+  ],
+}
+
+const manyItems: Usage = {
+  openings: [],
+  items: Array.from({ length: 20 }, (_, index) => item(`item-${index + 1}`, [[0, 50, 0]])),
+}
+
+function phases(usage: Usage): { openEnd: number; gap: number; holdStart: number; holdEnd: number } {
   const legs = usage.openings.reduce((max, opening) => Math.max(max, opening.path.length), 0)
-  const start = legs * OPEN_LEG_MS + (usage.items.length === 0 ? 0 : (usage.items.length - 1) * PUT_GAP_MS + PUT_MS)
-  return { start, end: start + HOLD_MS }
+  const openEnd = legs * OPEN_LEG_MS
+  const gap = itemGap(usage.items.length)
+  const holdStart = openEnd + (usage.items.length === 0 ? 0 : (usage.items.length - 1) * gap + MOVE_MS)
+  return { openEnd, gap, holdStart, holdEnd: holdStart + HOLD_MS }
 }
 
 function lastOffsets(usage: Usage): number[][] {
@@ -40,8 +68,8 @@ describe.each(catalogue)('usagePose on $name', ({ usage }) => {
   })
 
   it('holds every Item at its rest pose and every Opening at its last offset', () => {
-    const hold = holdWindow(usage)
-    for (const ms of [hold.start, hold.start + HOLD_MS / 2, hold.end - 1]) {
+    const hold = phases(usage)
+    for (const ms of [hold.holdStart, hold.holdStart + HOLD_MS / 2, hold.holdEnd - 1]) {
       const pose = usagePose(usage, ms, false)
       pose.items.forEach((item, index) => {
         expect(item).toEqual({ pos: usage.items[index].at.pos, rot: usage.items[index].at.rot, scale: 1, visible: true })
@@ -52,8 +80,8 @@ describe.each(catalogue)('usagePose on $name', ({ usage }) => {
 
   it('jumps with reduced motion, so every pose is resting or hidden', () => {
     const duration = usageDuration(usage)
-    const hold = holdWindow(usage)
-    const samples = [0, 1, 100, 250, 600, 1000, hold.start + 10, hold.end + 100, duration - 700, duration - 1]
+    const hold = phases(usage)
+    const samples = [0, 1, 100, 250, 600, 1000, hold.holdStart + 10, hold.holdEnd + 100, duration - 700, duration - 1]
 
     for (const ms of samples) {
       const pose = usagePose(usage, ms, true)
@@ -68,10 +96,34 @@ describe.each(catalogue)('usagePose on $name', ({ usage }) => {
       })
     }
   })
+
+  it('takes every Item out as the exact reverse of its put-in', () => {
+    const { openEnd, gap, holdEnd } = phases(usage)
+    usage.items.forEach((_, index) => {
+      const putStart = openEnd + index * gap
+      const takeStart = holdEnd + (usage.items.length - 1 - index) * gap
+      for (const x of [0, 1, 150, 350, MOVE_MS - 1]) {
+        const put = usagePose(usage, putStart + MOVE_MS - x, false).items[index]
+        const take = usagePose(usage, takeStart + x, false).items[index]
+        expect(take.visible).toBe(put.visible)
+        expect(take.scale).toBeCloseTo(put.scale, 6)
+        for (let axis = 0; axis < 3; axis++) {
+          expect(take.pos[axis]).toBeCloseTo(put.pos[axis], 6)
+          expect(take.rot[axis]).toBeCloseTo(put.rot[axis], 6)
+        }
+      }
+    })
+  })
 })
 
 describe('usageDuration', () => {
-  it('runs 5500 ms for kotak-dokumen defaults', () => {
-    expect(usageDuration(kotakDokumen.usage(defaultParams(kotakDokumen), 5))).toBe(5500)
+  it('runs 6500 ms for a 3-leg Opening and 4 Items', () => {
+    expect(itemGap(4)).toBe(ITEM_GAP_MS)
+    expect(usageDuration(openLong)).toBe(6500)
+  })
+
+  it('spreads 20 Items over 2000 ms of putting in', () => {
+    expect(itemGap(20)).toBeCloseTo(ITEM_SPREAD_MS / 19, 9)
+    expect(phases(manyItems).holdStart).toBeCloseTo(2000, 6)
   })
 })

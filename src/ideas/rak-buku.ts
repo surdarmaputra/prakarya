@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, Item, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -66,10 +66,23 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
-const BOOK_MM: Vec3 = [30, 220, 150]
+const SHELF_BOOKS: { size: Vec3; color: ItemColor }[] = [
+  { size: [32, 230, 160], color: 'brand' },
+  { size: [24, 205, 145], color: 'ink' },
+  { size: [40, 240, 170], color: 'leaf' },
+  { size: [28, 215, 150], color: 'sun' },
+  { size: [36, 225, 155], color: 'plum' },
+  { size: [22, 195, 140], color: 'kraft' },
+  { size: [44, 235, 165], color: 'leaf' },
+  { size: [30, 210, 150], color: 'brand' },
+  { size: [26, 220, 150], color: 'ink' },
+  { size: [34, 200, 145], color: 'sun' },
+]
+const BOOK_GAP_MM = 1
+const SPINE_INSET_MM = 5
+const DEPTH_MARGIN_MM = 10
+const SLIDE_CLEAR_MM = 20
 const BOOK_CLEARANCE_MM = 20
-const BOOK_EDGE_MM = 20
-const BOOK_COLORS: ItemColor[] = ['brand', 'leaf', 'sun', 'plum']
 
 function usage(p: ParamValues, t: number): Usage {
   const w = Math.round(p.w)
@@ -79,31 +92,35 @@ function usage(p: ParamValues, t: number): Usage {
 
   const iw = w - 4 * thickness
   const sd = d - INSET_MM - thickness
-  const sz = (INSET_MM + thickness) / 2
   const ys = [INSET_MM + thickness, h / 2, h - INSET_MM - thickness]
+  const items: Item[] = []
 
-  const band = (iw - 2 * BOOK_EDGE_MM) / 3
-  const width = Math.round(Math.min(BOOK_MM[0], band))
-  const depth = Math.round(Math.min(BOOK_MM[2], sd))
-
-  return {
-    openings: [],
-    items: ys.flatMap((y, shelf) => {
-      const above = shelf + 1 < ys.length ? ys[shelf + 1] : Number.POSITIVE_INFINITY
-      const headroom = above - thickness - (y + thickness) - BOOK_CLEARANCE_MM
-      const height = Math.round(Math.min(BOOK_MM[1], headroom))
-      return [0, 1, 2].map((slot) => ({
-        id: `book-${shelf + 1}-${slot + 1}`,
-        shape: 'box' as const,
-        size: [width, height, depth] as Vec3,
+  ys.forEach((y, shelf) => {
+    const above = shelf + 1 < ys.length ? ys[shelf + 1] : Number.POSITIVE_INFINITY
+    const headroom = above - thickness - (y + thickness) - BOOK_CLEARANCE_MM
+    let x = -iw / 2 + BOOK_GAP_MM
+    for (let n = 0; ; n++) {
+      const book = SHELF_BOOKS[(3 * shelf + n) % SHELF_BOOKS.length]
+      const width = Math.max(1, Math.round(book.size[0]))
+      if (x + width > iw / 2 - BOOK_GAP_MM) break
+      const height = Math.max(1, Math.round(Math.min(book.size[1], headroom)))
+      const depth = Math.max(1, Math.round(Math.min(book.size[2], sd - DEPTH_MARGIN_MM)))
+      items.push({
+        id: `book-${shelf + 1}-${n + 1}`,
+        kind: 'book',
+        size: [width, height, depth],
         at: {
-          pos: [-(iw - 2 * BOOK_EDGE_MM) / 2 + (slot + 0.5) * band, y + thickness + height / 2, sz] as Vec3,
-          rot: [0, 0, 0] as Vec3,
+          pos: [x + width / 2, y + thickness + height / 2, d / 2 - SPINE_INSET_MM - depth / 2],
+          rot: [0, 0, 0],
         },
-        color: BOOK_COLORS[(shelf * 3 + slot) % BOOK_COLORS.length],
-      }))
-    }),
-  }
+        color: book.color,
+        path: [[0, 0, depth + SPINE_INSET_MM + SLIDE_CLEAR_MM]],
+      })
+      x += width + BOOK_GAP_MM
+    }
+  })
+
+  return { openings: [], items }
 }
 
 const joints: Joint[] = [

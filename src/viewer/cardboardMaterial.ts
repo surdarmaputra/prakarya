@@ -97,6 +97,8 @@ const ITEM_COLORS: Record<ItemColor, string> = {
   leaf: '#1f9d87',
   sun: '#f4b82c',
   plum: '#8e4fb8',
+  ink: '#2a211b',
+  kraft: '#b98a55',
 }
 
 const itemMaterials = new Map<ItemColor, MeshStandardMaterial>()

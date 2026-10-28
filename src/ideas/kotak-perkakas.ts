@@ -83,61 +83,50 @@ function usage(p: ParamValues, t: number): Usage {
   const thickness = Math.round(t)
 
   const iw = w - 4 * thickness
-  const innerDepth = d - 2 * INSET_MM - 2 * thickness
   const topY = INSET_MM + 2 * thickness
-  const handleBottom = h + RISE_MM - INSET_MM - GRIP_MM
-
-  const rowLength = PLIERS_MM[0] + TAPE_MM[0] + TOOL_GAP_MM
-  const rowDepth = SCREWDRIVER_MM[0] + TAPE_MM[2] + TOOL_GAP_MM
+  // Free depth on either side of the handle body (z ∈ [-thickness, thickness]), 1 mm clear of it and the wall.
+  const room = d / 2 - INSET_MM - 2 * thickness - 2
   const scale = Math.min(
     1,
-    (iw - 2 * TOOL_EDGE_MM) / rowLength,
-    (innerDepth - 2) / rowDepth,
-    (handleBottom - topY - 1) / TAPE_MM[1],
+    (iw - 2 * TOOL_EDGE_MM) / (TAPE_MM[0] + TOOL_GAP_MM + PLIERS_MM[0]),
+    room / TAPE_MM[2],
   )
 
-  const driverSide = Math.max(1, Math.round(SCREWDRIVER_MM[0] * scale))
-  const driverLength = Math.max(1, Math.round(SCREWDRIVER_MM[1] * scale))
-  const tape: Vec3 = [
-    Math.max(1, Math.round(TAPE_MM[0] * scale)),
-    Math.max(1, Math.round(TAPE_MM[1] * scale)),
-    Math.max(1, Math.round(TAPE_MM[2] * scale)),
-  ]
-  const pliers: Vec3 = [
-    Math.max(1, Math.round(PLIERS_MM[0] * scale)),
-    Math.max(1, Math.round(PLIERS_MM[1] * scale)),
-    Math.max(1, Math.round(PLIERS_MM[2] * scale)),
-  ]
+  const driver: Vec3 = SCREWDRIVER_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
+  const tape: Vec3 = TAPE_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
+  const pliers: Vec3 = PLIERS_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
   const gap = Math.max(1, Math.round(TOOL_GAP_MM * scale))
 
-  const depth = driverSide + tape[2] + gap
-  const driverZ = -depth / 2 + driverSide / 2
-  const rowZ = -depth / 2 + driverSide + gap + tape[2] / 2
   const start = -(tape[0] + gap + pliers[0]) / 2
+  const rowZ = (thickness + 1 + (d / 2 - INSET_MM - thickness - 1)) / 2
+  const lift: Vec3[] = [[0, h + RISE_MM - INSET_MM + 40 - topY, 0]]
 
   return {
     openings: [],
     items: [
       {
         id: 'screwdriver',
-        shape: 'cylinder',
-        size: [driverSide, driverLength, driverSide],
-        at: { pos: [0, topY + driverSide / 2, driverZ], rot: [0, 0, -Math.PI / 2] },
+        kind: 'screwdriver',
+        size: driver,
+        at: { pos: [0, topY + driver[0] / 2, -rowZ], rot: [0, 0, -Math.PI / 2] },
         color: 'brand',
+        path: lift,
       },
       {
         id: 'tape-measure',
-        shape: 'box',
+        kind: 'tape-measure',
         size: tape,
         at: { pos: [start + tape[0] / 2, topY + tape[1] / 2, rowZ], rot: [0, 0, 0] },
         color: 'sun',
+        path: lift,
       },
       {
         id: 'pliers',
-        shape: 'box',
+        kind: 'pliers',
         size: pliers,
         at: { pos: [start + tape[0] + gap + pliers[0] / 2, topY + pliers[1] / 2, rowZ], rot: [0, 0, 0] },
         color: 'plum',
+        path: lift,
       },
     ],
   }

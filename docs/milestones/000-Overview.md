@@ -128,7 +128,7 @@ Feature specs: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features
 | 3 | - [x] P8-03 Idea dock | viewer-ux 3 | D2 | P8-01, P8-02 |
 | 3 | - [x] P8-05 Usage playback in the viewer | usage 2 | D1 | P8-02, P8-04 |
 | 4 | - [x] P8-06 Toolbar shape and dock hover shadow (owner feedback) | viewer-ux 2, 3 | D1 | P8-02, P8-03 |
-| 5 | - [ ] P8-07 Realistic Usage data and paths (owner feedback) | usage 3 | D2 | P8-04 |
+| 5 | - [x] P8-07 Realistic Usage data and paths (owner feedback) | usage 3 | D2 | P8-04 |
 | 6 | - [ ] P8-08 Items drawn as the real things (owner feedback) | usage 4 | D1 | P8-07 |
 
 Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`; P8-04 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/usage.test.ts`, new `src/viewer/{usage,usage.test}.ts`; P8-05 `src/viewer/{Viewer,ViewerToolbar,StepControls,Autorotate,LazyViewer}.tsx`, `src/viewer/cardboardMaterial.ts`, new `src/viewer/UsageItems.tsx`, `src/components/idea-page/IdeaPage.tsx`; P8-07 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, `src/ideas/usage.test.ts`, `src/viewer/{usage,usage.test}.ts`, `src/viewer/UsageItems.tsx` and `src/viewer/cardboardMaterial.ts` (type follow-up only); P8-08 new `src/viewer/{itemShapes,itemShapes.test}.ts`, `src/viewer/UsageItems.tsx`, `src/viewer/cardboardMaterial.ts`.

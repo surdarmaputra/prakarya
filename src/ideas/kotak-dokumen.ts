@@ -91,7 +91,9 @@ function parts(p: ParamValues, t: number): Part[] {
 }
 
 const FOLDER_MM: Vec3 = [310, 230, 15]
-const FOLDER_COLORS: ItemColor[] = ['brand', 'leaf', 'sun']
+const FOLDER_COLORS: ItemColor[] = ['brand', 'leaf', 'sun', 'plum', 'kraft']
+const MAX_FOLDERS = 5
+const FOLDER_GAP_MM = 1
 
 function usage(p: ParamValues, t: number): Usage {
   const w = Math.round(p.w)
@@ -104,21 +106,29 @@ function usage(p: ParamValues, t: number): Usage {
   const innerDepth = d - 2 * INSET_MM - 2 * thickness
   const topY = 2 * thickness
 
-  const width = Math.round(Math.min(FOLDER_MM[0], innerWidth))
-  const height = Math.round(Math.min(FOLDER_MM[1], ih))
-  const depth = Math.round(Math.min(FOLDER_MM[2], innerDepth))
-  const band = innerDepth / 3
+  const width = Math.max(1, Math.round(Math.min(FOLDER_MM[0], innerWidth)))
+  const height = Math.max(1, Math.round(Math.min(FOLDER_MM[1], ih)))
+  const depth = Math.max(1, Math.round(Math.min(FOLDER_MM[2], innerDepth)))
+  const count = Math.min(
+    MAX_FOLDERS,
+    Math.floor((innerDepth - 2 + FOLDER_GAP_MM) / (depth + FOLDER_GAP_MM)),
+  )
+  const start = -(count * depth + (count - 1) * FOLDER_GAP_MM) / 2 + depth / 2
 
   return {
     openings: [
       { parts: ['lid', 'lip'], path: [[0, 80, 0], [0, 80, -(d + 60)], [0, LIP_MM - h, -(d + 60)]] },
     ],
-    items: [0, 1, 2].map((slot) => ({
-      id: `folder-${slot + 1}`,
-      shape: 'box',
-      size: [width, height, depth],
-      at: { pos: [0, topY + height / 2, -innerDepth / 2 + (slot + 0.5) * band], rot: [0, 0, 0] },
-      color: FOLDER_COLORS[slot],
+    items: Array.from({ length: count }, (_, index) => ({
+      id: `folder-${index + 1}`,
+      kind: 'folder' as const,
+      size: [width, height, depth] as Vec3,
+      at: {
+        pos: [0, topY + height / 2, start + index * (depth + FOLDER_GAP_MM)] as Vec3,
+        rot: [0, 0, 0] as Vec3,
+      },
+      color: FOLDER_COLORS[index],
+      path: [[0, h + 40 - topY, 0]] as Vec3[],
     })),
   }
 }

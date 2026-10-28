@@ -79,10 +79,11 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
-const PACK_MM: Vec3 = [60, 25, 40]
+const BAG_MM: Vec3 = [70, 100, 30]
 const COOKIE_MM: Vec3 = [50, 12, 50]
+const COOKIES_PER_STACK = 3
 const SNACK_GAP_MM = 10
-const PACK_COLORS: ItemColor[] = ['sun', 'leaf', 'brand']
+const BAG_COLORS: ItemColor[] = ['sun', 'leaf', 'brand']
 
 function usage(p: ParamValues, t: number): Usage {
   const w = Math.round(p.w)
@@ -90,12 +91,11 @@ function usage(p: ParamValues, t: number): Usage {
   const h = Math.round(p.h)
   const thickness = Math.round(t)
 
-  const ih = h - 2 * thickness
   const innerHalfX = w / 2 - 2 * INSET_MM - thickness
   const innerDepth = d - 2 * INSET_MM - 2 * thickness
   const dx = (w - 4 * INSET_MM - 4 * thickness) / 6 + thickness / 2
   const topY = 2 * thickness
-  const needY = PACK_MM[2] + COOKIE_MM[2] + SNACK_GAP_MM
+  const needDepth = BAG_MM[2] + SNACK_GAP_MM + COOKIE_MM[2]
 
   const compartments = [
     { center: -(innerHalfX + dx + thickness / 2) / 2, width: innerHalfX - dx - thickness / 2 },
@@ -106,37 +106,38 @@ function usage(p: ParamValues, t: number): Usage {
   return {
     openings: [],
     items: compartments.flatMap((compartment, index) => {
-      const scale = Math.min(1, (compartment.width - 2) / PACK_MM[0], (innerDepth - 2) / needY, ih / PACK_MM[1])
-      const pack: Vec3 = [
-        Math.max(1, Math.round(PACK_MM[0] * scale)),
-        Math.max(1, Math.round(PACK_MM[1] * scale)),
-        Math.max(1, Math.round(PACK_MM[2] * scale)),
-      ]
-      const cookie: Vec3 = [
-        Math.max(1, Math.round(COOKIE_MM[0] * scale)),
-        Math.max(1, Math.round(COOKIE_MM[1] * scale)),
-        Math.max(1, Math.round(COOKIE_MM[2] * scale)),
-      ]
+      const scale = Math.min(1, (compartment.width - 2) / BAG_MM[0], (innerDepth - 2) / needDepth)
+      const bag = BAG_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
+      const cookie = COOKIE_MM.map((value) => Math.max(1, Math.round(value * scale))) as Vec3
       const gap = Math.round(SNACK_GAP_MM * scale)
-      const start = -(pack[2] + cookie[2] + gap) / 2
+      const start = -(bag[2] + gap + cookie[2]) / 2
+
       return [
         {
-          id: `pack-${index + 1}`,
-          shape: 'box' as const,
-          size: pack,
-          at: { pos: [compartment.center, topY + pack[1] / 2, start + pack[2] / 2] as Vec3, rot: [0, 0, 0] as Vec3 },
-          color: PACK_COLORS[index],
-        },
-        {
-          id: `cookie-${index + 1}`,
-          shape: 'cylinder' as const,
-          size: cookie,
+          id: `bag-${index + 1}`,
+          kind: 'snack-bag' as const,
+          size: bag,
           at: {
-            pos: [compartment.center, topY + cookie[1] / 2, start + pack[2] + gap + cookie[2] / 2] as Vec3,
+            pos: [compartment.center, topY + bag[1] / 2, start + bag[2] / 2] as Vec3,
             rot: [0, 0, 0] as Vec3,
           },
-          color: 'plum' as const,
+          color: BAG_COLORS[index],
+          path: [[0, h + 40 - topY, 0]] as Vec3[],
         },
+        ...Array.from({ length: COOKIES_PER_STACK }, (_, level) => {
+          const bottom = topY + level * cookie[1]
+          return {
+            id: `cookie-${index + 1}-${level + 1}`,
+            kind: 'cookie' as const,
+            size: cookie,
+            at: {
+              pos: [compartment.center, bottom + cookie[1] / 2, start + bag[2] + gap + cookie[2] / 2] as Vec3,
+              rot: [0, 0, 0] as Vec3,
+            },
+            color: 'kraft' as const,
+            path: [[0, h + 40 - bottom, 0]] as Vec3[],
+          }
+        }),
       ]
     }),
   }

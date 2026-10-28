@@ -1,14 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { BoxGeometry, CylinderGeometry } from 'three'
+import { BoxGeometry } from 'three'
 import type { Group, Mesh, Vector3 } from 'three'
 import type { Usage } from '~/ideas/types'
 import { getItemMaterial } from './cardboardMaterial'
 import { usagePose } from './usage'
 
-// One unit mesh per shape, scaled to each Item's size: two geometries for the whole scene.
+// One unit mesh per Item: every kind is drawn as its bounding box until P8-08 adds the shapes.
 const BOX = new BoxGeometry(1, 1, 1)
-const CYLINDER = new CylinderGeometry(0.5, 0.5, 1, 24)
 
 /**
  * Plays the Idea's Usage on the assembled model: each frame it poses the Items and
@@ -91,7 +90,7 @@ export default function UsageItems({
           ref={(node) => {
             meshes.current[index] = node
           }}
-          geometry={item.shape === 'box' ? BOX : CYLINDER}
+          geometry={BOX}
           material={getItemMaterial(item.color)}
           scale={item.size}
           visible={false}

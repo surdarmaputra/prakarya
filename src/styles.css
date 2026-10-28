@@ -95,8 +95,11 @@
 /* Error page illustration (docs/features/error-page.md): transform-only, so the compositor
    does the work. The reduced-motion switch at the bottom freezes every one of them. */
 @keyframes error-turn {
+  from {
+    transform: rotateY(-35deg);
+  }
   to {
-    transform: rotateY(360deg);
+    transform: rotateY(325deg);
   }
 }
 @keyframes error-drift {
@@ -224,12 +227,16 @@
     z-index: 1;
     width: var(--box);
     height: var(--box);
+    /* The base transforms matter: reduced motion runs each animation once for 0.01 ms with no
+       fill mode, so the 3/4 pose below is what a still page shows instead of a flat square. */
+    transform: rotateX(-14deg) rotateZ(2deg);
     transform-style: preserve-3d;
     animation: error-drift 9s ease-in-out infinite;
   }
   .error-box {
     position: absolute;
     inset: 0;
+    transform: rotateY(-35deg);
     transform-style: preserve-3d;
     animation: error-turn 28s linear infinite;
   }

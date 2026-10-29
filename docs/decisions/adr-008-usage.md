@@ -1,5 +1,5 @@
 # ADR-008: Usage simulation as per-Idea data and a pure scripted timeline
-Status: proposed
+Status: accepted
 Triggers: usage, simulation, item, opening, lid, animation, playback, physics
 
 Rule: Each Idea file exports a pure `usage(p, t)` next to `parts(p, t)`. It returns the Idea's Openings (Parts that move together to open it, as a list of mm offsets in the model frame, played forward to open and backward to close) and its Items. Each Item has a kind (book, mug, folder…), a bounding size, a resting pose in the assembled model, an accent colour and its own path out of the Idea (mm offsets, played backward to put it in and forward to take it out). A pure `usagePose(usage, ms, reducedMotion)` in `src/viewer/usage.ts` turns the time since the press into Opening offsets and Item poses with a fixed script: open, put in, hold, take out (the exact reverse of put in), close. A pure `itemPieces(kind, size)` in `src/viewer/itemShapes.ts` describes each kind as primitive pieces (box, cylinder, sphere, torus), and the viewer only draws those pieces and applies the pose. One unit test checks for every Idea that each Item rests on a Part or on an earlier Item, overlaps nothing, starts outside the model and moves along a path that passes through nothing.

@@ -11,12 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_SITE_URL: https://brosur-prakarya.netlify.app
+      DEPLOY_URL: https://brosur-prakarya.netlify.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      # The owner's Discord channel hears about every deploy (LES-303). A dead webhook never changes a deploy's result.
+      - name: Notify deployment started
+        continue-on-error: true
+        run: node scripts/notify-discord.mjs started "Prakarya Production" "$DEPLOY_URL"
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       # The full gate; it also builds dist/client with VITE_SITE_URL baked in.
       - run: ./scripts/ci.sh
       # netlify.toml is uploaded with the files, so its headers still apply.
@@ -24,3 +31,21 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      - name: Notify deployment succeeded
+        if: success()
+        continue-on-error: true
+        run: node scripts/notify-discord.mjs success "Prakarya Production" "$DEPLOY_URL"
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Notify deployment failed
+        if: failure()
+        continue-on-error: true
+        run: node scripts/notify-discord.mjs failure "Prakarya Production" "$DEPLOY_URL"
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      - name: Notify deployment cancelled
+        if: cancelled()
+        continue-on-error: true
+        run: node scripts/notify-discord.mjs cancelled "Prakarya Production" "$DEPLOY_URL"
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

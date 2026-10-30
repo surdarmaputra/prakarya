@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -67,6 +67,22 @@ function parts(p: ParamValues, t: number): Part[] {
       placements: [transform([0, gy, 0], [0, EXPLODE_MM, 0])],
       features: SIGNS.map((x) => tab('handle-end', [x * tx, 0, 0], [2 * thickness, GRIP_TAB_MM, 2 * thickness])),
     },
+  ]
+}
+
+/** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
+function structure(p: ParamValues, t: number): Member[] {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const thickness = Math.round(t)
+
+  const span = w - 2 * thickness
+
+  return [
+    { kind: 'plate', part: 'base', span, width: d, share: 1 },
+    { kind: 'tabs', joint: 'base-end', bearing: 'flat', count: 4, width: TAB_MM, share: 1 },
+    { kind: 'rib', part: 'handle', height: GRIP_MM, span, load: 'point', share: 1 },
+    { kind: 'tabs', joint: 'handle-end', bearing: 'edge', count: 2, share: 1 },
   ]
 }
 
@@ -163,13 +179,15 @@ export const kotakPerkakas: Idea = {
   slug: 'kotak-perkakas',
   name: 'Kotak Perkakas',
   pitch: 'Kotak bergagang dari kardus bekas untuk membawa perkakas kecil.',
-  loadRatingKg: 3,
+  loadCase: 'Isi kotak, dibawa dengan Gagang.',
+  targetKg: 3,
   params: [
     { key: 'w', label: 'Panjang', min: 300, max: 500, default: 400 },
     { key: 'd', label: 'Lebar', min: 150, max: 300, default: 200 },
     { key: 'h', label: 'Tinggi dinding', min: 80, max: 200, default: 120 },
   ],
   parts,
+  structure,
   joints,
   steps: [
     {

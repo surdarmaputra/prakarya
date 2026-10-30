@@ -23,4 +23,4 @@ export type Member =
 export type CheckMode = 'bend' | 'sag' | 'crush' | 'buckle' | 'bearing'
 export type Check = { member: Member; mode: CheckMode; kg: number }
 export type LoadRating = { kg: number; governing: Check; checks: Check[] }
-export type Idea = { slug: string; name: string; pitch: string; loadRatingKg: number; params: Param[]; parts: (p: ParamValues, t: number) => Part[]; joints: Joint[]; steps: Step[]; usage: (p: ParamValues, t: number) => Usage }
+export type Idea = { slug: string; name: string; pitch: string; targetKg: number; loadCase: string; params: Param[]; parts: (p: ParamValues, t: number) => Part[]; structure: (p: ParamValues, t: number) => Member[]; joints: Joint[]; steps: Step[]; usage: (p: ParamValues, t: number) => Usage }

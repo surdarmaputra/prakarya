@@ -64,6 +64,15 @@ describe.each(cases)('the structure of $label', ({ idea, params, t }) => {
   })
 })
 
+describe.each(catalog)('$slug at the defaults', (idea) => {
+  it('holds its target load on every cardboard thickness', () => {
+    for (let t = 2; t <= 15; t++) {
+      const rating = rate(idea, defaultParams(idea), t)
+      expect(rating.kg, `rating at ${t} mm`).toBeGreaterThanOrEqual(idea.targetKg)
+    }
+  })
+})
+
 describe(`the weakest check at the defaults and ${DEFAULT_THICKNESS} mm`, () => {
   it('is the top bend on meja-buku', () => {
     const rating = rate(mejaBuku, defaultParams(mejaBuku), DEFAULT_THICKNESS)

@@ -156,6 +156,16 @@ describe('kotakSnack', () => {
     }
   })
 
+  it('gives the base more layers on thin cardboard, never fewer than two', () => {
+    for (const [thickness, layers] of [
+      [2, 3],
+      [5, 2],
+    ] as const) {
+      const pieces = fit(kotakSnack, defaultParams(kotakSnack), { ...DEFAULT_STOCK, thickness }).pieces
+      expect(pieces.find((candidate) => candidate.partId === 'base')?.layers, `base at ${thickness} mm`).toBe(layers)
+    }
+  })
+
   it('fits the default kardus with the documented cut sizes and layers', () => {
     const result = fit(kotakSnack, defaultParams(kotakSnack), DEFAULT_STOCK)
     expect(result.status).toBe('fits')

@@ -46,10 +46,25 @@ Constants: liner modulus `E = 3000` MPa (cross direction, the weak one), `K_RH =
 - strength modes (`bend`, `crush`, `buckle`, `bearing`) × `K_RH·K_DUR/GAMMA`; `sag` as written. `bend` × `K_SPLICE` when the Member's Part was split by the Fit.
 - check `kg = N / g / share`.
 
-API:
-- `board(t: number): Board`
+Types (`src/ideas/types.ts`):
+```ts
+export type Member =
+  | { kind: 'plate'; part: string; span: number; width: number; share: number }
+  | { kind: 'rib'; part: string; height: number; span: number; load: 'uniform' | 'point'; share: number }
+  | { kind: 'panel'; part: string; height: number; width: number; share: number }
+  | { kind: 'tabs'; joint: string; bearing: 'flat'; count: number; width: number; share: number }
+  | { kind: 'tabs'; joint: string; bearing: 'edge'; count: number; share: number }
+export type CheckMode = 'bend' | 'sag' | 'crush' | 'buckle' | 'bearing'
+export type Check = { member: Member; mode: CheckMode; kg: number }
+export type LoadRating = { kg: number; governing: Check; checks: Check[] }
+```
+`Board` = `{ thickness: number; linerMm: number; ectNPerMm: number; fctMPa: number }` in `src/structure/board.ts`.
+
+API (`src/structure/rate.ts` unless named):
+- `board(t: number): Board` (`src/structure/board.ts`, with the constants)
 - `capacityKg(member: Member, layers: number | { a: number; b: number }, t: number, spliced?: boolean): number` — the smallest check of one Member at the given layers (a number for `plate`, `rib`, `panel`; `{ a, b }` for `tabs`)
-- `rate(idea: Idea, params: ParamValues, t: number, spliced?: ReadonlySet<string>): LoadRating` — layers from `idea.parts(params, t)`, tabs layers through `idea.joints`; `spliced` = Part ids the Fit split
+- `rateMembers(members: Member[], parts: Part[], joints: Joint[], t: number, spliced?: ReadonlySet<string>): LoadRating` — every check of every Member; layers from `parts` by id, tabs layers through the Joint's `a` and `b`; `spliced` = Part ids the Fit split. Checks in Member order, then mode order as in the Member table.
+- `rate(idea: Idea, params: ParamValues, t: number, spliced?: ReadonlySet<string>): LoadRating` = `rateMembers(idea.structure(params, t), idea.parts(params, t), idea.joints, t, spliced)` (task 2, once `Idea` has `structure`)
 - `layersFor(targetKg: number, kgAt: (n: number) => number, min = 1): number` — the fewest layers in `min…MAX_LAYERS` with `kgAt(n) ≥ targetKg`, else `MAX_LAYERS`
 
 Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a decimal comma: `7` → `7 kg`, `4.74` → `4,5 kg`, below 0.5 → `kurang dari 0,5 kg`.
@@ -65,7 +80,7 @@ Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a dec
 | kotak-perkakas | 3 | Isi kotak, dibawa dengan Gagang. |
 
 ## Tasks
-1. **Structure engine** (`src/structure/board.ts`, `src/structure/rate.ts`, `src/structure/rate.test.ts`; `Member`, `Check`, `LoadRating` types in `src/ideas/types.ts`; `export` on `layerCount` in `src/fit/fit.ts`). Pure, no React, three or browser API, like `fit()`. Implements Model exactly. `rate()` and `capacityKg()` may be called with any Idea; this task changes no Idea.
+1. **Structure engine** (`src/structure/board.ts`, `src/structure/rate.ts`, `src/structure/rate.test.ts`; `Member`, `CheckMode`, `Check`, `LoadRating` types in `src/ideas/types.ts`; `export` on `layerCount` in `src/fit/fit.ts`). Pure, no React, three or browser API, like `fit()`. Implements Model exactly: `board`, `capacityKg`, `rateMembers`, `layersFor`. Changes no Idea; tests build their own Parts and Joints.
 
    ✓ unit, against hand-computed values at share 1 (±1 %): plate n 2, t 5, span 556, width 300 → bend 1.86 kg, sag 1.14 kg; rib n 2, t 2, height 80, span 556, uniform → bend 2.41 kg, sag 9.72 kg; panel n 2, t 2, height 296, width 300 → buckle 2.73 kg, crush 47.1 kg; flat tabs 4 × 40, t 2, nb 2 → 3.59 kg; edge tabs 2, t 5, na 2, nb 2 → 4.93 kg
    ✓ unit: `board()` at 2, 3, 4, 5, 6, 9, 10, 15; `K_SPLICE` halves `bend` only; `share` 0.5 doubles a check; `layersFor` returns `min` when it already holds, the first n that holds, and `MAX_LAYERS` when none does
@@ -79,7 +94,7 @@ Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a dec
    | kotak-snack | plate `base` span `w − 2·INSET_MM`, width `d`, share 1 |
    | kotak-perkakas | plate `base` span `w − 2t`, width `d`, share 1 · tabs `base-end` flat 4 × `TAB_MM`, share 1 · rib `handle` height `GRIP_MM`, span `w − 2t`, point, share 1 · tabs `handle-end` edge 2, share 1 |
 
-   The Idea page shows `Beban maksimal: ${formatKg(rating.kg)}` from `rate(idea, fit.params, t, spliced)`, where `t` is the thickness in use and `spliced` the `partId`s of `fit.splices`; the prerender uses the defaults and `DEFAULT_STOCK`. New `src/ideas/structure.test.ts`, for every `catalog` Idea at all-min, default and all-max Params and `t` ∈ {2, 5, 15}: every Member names an existing Part or Joint, a `tabs` Joint is `tab-slot` with ≥ `count` tabs, share is in (0, 1], every check is finite and > 0. `tests/dist/idea-page.test.ts` expects the rating from `rate()` at the defaults instead of the literal `5 kg`. `content.md` and BUILDER.md already describe the new fields.
+   Add `rate()` (Model → API) to `src/structure/rate.ts` and `formatKg` (Model → Display) to `src/lib/format.ts`. The Idea page shows `Beban maksimal: ${formatKg(rating.kg)}` from `rate(idea, fit.params, t, spliced)`, where `t` is the thickness in use and `spliced` the `partId`s of `fit.splices`; the prerender uses the defaults and `DEFAULT_STOCK`. New `src/ideas/structure.test.ts`, for every `catalog` Idea at all-min, default and all-max Params and `t` ∈ {2, 5, 15}: every Member names an existing Part or Joint, a `tabs` Joint is `tab-slot` with ≥ `count` tabs, share is in (0, 1], every check is finite and > 0. `tests/dist/idea-page.test.ts` expects the rating from `rate()` at the defaults instead of the literal `5 kg`. `content.md` and BUILDER.md already describe the new fields.
 
    ✓ unit: at the defaults and t 5, meja-buku rates about 1 kg (governing: `top` sag) and kotak-perkakas about 0.5 kg (`handle` bend); the numbers come from `rate()`, never typed
    ✓ build: `ideas/meja-buku/index.html` holds `Beban maksimal:` with the computed value

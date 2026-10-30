@@ -24,7 +24,7 @@ describe('fitSummary', () => {
   it('counts one Splice per copy of each split Part', () => {
     expect(fitSummary(fit(mejaBuku, defaults, stock([300, 300])))).toEqual({
       statusLabel: 'Pas dengan sambungan tumpang',
-      spliceCount: 2,
+      spliceCount: 3,
     })
   })
 

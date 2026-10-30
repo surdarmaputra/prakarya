@@ -36,9 +36,10 @@ describe('step mode on the default meja-buku fit', () => {
     expect(drawn.map((mesh) => mesh.pieceId)).toEqual(['side', 'side'])
   })
 
-  it('draws everything at Step 3, with only the top solid', () => {
+  it('draws everything at Step 3, with the Step 3 Parts solid', () => {
     expect(meshes.every((mesh) => stepVisibility(mesh.step, 3) !== 'hidden')).toBe(true)
     expect(meshes.map((mesh) => [mesh.pieceId, stepVisibility(mesh.step, 3)]).sort()).toEqual([
+      ['apron', 'current'],
       ['back', 'faded'],
       ['side', 'faded'],
       ['side', 'faded'],

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { layerCount } from '~/fit/fit'
+import { rate } from '~/structure/rate'
 import { defaultParams, getIdea } from './index'
 import { mejaBuku } from './meja-buku'
 
@@ -10,11 +12,33 @@ function part(id: string) {
   return found
 }
 
+function layersAt(thickness: number) {
+  const list = mejaBuku.parts(defaultParams(mejaBuku), thickness)
+  const count = (id: string) => {
+    const found = list.find((candidate) => candidate.id === id)
+    if (!found) throw new Error(`missing part ${id}`)
+    return layerCount(found, thickness)
+  }
+  return { side: count('side'), top: count('top'), apron: count('apron'), back: count('back') }
+}
+
 describe('mejaBuku', () => {
   it('sizes the parts from the default params and a 5 mm cardboard', () => {
     expect(part('top').size).toEqual([600, 10, 300])
     expect(part('side').size).toEqual([10, 290, 300])
     expect(part('back').size).toEqual([540, 290, 5])
+  })
+
+  it('adds layers on thin cardboard and keeps them on 5 mm', () => {
+    expect(layersAt(2)).toEqual({ side: 2, top: 4, apron: 3, back: 2 })
+    expect(layersAt(5)).toEqual({ side: 2, top: 2, apron: 2, back: 1 })
+  })
+
+  it('holds 5 kg at the defaults on every cardboard from 2 to 15 mm', () => {
+    const params = defaultParams(mejaBuku)
+    for (let thickness = 2; thickness <= 15; thickness++) {
+      expect(rate(mejaBuku, params, thickness).kg, `${thickness} mm`).toBeGreaterThanOrEqual(5)
+    }
   })
 
   it('keeps every size an integer millimetre', () => {
@@ -81,6 +105,14 @@ describe('mejaBuku', () => {
         b: 'top',
         step: 3,
         text: 'Tekan Atas ke bawah sampai lidah kedua Sisi masuk ke celahnya dan rata dengan permukaan Atas. Sambungan ini mengunci rangka tanpa lem; beri setitik lem pada lidah bila ingin permanen.',
+      },
+      {
+        id: 'apron-top',
+        method: 'glue',
+        a: 'apron',
+        b: 'top',
+        step: 3,
+        text: 'Rekatkan Penguat depan rata di bawah tepi depan Atas dengan lem sepanjang tepinya dan tunggu kering sebelum Atas dipasang. Lidah dan celah tidak bisa membuat keduanya bekerja sebagai satu balok, jadi bagian ini memakai lem.',
       },
     ])
   })

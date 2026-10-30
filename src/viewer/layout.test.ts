@@ -39,9 +39,9 @@ describe('toMeshes', () => {
   it('makes one mesh per placement of the default meja-buku fit', () => {
     const meshes = toMeshes(fit(mejaBuku, defaults, stock()).pieces)
 
-    expect(meshes).toHaveLength(4)
-    expect(meshes.map((mesh) => mesh.pieceId).sort()).toEqual(['back', 'side', 'side', 'top'])
-    expect(new Set(meshes.map((mesh) => mesh.key)).size).toBe(4)
+    expect(meshes).toHaveLength(5)
+    expect(meshes.map((mesh) => mesh.pieceId).sort()).toEqual(['apron', 'back', 'side', 'side', 'top'])
+    expect(new Set(meshes.map((mesh) => mesh.key)).size).toBe(5)
   })
 
   it('shifts a split piece by its offset from the Part centre', () => {

@@ -65,10 +65,10 @@ describe.each(cases)('the structure of $label', ({ idea, params, t }) => {
 })
 
 describe(`the weakest check at the defaults and ${DEFAULT_THICKNESS} mm`, () => {
-  it('is the top sag on meja-buku', () => {
+  it('is the top bend on meja-buku', () => {
     const rating = rate(mejaBuku, defaultParams(mejaBuku), DEFAULT_THICKNESS)
     expect(rating.governing.member).toMatchObject({ kind: 'plate', part: 'top' })
-    expect(rating.governing.mode).toBe('sag')
+    expect(rating.governing.mode).toBe('bend')
   })
 
   it('is the handle bend on kotak-perkakas', () => {

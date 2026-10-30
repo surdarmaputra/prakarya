@@ -17,7 +17,7 @@ describe('kotakPerkakas', () => {
   it('sizes the parts from the default params and a 5 mm cardboard', () => {
     expect(part('end').size).toEqual([15, 240, 200])
     expect(part('base').size).toEqual([370, 5, 150])
-    expect(part('wall').size).toEqual([370, 100, 5])
+    expect(part('wall').size).toEqual([370, 120, 5])
     expect(part('handle').size).toEqual([370, 80, 15])
   })
 
@@ -39,16 +39,16 @@ describe('kotakPerkakas', () => {
     ])
     expect(part('base').placements[0].assembled.pos).toEqual([0, 22.5, 0])
     expect(part('wall').placements.map((placement) => placement.assembled.pos)).toEqual([
-      [0, 70, -77.5],
-      [0, 70, 77.5],
+      [0, 60, -77.5],
+      [0, 60, 77.5],
     ])
     expect(part('handle').placements[0].assembled.pos).toEqual([0, 180, 0])
   })
 
   it('gives each end wall the long wall and grip slots', () => {
     expect(part('end').features).toEqual([
-      { kind: 'slot', joint: 'wall-end', at: [0, -50, -77.5], size: [15, 50, 5] },
-      { kind: 'slot', joint: 'wall-end', at: [0, -50, 77.5], size: [15, 50, 5] },
+      { kind: 'slot', joint: 'wall-end', at: [0, -60, -77.5], size: [15, 60, 5] },
+      { kind: 'slot', joint: 'wall-end', at: [0, -60, 77.5], size: [15, 60, 5] },
       { kind: 'slot', joint: 'handle-end', at: [0, 60, 0], size: [15, 20, 15] },
     ])
   })
@@ -66,11 +66,11 @@ describe('kotakPerkakas', () => {
 
   it('gives every long wall three base slots and a tab at each end', () => {
     expect(part('wall').features).toEqual([
-      { kind: 'slot', joint: 'base-wall', at: [0, -47.5, 0], size: [40, 5, 5] },
-      { kind: 'slot', joint: 'base-wall', at: [-123, -47.5, 0], size: [40, 5, 5] },
-      { kind: 'slot', joint: 'base-wall', at: [123, -47.5, 0], size: [40, 5, 5] },
-      { kind: 'tab', joint: 'wall-end', at: [-192.5, 0, 0], size: [15, 50, 5] },
-      { kind: 'tab', joint: 'wall-end', at: [192.5, 0, 0], size: [15, 50, 5] },
+      { kind: 'slot', joint: 'base-wall', at: [0, -37.5, 0], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'base-wall', at: [-123, -37.5, 0], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'base-wall', at: [123, -37.5, 0], size: [40, 5, 5] },
+      { kind: 'tab', joint: 'wall-end', at: [-192.5, 0, 0], size: [15, 60, 5] },
+      { kind: 'tab', joint: 'wall-end', at: [192.5, 0, 0], size: [15, 60, 5] },
     ])
     expect(part('handle').features).toEqual([
       { kind: 'tab', joint: 'handle-end', at: [-192.5, 0, 0], size: [15, 20, 15] },
@@ -78,23 +78,23 @@ describe('kotakPerkakas', () => {
     ])
   })
 
-  it('locks the walls on the ends, then the base, then the grip', () => {
+  it('locks the base in the walls, then the walls on the ends, then the grip', () => {
     expect(kotakPerkakas.joints).toEqual([
-      {
-        id: 'wall-end',
-        method: 'tab-slot',
-        a: 'wall',
-        b: 'end',
-        step: 2,
-        text: 'Lidah di kedua ujung Dinding panjang masuk ke celah Dinding ujung dan menahan isi kotak agar tidak keluar.',
-      },
       {
         id: 'base-wall',
         method: 'tab-slot',
         a: 'base',
         b: 'wall',
         step: 3,
-        text: 'Lidah di kedua tepi panjang Alas masuk ke celah di tepi bawah Dinding panjang. Saat kotak diangkat, Alas tergantung pada lidah ini, jadi potong celahnya pas.',
+        text: 'Lidah di kedua tepi panjang Alas masuk ke celah tertutup di bagian bawah Dinding panjang. Saat kotak diangkat, Alas tergantung pada lidah ini, jadi potong celahnya pas.',
+      },
+      {
+        id: 'wall-end',
+        method: 'tab-slot',
+        a: 'wall',
+        b: 'end',
+        step: 3,
+        text: 'Lidah di kedua ujung Dinding panjang masuk ke celah Dinding ujung dan menahan isi kotak agar tidak keluar.',
       },
       {
         id: 'handle-end',
@@ -107,7 +107,7 @@ describe('kotakPerkakas', () => {
     ])
   })
 
-  it('hangs the base level with the walls and explodes every other piece at least 150 mm', () => {
+  it('hangs the base above the floor and explodes every other piece at least 150 mm', () => {
     expect(part('base').placements[0].assembled.pos[1]).toBe(22.5)
     for (const item of parts) {
       for (const { assembled, exploded } of item.placements) {
@@ -122,6 +122,26 @@ describe('kotakPerkakas', () => {
     }
   })
 
+  it('keeps wall material below every base-wall slot', () => {
+    for (const thickness of [2, 5]) {
+      const wall = kotakPerkakas
+        .parts(defaultParams(kotakPerkakas), thickness)
+        .find((candidate) => candidate.id === 'wall')
+      if (!wall) throw new Error('missing part wall')
+      const slots = wall.features.filter(
+        (feature) => feature.kind === 'slot' && feature.joint === 'base-wall',
+      )
+      expect(slots.length).toBe(3)
+      for (const { assembled } of wall.placements) {
+        const wallBottom = assembled.pos[1] - wall.size[1] / 2
+        for (const slot of slots) {
+          const slotBottom = assembled.pos[1] + slot.at[1] - slot.size[1] / 2
+          expect(slotBottom - wallBottom, `slot at ${slot.at} on ${thickness} mm`).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+
   it('fits the default kardus with the documented cut sizes and layers', () => {
     const result = fit(kotakPerkakas, defaultParams(kotakPerkakas), DEFAULT_STOCK)
     expect(result.status).toBe('fits')
@@ -129,8 +149,17 @@ describe('kotakPerkakas', () => {
     expect(result.pieces.map((piece) => [piece.partId, piece.cutSize, piece.layers])).toEqual([
       ['end', [15, 240, 200], 3],
       ['base', [370, 5, 160], 1],
-      ['wall', [400, 100, 5], 1],
+      ['wall', [400, 120, 5], 1],
       ['handle', [400, 80, 15], 3],
+    ])
+  })
+
+  it('numbers the steps ends, base, walls, handle', () => {
+    expect(kotakPerkakas.steps.map((step) => [step.n, step.title])).toEqual([
+      [1, 'Siapkan dinding ujung'],
+      [2, 'Siapkan alas'],
+      [3, 'Pasang dinding panjang'],
+      [4, 'Pasang gagang'],
     ])
   })
 

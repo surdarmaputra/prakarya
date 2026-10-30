@@ -55,7 +55,7 @@ function layers(p: ParamValues, t: number): { handle: number; end: number; wall:
             {
               kind: 'rib',
               part: 'wall',
-              height: h - INSET_MM,
+              height: h,
               span: innerWidth + counts.end * thickness,
               load: 'uniform',
               share: 0.5,
@@ -120,11 +120,11 @@ function parts(p: ParamValues, t: number): Part[] {
   const { handle: nH, end: nE, wall: nW, base: nB } = layers(p, t)
 
   const eh = h + RISE_MM
-  const wallHeight = h - INSET_MM
+  const wallHeight = h
   const iw = w - 2 * nE * thickness
   const baseDepth = d - 2 * INSET_MM - 2 * nW * thickness
   const wz = d / 2 - INSET_MM - (nW * thickness) / 2
-  const wallY = INSET_MM + wallHeight / 2
+  const wallY = wallHeight / 2
   const baseY = INSET_MM + (nB * thickness) / 2
   const tabZ = baseDepth / 2 + (nW * thickness) / 2
   const xq = Math.round(iw / 3)
@@ -158,7 +158,7 @@ function parts(p: ParamValues, t: number): Part[] {
       label: 'Alas',
       size: [iw, nB * thickness, baseDepth],
       qty: 1,
-      step: 3,
+      step: 2,
       placements: [transform([0, baseY, 0], [0, 0, 0])],
       features: xs.flatMap((x) =>
         SIGNS.map((z) =>
@@ -171,7 +171,7 @@ function parts(p: ParamValues, t: number): Part[] {
       label: 'Dinding panjang',
       size: [iw, wallHeight, nW * thickness],
       qty: 2,
-      step: 2,
+      step: 3,
       placements: SIGNS.map((z) => transform([0, wallY, z * wz], [0, 0, z * EXPLODE_MM])),
       features: [
         ...xs.map((x) =>
@@ -210,7 +210,7 @@ function structure(p: ParamValues, t: number): Member[] {
   return [
     { kind: 'plate', part: 'base', span: d - 2 * INSET_MM - 2 * nW * thickness, width: iw, share: 1 },
     { kind: 'tabs', joint: 'base-wall', bearing: 'flat', count: 2 * BASE_TABS, width: TAB_MM, share: 1 },
-    { kind: 'rib', part: 'wall', height: h - INSET_MM, span, load: 'uniform', share: 0.5 },
+    { kind: 'rib', part: 'wall', height: h, span, load: 'uniform', share: 0.5 },
     { kind: 'tabs', joint: 'wall-end', bearing: 'edge', count: 4, share: 1 },
     { kind: 'rib', part: 'handle', height: GRIP_MM, span, load: 'point', share: 1 },
     { kind: 'tabs', joint: 'handle-end', bearing: 'edge', count: 2, share: 1 },
@@ -282,20 +282,20 @@ function usage(p: ParamValues, t: number): Usage {
 
 const joints: Joint[] = [
   {
-    id: 'wall-end',
-    method: 'tab-slot',
-    a: 'wall',
-    b: 'end',
-    step: 2,
-    text: 'Lidah di kedua ujung Dinding panjang masuk ke celah Dinding ujung dan menahan isi kotak agar tidak keluar.',
-  },
-  {
     id: 'base-wall',
     method: 'tab-slot',
     a: 'base',
     b: 'wall',
     step: 3,
-    text: 'Lidah di kedua tepi panjang Alas masuk ke celah di tepi bawah Dinding panjang. Saat kotak diangkat, Alas tergantung pada lidah ini, jadi potong celahnya pas.',
+    text: 'Lidah di kedua tepi panjang Alas masuk ke celah tertutup di bagian bawah Dinding panjang. Saat kotak diangkat, Alas tergantung pada lidah ini, jadi potong celahnya pas.',
+  },
+  {
+    id: 'wall-end',
+    method: 'tab-slot',
+    a: 'wall',
+    b: 'end',
+    step: 3,
+    text: 'Lidah di kedua ujung Dinding panjang masuk ke celah Dinding ujung dan menahan isi kotak agar tidak keluar.',
   },
   {
     id: 'handle-end',
@@ -329,13 +329,13 @@ export const kotakPerkakas: Idea = {
     },
     {
       n: 2,
-      title: 'Pasang dinding panjang',
-      text: 'Potong kedua Dinding panjang lengkap dengan lidah di kedua ujung dan celah Alas di tepi bawahnya, lalu tancapkan lidahnya ke celah Dinding ujung sampai keempat dinding saling mengunci.',
+      title: 'Siapkan alas',
+      text: 'Rekatkan lapisan Alas dengan lem dan tunggu kering, lalu potong lengkap dengan lidah di kedua tepi panjangnya.',
     },
     {
       n: 3,
-      title: 'Pasang alas',
-      text: 'Rekatkan lapisan Alas lalu potong lengkap dengan lidahnya. Masukkan Alas dari bawah kotak dan tancapkan lidahnya ke celah di tepi bawah kedua Dinding panjang; Alas tergantung pada lidah itu saat kotak diangkat.',
+      title: 'Pasang dinding panjang',
+      text: 'Potong kedua Dinding panjang lengkap dengan celah Alas dan lidah di kedua ujungnya. Tancapkan lidah Alas ke celah kedua Dinding panjang, lalu baringkan satu Dinding ujung dengan celah menghadap ke atas dan tancapkan lidah Dinding panjang ke celahnya.',
     },
     {
       n: 4,

@@ -46,6 +46,8 @@ test('prerenders the Joints each Step makes with a picture per method', () => {
   expect(assembly).toContain('alt="Lidah dan celah"')
   expect(assembly).toContain('src="/joints/layers.svg"')
   expect(assembly).toContain('alt="Lapis"')
+  expect(assembly).toContain('src="/joints/glue.svg"')
+  expect(assembly).toContain('alt="Lem"')
   expect(assembly).toContain(
     'Lidah di tepi satu bagian masuk ke celah di bagian lain dan menahannya tanpa lem.',
   )
@@ -53,7 +55,7 @@ test('prerenders the Joints each Step makes with a picture per method', () => {
     'Tekan Atas ke bawah sampai lidah kedua Sisi masuk ke celahnya dan rata dengan permukaan Atas.',
   )
   expect(assembly.match(/<li/g)).toHaveLength(3)
-  for (const picture of ['slot-lock', 'glue', 'tie']) {
+  for (const picture of ['slot-lock', 'tie']) {
     expect(assembly).not.toContain(`/joints/${picture}.svg`)
   }
 })

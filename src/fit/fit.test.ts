@@ -70,18 +70,18 @@ describe('fit split', () => {
     expect(piecesOf(result, 'top')[0]).toMatchObject({ cutSize: [600, 10, 300], layers: 2 })
   })
 
-  it('shrinks width to its min, then splits top and back with one Splice each', () => {
+  it('shrinks width to its min, then splits the top, back and apron with one Splice each', () => {
     const result = fit(mejaBuku, defaults, small)
     expect(result.params.w).toBe(400)
 
     const top = piecesOf(result, 'top')
     expect(top.map((piece) => piece.size)).toEqual([
-      [225, 10, 300],
-      [225, 10, 300],
+      [225, 15, 300],
+      [225, 15, 300],
     ])
     expect(top.map((piece) => piece.cutSize)).toEqual([
-      [225, 10, 300],
-      [225, 10, 300],
+      [225, 15, 300],
+      [225, 15, 300],
     ])
     expect(top.map((piece) => piece.features.length)).toEqual([2, 2])
     expect(top.map((piece) => piece.features.every((feature) => feature.kind === 'slot'))).toEqual([true, true])
@@ -98,9 +98,14 @@ describe('fit split', () => {
     expect(back.map((piece) => piece.features.length)).toEqual([2, 2])
     expect(back.map((piece) => piece.features.every((feature) => feature.kind === 'tab'))).toEqual([true, true])
 
+    const apron = piecesOf(result, 'apron')
+    expect(apron.map((piece) => piece.size[0])).toEqual([195, 195])
+    expect(apron.map((piece) => piece.cutSize[0])).toEqual([195, 195])
+
     expect(result.splices).toEqual([
       { id: 'back-s1', partId: 'back', a: 'back-1', b: 'back-2', overlapMm: 50 },
       { id: 'top-s1', partId: 'top', a: 'top-1', b: 'top-2', overlapMm: 50 },
+      { id: 'apron-s1', partId: 'apron', a: 'apron-1', b: 'apron-2', overlapMm: 50 },
     ])
     expect(result.status).toBe('fits-with-splices')
   })

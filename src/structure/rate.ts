@@ -1,7 +1,7 @@
 // Load rating: the formulas of docs/LOAD-RATING.md → Formulas and Layers, over a Member list.
 // Pure: imports nothing from React, three or the browser, like src/fit/fit.ts.
 
-import { layerCount } from '~/fit/fit'
+import { layerCount } from '../fit/fit'
 import type { Check, CheckMode, Idea, Joint, LoadRating, Member, ParamValues, Part } from '~/ideas/types'
 import { board, E_MPA, G, GAMMA, K_DUR, K_RH, K_SPLICE, K_STIFF, MAX_LAYERS, SAG_RATIO } from './board'
 

@@ -3,12 +3,13 @@
 Client-only web app: DIY guides for reusing household cardboard (kardus). Each Idea shows a 3D model sized to the Visitor's cardboard, with exact Part measurements. UI copy in Bahasa Indonesia.
 
 ## Entities (exact names, no synonyms)
-Idea · Param · Part · Step · Joint · Stock · Fit · Splice · Usage · Item
+Idea · Param · Part · Step · Joint · Stock · Fit · Splice · Usage · Item · Member · LoadRating
 Idea has many Param, Part, Joint, Step, and one Usage. Part and Joint each belong to one Step.
 Joint fixes Part a to Part b: tab-slot | slot-lock | glue | tie. Its tabs and slots are `features` on those Parts (ADR-007).
 Fit = fit(Idea, Param values, Stock) → resolved Params, Parts (split pieces included, with cut size, features, layers), Splices, FitStatus.
 Splice joins two pieces of a split Part with a 50 mm overlap.
 Usage = usage(p, t) → Openings (Parts that move together to open the Idea, as mm offset paths) + Items (things it holds, each of a kind drawn from primitive pieces, resting on a Part or another Item, with its own path in and out) (ADR-008).
+LoadRating = rate(Idea, Param values, t, spliced Parts) → the weakest check over the Idea's Members from structure(p, t): plate, rib, panel or a Joint's tabs (ADR-009, `docs/features/structure.md`).
 FitStatus: fits | fits-with-splices | too-large
 All dimensions: integer millimetres.
 
@@ -16,7 +17,7 @@ All dimensions: integer millimetres.
 - Stack: TanStack Start (React, Vite, TypeScript strict), three + @react-three/fiber v9 + @react-three/drei, default WebGLRenderer, zustand, zod, Tailwind + Radix + vaul, lucide-react icons, @use-gesture/react, maath/easing, vitest.
 - Build prerenders static HTML for `/` and every `/ideas/$slug`, each with full `head()` meta (title, description, og:*, twitter:card summary_large_image, canonical, JSON-LD HowTo). og:url, canonical and og:image are absolute https URLs from `VITE_SITE_URL`; canonical has no query string.
 - 3D Canvas renders client-only: `<ClientOnly>` + lazy import. Prerendered HTML holds name, pitch, load rating, a Parts table and the Steps with their Joints.
-- Each Idea is one file `src/ideas/<slug>.ts`: `{ slug, name, pitch, loadRatingKg, params, parts(p, t), joints, steps, usage(p, t) }`. `parts()` and `usage()` are pure. A piece's mesh is its body box minus its slots plus its tab boxes, built from boxes and merged (ADR-007); scene unit 1 = 1 mm, root group scaled 0.001.
+- Each Idea is one file `src/ideas/<slug>.ts`: `{ slug, name, pitch, targetKg, loadCase, params, parts(p, t), joints, steps, usage(p, t), structure(p, t) }`. `parts()`, `usage()` and `structure()` are pure and share one `layers(p, t)`. The load rating is computed by `rate()` in `src/structure/`, never typed. A piece's mesh is its body box minus its slots plus its tab boxes, built from boxes and merged (ADR-007); scene unit 1 = 1 mm, root group scaled 0.001.
 - Joints lock with cardboard alone (tab-slot, slot-lock) wherever that holds; glue or tie only where it cannot, said in the Joint text. Every tab sits inside its slot when assembled (`src/ideas/joints.test.ts`).
 - `fit()` lives in `src/fit/`, is pure, and imports nothing from React, three or browser APIs. Every sheet check uses a Part's cut size (body + tabs). Rules: clamp Params to min/max → while a Part doesn't fit maxSheet (two largest dims, either orientation) shrink the largest offending Param by 10 mm, not below min → still oversize: split along longest dim into equal pieces ≤ maxSheet, 50 mm overlap + one Splice per seam, features clipped to each piece → pieces not fitting minSheet get `needsLargeSheet`.
 - Stock in localStorage key `prakarya.stock.v1` (try/catch, defaults on failure). Defaults: minSheet [300, 200], maxSheet [800, 600], thickness 5.
@@ -30,7 +31,7 @@ All dimensions: integer millimetres.
 ## Never
 - accounts, auth, backend, database, server functions, server routes, API routes
 - GLB/GLTF model files or image textures for Parts or Items
-- WebGPU renderer, realtime shadows, physics (the usage simulation is a scripted timeline, ADR-008)
+- WebGPU renderer, realtime shadows, physics or finite elements (the usage simulation is a scripted timeline, ADR-008; the load rating is closed-form static checks, ADR-009)
 - Stock in the URL
 - user-submitted Ideas, comments, ratings, analytics
 - drag-and-drop Parts or Items, fold animations (folding flat cardboard), box L×W×H input, printable cut template, PWA, English UI, Web Share API sheet, dynamic per-share OG images

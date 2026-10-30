@@ -15,7 +15,7 @@ New entities or Idea fields, rotated placements, `slot-lock` or `tie` Joints (th
 - Every Joint is `tab-slot`: cardboard locks it. Glue appears only as advice in a Joint text. Joints are listed in the order given. A Joint's Step is the later Step of its two Parts (joints → Geometry rules).
 - Step and Joint texts give no measurement. Numbers on the page come only from Fit and the cut list (PRODUCT constraints).
 - Param keys are `w`, `d`, `h` in every Idea; labels are per Idea.
-- `loadRatingKg` is the design target. The owner's load test confirms or lowers it before the Idea is published.
+- `loadRatingKg` was the design target. P9 replaces it with `targetKg`, `loadCase` and a computed rating ([structure](structure.md), ADR-009); the values in the tasks below became each Idea's `targetKg`.
 - Each Idea task (2–5) imports `EXPLODE_MM`, `SIGNS`, `transform`, `tab` and `slot` from `src/ideas/build.ts` (task 1). It registers the Idea in `catalog` only, never in `PUBLISHED`, and passes `catalog.test.ts` and `joints.test.ts` unchanged.
 - Formulas below use `ih` and the other names exactly as constants or locals of the Idea file. `±` means one feature or placement per sign, from `SIGNS` (−1 first).
 
@@ -170,4 +170,4 @@ New entities or Idea fields, rotated placements, `slot-lock` or `tie` Joints (th
 [human] On the dev server, each new Idea renders, fits a default kardus (badge "Pas"), and its Steps and Joint pictures read in order.
 
 ## Publishing (owner gate)
-The owner cuts the Idea at default Params from the cut list and assembles it from the Steps alone. Then they load it evenly with `loadRatingKg` for a day. It passes when nothing sags visibly and no Joint opens. The owner confirms on the P6 parent issue, giving the load that held if it was lower. The lead then makes one commit: add the slug to `PUBLISHED`, move it to the published list in `000-Overview.md` and, if the owner reported a lower load, set `loadRatingKg` to it. The dist tests pick up the new page, OG image and sitemap entry without edits.
+The owner cuts the Idea at default Params from the cut list and assembles it from the Steps alone, once from thin cardboard (2 mm, e.g. a delivery box) and once from standard cardboard (about 5 mm), each with the thickness set on the page so the layers match. Then they load each build with `targetKg` in its load case ([structure](structure.md) → Load cases) for a day. It passes when nothing sags visibly and no Joint opens. The owner reports on the phase parent issue the thickness, the load and whether it held, and the load that held if it was lower. The lead then makes one commit: add the slug to `PUBLISHED` and move it to the published list in `000-Overview.md`; if a build held less than its rating, the lead calibrates the board table instead (structure → Calibration). The dist tests pick up the new page, OG image and sitemap entry without edits.

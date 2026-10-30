@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, ItemColor, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -77,6 +77,14 @@ function parts(p: ParamValues, t: number): Part[] {
       ],
     },
   ]
+}
+
+/** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
+function structure(p: ParamValues): Member[] {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+
+  return [{ kind: 'plate', part: 'base', span: w - 2 * INSET_MM, width: d, share: 1 }]
 }
 
 const BAG_MM: Vec3 = [70, 100, 30]
@@ -190,13 +198,15 @@ export const kotakSnack: Idea = {
   slug: 'kotak-snack',
   name: 'Kotak Snack',
   pitch: 'Nampan bersekat dari kardus bekas untuk camilan.',
-  loadRatingKg: 1,
+  loadCase: 'Isi nampan, diangkat dengan dua tangan di bawah kedua ujungnya.',
+  targetKg: 1,
   params: [
     { key: 'w', label: 'Panjang', min: 200, max: 400, default: 300 },
     { key: 'd', label: 'Lebar', min: 120, max: 250, default: 180 },
     { key: 'h', label: 'Tinggi', min: 50, max: 120, default: 80 },
   ],
   parts,
+  structure,
   joints,
   steps: [
     {

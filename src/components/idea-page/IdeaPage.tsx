@@ -6,7 +6,9 @@ import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { defaultParams } from '~/ideas'
 import type { Idea, ParamValues } from '~/ideas/types'
+import { formatKg } from '~/lib/format'
 import { useStock } from '~/stock/store'
+import { rate } from '~/structure/rate'
 import { LazyViewer } from '~/viewer/LazyViewer'
 import { AssemblySteps } from './AssemblySteps'
 import { FitSummary } from './FitSummary'
@@ -72,6 +74,12 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
     [idea, fitKey, t, stock.thickness],
   )
 
+  // The rating of the same resolved Fit: its Params, its thickness, and the Parts the Fit split.
+  const rating = useMemo(
+    () => rate(idea, f.params, t ?? stock.thickness, new Set(f.splices.map((splice) => splice.partId))),
+    [idea, fitKey, t, stock.thickness, f.splices],
+  )
+
   const commitParam = (key: string, value: number) => {
     void onParamChange(key, value).then(() => setDraft(null))
   }
@@ -88,7 +96,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
         <p className="mt-3 text-ink-soft">{idea.pitch}</p>
         <p className="mt-4 flex items-center gap-1.5 text-sm text-ink-soft">
           <Weight size={16} className="text-kraft-500" />
-          {`Beban maksimal: ${idea.loadRatingKg} kg`}
+          {`Beban maksimal: ${formatKg(rating.kg)}`}
         </p>
         <section className="mt-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">

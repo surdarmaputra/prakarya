@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, ItemColor, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -90,6 +90,14 @@ function parts(p: ParamValues, t: number): Part[] {
   ]
 }
 
+/** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
+function structure(p: ParamValues, t: number): Member[] {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+
+  return [{ kind: 'plate', part: 'base', span: w - 2 * INSET_MM, width: d, share: 1 }]
+}
+
 const FOLDER_MM: Vec3 = [310, 230, 15]
 const FOLDER_COLORS: ItemColor[] = ['brand', 'leaf', 'sun', 'plum', 'kraft']
 const MAX_FOLDERS = 5
@@ -172,13 +180,15 @@ export const kotakDokumen: Idea = {
   slug: 'kotak-dokumen',
   name: 'Kotak Dokumen',
   pitch: 'Kotak bertutup dari kardus bekas untuk menyimpan kertas dan map.',
-  loadRatingKg: 3,
+  loadCase: 'Isi kotak, diangkat dengan dua tangan di bawah kedua ujungnya.',
+  targetKg: 3,
   params: [
     { key: 'w', label: 'Panjang', min: 340, max: 460, default: 400 },
     { key: 'd', label: 'Lebar', min: 120, max: 300, default: 160 },
     { key: 'h', label: 'Tinggi', min: 150, max: 300, default: 240 },
   ],
   parts,
+  structure,
   joints,
   steps: [
     {

@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Item, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, Item, ItemColor, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
@@ -63,6 +63,22 @@ function parts(p: ParamValues, t: number): Part[] {
         ),
       ),
     },
+  ]
+}
+
+/** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
+function structure(p: ParamValues, t: number): Member[] {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const sd = d - INSET_MM - thickness
+
+  return [
+    { kind: 'plate', part: 'shelf', span: w - 2 * thickness, width: sd, share: 1 / 3 },
+    { kind: 'tabs', joint: 'shelf-side', bearing: 'flat', count: 4, width: TAB_MM, share: 1 / 3 },
+    { kind: 'panel', part: 'side', height: h / 2, width: d, share: 0.5 },
   ]
 }
 
@@ -146,13 +162,15 @@ export const rakBuku: Idea = {
   slug: 'rak-buku',
   name: 'Rak Buku',
   pitch: 'Rak tiga papan dari kardus bekas untuk buku dan majalah.',
-  loadRatingKg: 6,
+  loadCase: 'Beban merata di ketiga Papan rak, sepertiganya per papan.',
+  targetKg: 6,
   params: [
     { key: 'w', label: 'Lebar', min: 400, max: 800, default: 600 },
     { key: 'd', label: 'Kedalaman', min: 200, max: 300, default: 250 },
     { key: 'h', label: 'Tinggi', min: 500, max: 900, default: 700 },
   ],
   parts,
+  structure,
   joints,
   steps: [
     {

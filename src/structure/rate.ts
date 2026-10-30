@@ -2,7 +2,7 @@
 // Pure: imports nothing from React, three or the browser, like src/fit/fit.ts.
 
 import { layerCount } from '~/fit/fit'
-import type { Check, CheckMode, Joint, LoadRating, Member, Part } from '~/ideas/types'
+import type { Check, CheckMode, Idea, Joint, LoadRating, Member, ParamValues, Part } from '~/ideas/types'
 import { board, E_MPA, G, GAMMA, K_DUR, K_RH, K_SPLICE, K_STIFF, MAX_LAYERS, SAG_RATIO } from './board'
 
 /** A Member's layer count, or the Joint's `a` and `b` Parts' for `tabs`. */
@@ -132,6 +132,16 @@ export function rateMembers(
   let governing = all[0]
   for (const check of all) if (check.kg < governing.kg) governing = check
   return { kg: governing.kg, governing, checks: all }
+}
+
+/** One Idea's rating for the Visitor's Params and thickness; `spliced` = Part ids the Fit split. */
+export function rate(
+  idea: Idea,
+  params: ParamValues,
+  t: number,
+  spliced: ReadonlySet<string> = new Set(),
+): LoadRating {
+  return rateMembers(idea.structure(params, t), idea.parts(params, t), idea.joints, t, spliced)
 }
 
 /** The fewest layers in `min…MAX_LAYERS` whose Member holds `targetKg`, else `MAX_LAYERS`. */

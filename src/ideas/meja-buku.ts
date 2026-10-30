@@ -1,5 +1,5 @@
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
-import type { Idea, Item, ItemColor, Joint, Part, ParamValues, Usage, Vec3 } from './types'
+import type { Idea, Item, ItemColor, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const OVERHANG_MM = 20
 const BACK_INSET_MM = 20
@@ -63,6 +63,21 @@ function parts(p: ParamValues, t: number): Part[] {
         ),
       ),
     },
+  ]
+}
+
+/** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
+function structure(p: ParamValues, t: number): Member[] {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const h = Math.round(p.h)
+  const thickness = Math.round(t)
+
+  const innerHeight = h - 2 * thickness
+
+  return [
+    { kind: 'plate', part: 'top', span: w - 2 * OVERHANG_MM - 2 * thickness, width: d, share: 1 },
+    { kind: 'panel', part: 'side', height: innerHeight, width: d, share: 0.5 },
   ]
 }
 
@@ -150,13 +165,15 @@ export const mejaBuku: Idea = {
   slug: 'meja-buku',
   name: 'Meja Buku',
   pitch: 'Meja kecil dari kardus bekas untuk membaca atau menaruh buku.',
-  loadRatingKg: 5,
+  loadCase: 'Beban merata di atas Atas.',
+  targetKg: 5,
   params: [
     { key: 'w', label: 'Lebar', min: 400, max: 900, default: 600 },
     { key: 'd', label: 'Kedalaman', min: 250, max: 400, default: 300 },
     { key: 'h', label: 'Tinggi', min: 250, max: 450, default: 300 },
   ],
   parts,
+  structure,
   joints,
   steps: [
     {

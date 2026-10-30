@@ -98,7 +98,7 @@ Builders ship every new Idea as a draft. P6-02 and P6-03 both add one `catalog` 
 | 2 | - [x] P6-03 Kotak Snack | content 4 | D2 | P6-01 |
 | 3 | - [x] P6-04 Kotak Perkakas | content 5 | D2 | P6-03 |
 
-Published (owner-approved on LES-271): meja-buku, rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas. The owner approved publishing the four new Ideas before a physical load test, so their `loadRatingKg` values are still design targets. Lower one if a later build holds less.
+Published (owner-approved on LES-271): meja-buku, rak-buku, kotak-dokumen, kotak-snack, kotak-perkakas. The owner approved publishing the four new Ideas before a physical load test. P9 replaces their typed `loadRatingKg` with a computed rating; the load test now follows content → Publishing.
 
 Phase exit `[human]`: on the dev server, each new Idea renders, fits a default kardus, and its Steps and Joint pictures read in order.
 
@@ -134,3 +134,21 @@ Feature specs: [viewer-ux](../features/viewer-ux.md) (amends [shell](../features
 Files per item: P8-01 `src/components/idea-page/IdeaPage.tsx`, `src/viewer/{Viewer,LazyViewer,ViewerLoading}.tsx`, `src/routes/__root.tsx`, `src/styles.css`; P8-02 `src/viewer/{Viewer,ExplodeSlider,Autorotate}.tsx`, new `src/viewer/ViewerToolbar.tsx`, new `src/components/ui/Tooltip.tsx`, `package.json`, `package-lock.json`; P8-03 new `src/components/dock/{IdeaDock.tsx,ideaIcons.ts,ideaIcons.test.ts}`, `src/routes/ideas.$slug.tsx`, `src/styles.css`, `tests/dist/idea-page.test.ts`; P8-04 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/usage.test.ts`, new `src/viewer/{usage,usage.test}.ts`; P8-05 `src/viewer/{Viewer,ViewerToolbar,StepControls,Autorotate,LazyViewer}.tsx`, `src/viewer/cardboardMaterial.ts`, new `src/viewer/UsageItems.tsx`, `src/components/idea-page/IdeaPage.tsx`; P8-07 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, `src/ideas/usage.test.ts`, `src/viewer/{usage,usage.test}.ts`, `src/viewer/UsageItems.tsx` and `src/viewer/cardboardMaterial.ts` (type follow-up only); P8-08 new `src/viewer/{itemShapes,itemShapes.test}.ts`, `src/viewer/UsageItems.tsx`, `src/viewer/cardboardMaterial.ts`.
 
 Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reloads on a scroll; the toolbar buttons are easy to hit and show tooltips on a desktop; the dock moves between Ideas and feels like the macOS Dock; each Idea's usage simulation makes clear what it is for and how it opens, every Item reads as the real thing, and nothing passes through the model.
+
+## P9 — Structure (slice 8)
+
+Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-009-load-rating.md); calculation guideline [LOAD-RATING](../LOAD-RATING.md). Owner request and assessment on LES-305. The owner approved the spec and ADR-009 (new entities `Member` and `LoadRating`, `loadRatingKg` removed) on LES-305 and asked for one central calculation guideline. Stages 3 and 4 run two lanes on disjoint files; each lane waits for the item that owns a file it touches.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [ ] P9-01 Structure engine | structure 1 | D1 | spec approved |
+| 2 | - [ ] P9-02 Idea structure data + computed rating | structure 2 | D2 | P9-01 |
+| 3 | - [ ] P9-03 Rating explained on the page | structure 3 | D1 | P9-02 |
+| 3 | - [ ] P9-04 Meja Buku on thin cardboard | structure 4 | D2 | P9-02 |
+| 4 | - [ ] P9-05 Rak Buku on thin cardboard | structure 5 | D1 | P9-02 |
+| 4 | - [ ] P9-06 Kotak Perkakas on thin cardboard | structure 6 | D2 | P9-02 |
+| 5 | - [ ] P9-07 Kotak Dokumen + Kotak Snack, catalog guard | structure 7 | D1 | P9-04, P9-05, P9-06 |
+
+Files per item: P9-01 new `src/structure/{board,rate,rate.test}.ts`, `src/ideas/types.ts`, `src/fit/fit.ts`; P9-02 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/structure.test.ts`, `src/structure/rate.ts`, `src/lib/format{,.test}.ts`, `src/components/idea-page/IdeaPage.tsx`, `tests/dist/idea-page.test.ts`; P9-03 new `src/components/idea-page/LoadRating.tsx`, `src/components/idea-page/IdeaPage.tsx`, `src/structure/rate.ts`, `tests/dist/idea-page.test.ts`; P9-04 `src/ideas/meja-buku{,.test}.ts`; P9-05 `src/ideas/rak-buku{,.test}.ts`; P9-06 `src/ideas/kotak-perkakas{,.test}.ts`; P9-07 `src/ideas/kotak-dokumen{,.test}.ts`, `src/ideas/kotak-snack{,.test}.ts`, `src/ideas/structure.test.ts`.
+
+Phase exit `[human]`: on the dev server each Idea's "Beban maksimal" follows the sliders and the thickness, "Cara menghitung" names the Part that limits it, and at 2 mm every Idea still reaches its target with more layers in the cut list; the owner builds Meja Buku and one box from 2 mm delivery cardboard and from 5 mm cardboard and load-tests them (content → Publishing).

@@ -146,7 +146,7 @@ Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-
 | 3 | - [x] P9-03 Rating explained on the page | structure 3 | D1 | P9-02 |
 | 3 | - [x] P9-04 Meja Buku on thin cardboard | structure 4 | D2 | P9-02 |
 | 4 | - [ ] P9-05 Rak Buku on thin cardboard | structure 5 | D1 | P9-02 |
-| 4 | - [ ] P9-06 Kotak Perkakas on thin cardboard | structure 6 | D2 | P9-02 |
+| 4 | - [x] P9-06 Kotak Perkakas on thin cardboard | structure 6 | D2 | P9-02 |
 | 5 | - [ ] P9-07 Kotak Dokumen + Kotak Snack, catalog guard | structure 7 | D1 | P9-04, P9-05, P9-06 |
 
 Files per item: P9-01 new `src/structure/{board,rate,rate.test}.ts`, `src/ideas/types.ts`, `src/fit/fit.ts`; P9-02 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/structure.test.ts`, `src/structure/rate.ts`, `src/lib/format{,.test}.ts`, `src/components/idea-page/IdeaPage.tsx`, `tests/dist/idea-page.test.ts`; P9-03 new `src/components/idea-page/LoadRating.tsx`, `src/components/idea-page/IdeaPage.tsx`, `src/structure/rate.ts`, `tests/dist/idea-page.test.ts`; P9-04 `src/ideas/meja-buku{,.test}.ts`; P9-05 `src/ideas/rak-buku{,.test}.ts`; P9-06 `src/ideas/kotak-perkakas{,.test}.ts`; P9-07 `src/ideas/kotak-dokumen{,.test}.ts`, `src/ideas/kotak-snack{,.test}.ts`, `src/ideas/structure.test.ts`.

@@ -145,7 +145,7 @@ Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-
 | 2 | - [x] P9-02 Idea structure data + computed rating | structure 2 | D2 | P9-01 |
 | 3 | - [x] P9-03 Rating explained on the page | structure 3 | D1 | P9-02 |
 | 3 | - [x] P9-04 Meja Buku on thin cardboard | structure 4 | D2 | P9-02 |
-| 4 | - [ ] P9-05 Rak Buku on thin cardboard | structure 5 | D1 | P9-02 |
+| 4 | - [x] P9-05 Rak Buku on thin cardboard | structure 5 | D1 | P9-02 |
 | 4 | - [x] P9-06 Kotak Perkakas on thin cardboard | structure 6 | D2 | P9-02 |
 | 5 | - [ ] P9-07 Kotak Dokumen + Kotak Snack, catalog guard | structure 7 | D1 | P9-04, P9-05, P9-06 |
 

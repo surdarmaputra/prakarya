@@ -14,4 +14,13 @@ export type ItemKind = 'book' | 'mug' | 'folder' | 'snack-bag' | 'cookie' | 'scr
 export type Item = { id: string; kind: ItemKind; size: Vec3; at: Transform; color: ItemColor; path: Vec3[] } // size = bounding box in the kind's own frame (usage.md → Entities), mm; path = mm offsets from rest, played forward to take it out
 export type Opening = { parts: string[]; path: Vec3[] } // mm offsets from closed, one leg per entry
 export type Usage = { openings: Opening[]; items: Item[] }
+export type Member =
+  | { kind: 'plate'; part: string; span: number; width: number; share: number }
+  | { kind: 'rib'; part: string; height: number; span: number; load: 'uniform' | 'point'; share: number }
+  | { kind: 'panel'; part: string; height: number; width: number; share: number }
+  | { kind: 'tabs'; joint: string; bearing: 'flat'; count: number; width: number; share: number }
+  | { kind: 'tabs'; joint: string; bearing: 'edge'; count: number; share: number }
+export type CheckMode = 'bend' | 'sag' | 'crush' | 'buckle' | 'bearing'
+export type Check = { member: Member; mode: CheckMode; kg: number }
+export type LoadRating = { kg: number; governing: Check; checks: Check[] }
 export type Idea = { slug: string; name: string; pitch: string; loadRatingKg: number; params: Param[]; parts: (p: ParamValues, t: number) => Part[]; joints: Joint[]; steps: Step[]; usage: (p: ParamValues, t: number) => Usage }

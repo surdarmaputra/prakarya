@@ -97,7 +97,7 @@ function withAxis(size: Vec3, axis: number, value: number): Vec3 {
 }
 
 /** Sheets glued face to face: the thickness axis is the smallest `size` (first on a tie). */
-function layerCount(part: Part, thickness: number): number {
+export function layerCount(part: Part, thickness: number): number {
   const axis = [0, 1, 2].sort((a, b) => part.size[a] - part.size[b] || a - b)[0]
   return Math.round(part.size[axis] / thickness)
 }

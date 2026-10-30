@@ -6,46 +6,10 @@ Every Idea states the weight it really holds, computed from its structure for th
 ## Not
 A physics engine or finite elements, a dynamic or impact load, point loads other than the ones listed, a board-grade or flute input, flute-direction advice in the cut list, per-Idea correction factors, more than 4 layers, a separate thin-cardboard Idea, a thickness range per Idea (every Idea must cover the whole Stock range 2–15 mm; add a range by amending ADR-009 when a future Idea cannot), rating state in the URL, the rating in the OG image or the no-WebGL drawing, changes to `fit()` beyond exporting `layerCount`, changes to the viewer
 
-## Terms
-- **Board**: the properties of one sheet of Stock, looked up from its thickness `t` (table below).
-- **Layers** `n`: sheets glued face to face, as in [joints](joints.md) → Terms. A Part's layers = `layerCount(part, t)` from `src/fit/fit.ts`.
-- **Layer rule**: a load-bearing Part's layer count is `layersFor(targetKg, n => capacityKg(<its Member at n layers>, …), min)`, computed once per `(p, t)` in a local `layers(p, t)` of the Idea file that `parts()`, `structure()` and `usage()` all use. Each Idea task names the Member (or the smaller of two) and the order when one count depends on another. Thin cardboard therefore gets more layers; thick cardboard can drop to `min`. The cut list already shows the layers from Fit, so Step and Joint texts never state a layer count ("rekatkan lapisannya", not "dua lapis").
-- **Member**: one load-bearing role of an Idea, returned by the Idea's `structure(p, t)`. Every Member carries `share`, the fraction of the Idea's load that reaches it (0 < share ≤ 1).
+## Method
+[LOAD-RATING.md](../LOAD-RATING.md) is the single source for the calculation: Terms (Member kinds, Check, LoadRating, load case), Board (table and constants), Formulas, Layers (the layer rule), How to rate an Idea, Design rules, Display and Calibration. This spec only adds the code contract and the per-Idea work; where they differ, the guideline wins and this spec is fixed.
 
-  | kind | fields | checks |
-  | --- | --- | --- |
-  | `plate` | `part`, `span`, `width` | `bend`, `sag` — a flat Part bending under an even load, simply supported across `span`, `width` wide |
-  | `rib` | `part`, `height`, `span`, `load: 'uniform' \| 'point'` | `bend`, `sag` — a Part standing on edge, `height` deep, spanning `span` (`point` = the load at mid-span, e.g. a hand on a handle) |
-  | `panel` | `part`, `height`, `width` | `crush`, `buckle` — a standing Part carrying load down, `height` unbraced, `width` wide |
-  | `tabs` | `joint`, `bearing: 'flat' \| 'edge'`, `count`, `width` (flat only) | `bearing` — the tabs of a tab-slot Joint carrying load into their slots. `flat`: the tab lies in a horizontal Part and presses its face on the slot. `edge`: the tab lies in a standing Part and presses its cut edge on the slot |
-
-  All lengths in mm. `part` is a Part id, `joint` a Joint id of the same Idea.
-- **Check**: `{ member, mode, kg }`, the load the whole Idea may carry before that Member fails in that mode.
-- **LoadRating**: `{ kg, governing, checks }` from `rate()`. `kg` = the smallest check; `governing` = that check. UI word: **beban maksimal**.
-- **Load case**: how the Idea is loaded when rated (`loadCase`, UI copy), with its design load `targetKg`.
-
-## Model
-`src/structure/board.ts`. Thickness maps to a conservative household board:
-
-| `t` (mm) | board | liner `tf` (mm) | `ECT` (N/mm) | `FCT` (MPa) |
-| --- | --- | --- | --- | --- |
-| ≤ 2 | thin single wall (E/F flute, delivery boxes) | 0.15 | 3.5 | 0.25 |
-| 3 | single wall, B flute | 0.18 | 4.5 | 0.20 |
-| 4–5 | single wall, C flute | 0.20 | 5.5 | 0.15 |
-| 6–9 | double wall | 0.20 | 7.5 | 0.15 |
-| ≥ 10 | triple wall | 0.22 | 10 | 0.15 |
-
-Constants: liner modulus `E = 3000` MPa (cross direction, the weak one), `K_RH = 0.6` (80–85 % room humidity), `K_DUR = 0.55` (load left for months), `GAMMA = 1.5` (hand cutting, reused board), `K_STIFF = 0.5` (creep and humidity on stiffness), sag limit `span / 100`, `K_SPLICE = 0.5`, `MAX_LAYERS = 4`, `g = 9.81`.
-
-`src/structure/rate.ts`. For a laminate of `n` layers of thickness `t`, with `tf`, `ECT`, `FCT` from the board (N, mm):
-- bending stiffness per mm width `D = E·tf·t²·n(n² + 2)/6`; moment capacity per mm width `M = 0.35·ECT·t·(n² + 2)/3` (outer liner crushes first)
-- `plate`: `bend = 8·M·width/span`; `sag = (span/100)·384·K_STIFF·D·width / (5·span³)`
-- `rib`: `Mr = ECT·n·height²/6`, `EI = E·2·tf·n·height³/12`; uniform: `bend = 8·Mr/span`, `sag = (span/100)·(384/5)·K_STIFF·EI/span³`; point: `bend = 4·Mr/span`, `sag = (span/100)·48·K_STIFF·EI/span³`
-- `panel`: `crush = n·ECT·width`; `buckle = π²·D·width/height²`
-- `tabs` (layers `na` of the Joint's Part a, `nb` of its Part b): flat `bearing = count·FCT·width·nb·t`; edge `bearing = count·ECT·na·nb·t`
-- strength modes (`bend`, `crush`, `buckle`, `bearing`) × `K_RH·K_DUR/GAMMA`; `sag` as written. `bend` × `K_SPLICE` when the Member's Part was split by the Fit.
-- check `kg = N / g / share`.
-
+## Contract
 Types (`src/ideas/types.ts`):
 ```ts
 export type Member =
@@ -67,7 +31,7 @@ API (`src/structure/rate.ts` unless named):
 - `rate(idea: Idea, params: ParamValues, t: number, spliced?: ReadonlySet<string>): LoadRating` = `rateMembers(idea.structure(params, t), idea.parts(params, t), idea.joints, t, spliced)` (task 2, once `Idea` has `structure`)
 - `layersFor(targetKg: number, kgAt: (n: number) => number, min = 1): number` — the fewest layers in `min…MAX_LAYERS` with `kgAt(n) ≥ targetKg`, else `MAX_LAYERS`
 
-Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a decimal comma: `7` → `7 kg`, `4.74` → `4,5 kg`, below 0.5 → `kurang dari 0,5 kg`.
+Display: `formatKg(kg)` in `src/lib/format.ts`, as LOAD-RATING → Display.
 
 ## Load cases
 
@@ -80,7 +44,7 @@ Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a dec
 | kotak-perkakas | 3 | Isi kotak, dibawa dengan Gagang. |
 
 ## Tasks
-1. **Structure engine** (`src/structure/board.ts`, `src/structure/rate.ts`, `src/structure/rate.test.ts`; `Member`, `CheckMode`, `Check`, `LoadRating` types in `src/ideas/types.ts`; `export` on `layerCount` in `src/fit/fit.ts`). Pure, no React, three or browser API, like `fit()`. Implements Model exactly: `board`, `capacityKg`, `rateMembers`, `layersFor`. Changes no Idea; tests build their own Parts and Joints.
+1. **Structure engine** (`src/structure/board.ts`, `src/structure/rate.ts`, `src/structure/rate.test.ts`; `Member`, `CheckMode`, `Check`, `LoadRating` types in `src/ideas/types.ts`; `export` on `layerCount` in `src/fit/fit.ts`). Pure, no React, three or browser API, like `fit()`. Implements LOAD-RATING → Board, Formulas and Layers exactly, with the Contract: `board`, `capacityKg`, `rateMembers`, `layersFor`. Changes no Idea; tests build their own Parts and Joints.
 
    ✓ unit, against hand-computed values at share 1 (±1 %): plate n 2, t 5, span 556, width 300 → bend 1.86 kg, sag 1.14 kg; rib n 2, t 2, height 80, span 556, uniform → bend 2.41 kg, sag 9.72 kg; panel n 2, t 2, height 296, width 300 → buckle 2.73 kg, crush 47.1 kg; flat tabs 4 × 40, t 2, nb 2 → 3.59 kg; edge tabs 2, t 5, na 2, nb 2 → 4.93 kg
    ✓ unit: `board()` at 2, 3, 4, 5, 6, 9, 10, 15; `K_SPLICE` halves `bend` only; `share` 0.5 doubles a check; `layersFor` returns `min` when it already holds, the first n that holds, and `MAX_LAYERS` when none does
@@ -94,7 +58,7 @@ Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a dec
    | kotak-snack | plate `base` span `w − 2·INSET_MM`, width `d`, share 1 |
    | kotak-perkakas | plate `base` span `w − 2t`, width `d`, share 1 · tabs `base-end` flat 4 × `TAB_MM`, share 1 · rib `handle` height `GRIP_MM`, span `w − 2t`, point, share 1 · tabs `handle-end` edge 2, share 1 |
 
-   Add `rate()` (Model → API) to `src/structure/rate.ts` and `formatKg` (Model → Display) to `src/lib/format.ts`. The Idea page shows `Beban maksimal: ${formatKg(rating.kg)}` from `rate(idea, fit.params, t, spliced)`, where `t` is the thickness in use and `spliced` the `partId`s of `fit.splices`; the prerender uses the defaults and `DEFAULT_STOCK`. New `src/ideas/structure.test.ts`, for every `catalog` Idea at all-min, default and all-max Params and `t` ∈ {2, 5, 15}: every Member names an existing Part or Joint, a `tabs` Joint is `tab-slot` with ≥ `count` tabs, share is in (0, 1], every check is finite and > 0. `tests/dist/idea-page.test.ts` expects the rating from `rate()` at the defaults instead of the literal `5 kg`. `content.md` and BUILDER.md already describe the new fields.
+   Add `rate()` (Contract) to `src/structure/rate.ts` and `formatKg` (LOAD-RATING → Display) to `src/lib/format.ts`. The Idea page shows `Beban maksimal: ${formatKg(rating.kg)}` from `rate(idea, fit.params, t, spliced)`, where `t` is the thickness in use and `spliced` the `partId`s of `fit.splices`; the prerender uses the defaults and `DEFAULT_STOCK`. New `src/ideas/structure.test.ts`, for every `catalog` Idea at all-min, default and all-max Params and `t` ∈ {2, 5, 15}: every Member names an existing Part or Joint, a `tabs` Joint is `tab-slot` with ≥ `count` tabs, share is in (0, 1], every check is finite and > 0. `tests/dist/idea-page.test.ts` expects the rating from `rate()` at the defaults instead of the literal `5 kg`. `content.md` and BUILDER.md already describe the new fields.
 
    ✓ unit: at the defaults and t 5, meja-buku rates about 1 kg (governing: `top` sag) and kotak-perkakas about 0.5 kg (`handle` bend); the numbers come from `rate()`, never typed
    ✓ build: `ideas/meja-buku/index.html` holds `Beban maksimal:` with the computed value
@@ -144,4 +108,4 @@ Display: `formatKg(kg)` in `src/lib/format.ts` floors to 0.5 kg and writes a dec
 [human] On the dev server, each Idea shows a rating that follows the sliders and the thickness, and "Cara menghitung" names the Part that limits it. The owner builds Meja Buku and one box from 2 mm delivery cardboard and from 5 mm cardboard and load-tests them (content → Publishing).
 
 ## Calibration
-A load test that holds less than the rating means the model is wrong for that board, not that Idea. The lead lowers the board row (`ECT`, `FCT` or `tf`) for the tested thickness until `rate()` matches the held load, in one commit that cites the test, and every Idea follows.
+As LOAD-RATING → Calibration.

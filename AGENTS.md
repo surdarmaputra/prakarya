@@ -6,7 +6,7 @@ Prakarya: static TanStack Start web app with DIY cardboard guides and a client-o
 
 The docs are the contract. Implement exactly the item(s) your task brief names. No extra scope and no silent deviation.
 
-- Build rules (Always / Never): [docs/BUILDER.md](docs/BUILDER.md). Product and entities: [docs/PRODUCT.md](docs/PRODUCT.md). Decisions: [docs/decisions/](docs/decisions/). Feature tasks with acceptance checks: [docs/features/](docs/features/).
+- Build rules (Always / Never): [docs/BUILDER.md](docs/BUILDER.md). Product and entities: [docs/PRODUCT.md](docs/PRODUCT.md). Load rating formulas and steps: [docs/LOAD-RATING.md](docs/LOAD-RATING.md). Decisions: [docs/decisions/](docs/decisions/). Feature tasks with acceptance checks: [docs/features/](docs/features/).
 - Plan and progress: [docs/milestones/000-Overview.md](docs/milestones/000-Overview.md), with item ids `P<phase>-<nn>`.
 - If the docs and reality disagree:
   - A clarification inside the item's intent: fix the doc in the same PR and say so in the hand-off.
@@ -21,6 +21,7 @@ Keep context small. Read by heading, never whole files you don't need.
 | --- | --- |
 | Always | This file; the task brief; `docs/BUILDER.md` Always / Never |
 | Only what the brief cites | the named `docs/features/*.md` tasks; an ADR only when its decision is in question |
+| The item touches a load-bearing Part, `structure()`, layers or `src/structure/` | `docs/LOAD-RATING.md`, by heading |
 | Never unless asked | other phases' items, `docs/PRODUCT.md` slices beyond your item |
 
 ## Workspace and git

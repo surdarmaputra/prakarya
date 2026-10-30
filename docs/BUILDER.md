@@ -9,7 +9,7 @@ Joint fixes Part a to Part b: tab-slot | slot-lock | glue | tie. Its tabs and sl
 Fit = fit(Idea, Param values, Stock) → resolved Params, Parts (split pieces included, with cut size, features, layers), Splices, FitStatus.
 Splice joins two pieces of a split Part with a 50 mm overlap.
 Usage = usage(p, t) → Openings (Parts that move together to open the Idea, as mm offset paths) + Items (things it holds, each of a kind drawn from primitive pieces, resting on a Part or another Item, with its own path in and out) (ADR-008).
-LoadRating = rate(Idea, Param values, t, spliced Parts) → the weakest check over the Idea's Members from structure(p, t): plate, rib, panel or a Joint's tabs (ADR-009, `docs/features/structure.md`).
+LoadRating = rate(Idea, Param values, t, spliced Parts) → the weakest check over the Idea's Members from structure(p, t): plate, rib, panel or a Joint's tabs. How to compute it, for any Idea: `docs/LOAD-RATING.md` (ADR-009).
 FitStatus: fits | fits-with-splices | too-large
 All dimensions: integer millimetres.
 

@@ -1,16 +1,38 @@
+import { capacityKg, layersFor } from '../structure/rate'
 import { EXPLODE_MM, SIGNS, slot, tab, transform } from './build'
 import type { Idea, ItemColor, Joint, Member, Part, ParamValues, Usage, Vec3 } from './types'
 
 const INSET_MM = 20
 const TAB_MM = 40
+/** The design load every layer count must hold (Load cases). */
+const TARGET_KG = 1
+
+/** The layers of each Part (LOAD-RATING → Layers), shared by `parts()` and `usage()`. */
+function layers(p: ParamValues, t: number): { base: number } {
+  const w = Math.round(p.w)
+  const d = Math.round(p.d)
+  const thickness = Math.round(t)
+
+  const base = layersFor(
+    TARGET_KG,
+    (n) =>
+      capacityKg({ kind: 'plate', part: 'base', span: w - 2 * INSET_MM, width: d, share: 1 }, n, thickness),
+    2,
+  )
+
+  return { base }
+}
 
 function parts(p: ParamValues, t: number): Part[] {
   const w = Math.round(p.w)
   const d = Math.round(p.d)
   const h = Math.round(p.h)
   const thickness = Math.round(t)
+  const { base: nB } = layers(p, t)
 
-  const ih = h - 2 * thickness
+  const baseHeight = nB * thickness
+  const ih = h - baseHeight
+  const wallY = baseHeight + ih / 2
   const wl = w - 2 * INSET_MM
   const wz = d / 2 - INSET_MM - thickness / 2
   const ex = w / 2 - 2 * INSET_MM - thickness / 2
@@ -18,21 +40,22 @@ function parts(p: ParamValues, t: number): Part[] {
   const ct = Math.round(ih / 2)
   const xq = Math.round(wl / 4)
   const dx = (w - 4 * INSET_MM - 4 * thickness) / 6 + thickness / 2
+  const footY = -ih / 2 - baseHeight / 2
 
   return [
     {
       id: 'base',
       label: 'Alas',
-      size: [w, 2 * thickness, d],
+      size: [w, baseHeight, d],
       qty: 1,
       step: 1,
-      placements: [transform([0, thickness, 0], [0, 0, 0])],
+      placements: [transform([0, baseHeight / 2, 0], [0, 0, 0])],
       features: [
         ...SIGNS.flatMap((x) =>
-          SIGNS.map((z) => slot('wall-base', [x * xq, 0, z * wz], [TAB_MM, 2 * thickness, thickness])),
+          SIGNS.map((z) => slot('wall-base', [x * xq, 0, z * wz], [TAB_MM, baseHeight, thickness])),
         ),
-        ...SIGNS.map((x) => slot('end-base', [x * ex, 0, 0], [thickness, 2 * thickness, TAB_MM])),
-        ...SIGNS.map((x) => slot('divider-base', [x * dx, 0, 0], [thickness, 2 * thickness, TAB_MM])),
+        ...SIGNS.map((x) => slot('end-base', [x * ex, 0, 0], [thickness, baseHeight, TAB_MM])),
+        ...SIGNS.map((x) => slot('divider-base', [x * dx, 0, 0], [thickness, baseHeight, TAB_MM])),
       ],
     },
     {
@@ -41,9 +64,9 @@ function parts(p: ParamValues, t: number): Part[] {
       size: [wl, ih, thickness],
       qty: 2,
       step: 2,
-      placements: SIGNS.map((z) => transform([0, 2 * thickness + ih / 2, z * wz], [0, 0, z * EXPLODE_MM])),
+      placements: SIGNS.map((z) => transform([0, wallY, z * wz], [0, 0, z * EXPLODE_MM])),
       features: [
-        ...SIGNS.map((x) => tab('wall-base', [x * xq, -ih / 2 - thickness, 0], [TAB_MM, 2 * thickness, thickness])),
+        ...SIGNS.map((x) => tab('wall-base', [x * xq, -ih / 2 - baseHeight / 2, 0], [TAB_MM, baseHeight, thickness])),
         ...SIGNS.map((x) => slot('end-wall', [x * ex, ih / 2 - ct / 2, 0], [thickness, ct, thickness])),
         ...SIGNS.map((x) => slot('divider-wall', [x * dx, ih / 2 - ct / 2, 0], [thickness, ct, thickness])),
       ],
@@ -54,9 +77,9 @@ function parts(p: ParamValues, t: number): Part[] {
       size: [thickness, ih, ed],
       qty: 2,
       step: 2,
-      placements: SIGNS.map((x) => transform([x * ex, 2 * thickness + ih / 2, 0], [x * EXPLODE_MM, 0, 0])),
+      placements: SIGNS.map((x) => transform([x * ex, wallY, 0], [x * EXPLODE_MM, 0, 0])),
       features: [
-        tab('end-base', [0, -ih / 2 - thickness, 0], [thickness, 2 * thickness, TAB_MM]),
+        tab('end-base', [0, footY, 0], [thickness, baseHeight, TAB_MM]),
         ...SIGNS.map((z) =>
           tab('end-wall', [0, ih / 2 - ct / 2, z * (ed / 2 + thickness / 2)], [thickness, ct, thickness]),
         ),
@@ -68,9 +91,9 @@ function parts(p: ParamValues, t: number): Part[] {
       size: [thickness, ih, ed],
       qty: 2,
       step: 3,
-      placements: SIGNS.map((x) => transform([x * dx, 2 * thickness + ih / 2, 0], [0, EXPLODE_MM, 0])),
+      placements: SIGNS.map((x) => transform([x * dx, wallY, 0], [0, EXPLODE_MM, 0])),
       features: [
-        tab('divider-base', [0, -ih / 2 - thickness, 0], [thickness, 2 * thickness, TAB_MM]),
+        tab('divider-base', [0, footY, 0], [thickness, baseHeight, TAB_MM]),
         ...SIGNS.map((z) =>
           tab('divider-wall', [0, ih / 2 - ct / 2, z * (ed / 2 + thickness / 2)], [thickness, ct, thickness]),
         ),
@@ -80,7 +103,7 @@ function parts(p: ParamValues, t: number): Part[] {
 }
 
 /** The loaded Members of `parts()` at these Params and thickness (LOAD-RATING → How to rate). */
-function structure(p: ParamValues): Member[] {
+function structure(p: ParamValues, t: number): Member[] {
   const w = Math.round(p.w)
   const d = Math.round(p.d)
 
@@ -98,11 +121,12 @@ function usage(p: ParamValues, t: number): Usage {
   const d = Math.round(p.d)
   const h = Math.round(p.h)
   const thickness = Math.round(t)
+  const { base: nB } = layers(p, t)
 
   const innerHalfX = w / 2 - 2 * INSET_MM - thickness
   const innerDepth = d - 2 * INSET_MM - 2 * thickness
   const dx = (w - 4 * INSET_MM - 4 * thickness) / 6 + thickness / 2
-  const topY = 2 * thickness
+  const topY = nB * thickness
   const needDepth = BAG_MM[2] + SNACK_GAP_MM + COOKIE_MM[2]
 
   const compartments = [
@@ -199,7 +223,7 @@ export const kotakSnack: Idea = {
   name: 'Kotak Snack',
   pitch: 'Nampan bersekat dari kardus bekas untuk camilan.',
   loadCase: 'Isi nampan, diangkat dengan dua tangan di bawah kedua ujungnya.',
-  targetKg: 1,
+  targetKg: TARGET_KG,
   params: [
     { key: 'w', label: 'Panjang', min: 200, max: 400, default: 300 },
     { key: 'd', label: 'Lebar', min: 120, max: 250, default: 180 },
@@ -212,7 +236,7 @@ export const kotakSnack: Idea = {
     {
       n: 1,
       title: 'Siapkan alas',
-      text: 'Rekatkan dua lapis kardus untuk Alas dan tunggu kering, lalu potong celah untuk dinding dan sekat. Ukuran dan letaknya ada di Daftar bagian.',
+      text: 'Rekatkan lapisan kardus untuk Alas dan tunggu kering, lalu potong celah untuk dinding dan sekat. Ukuran dan letaknya ada di Daftar bagian.',
     },
     {
       n: 2,

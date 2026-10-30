@@ -14,9 +14,9 @@ function part(id: string) {
 
 describe('kotakDokumen', () => {
   it('sizes the parts from the default params and a 5 mm cardboard', () => {
-    expect(part('base').size).toEqual([400, 10, 160])
-    expect(part('wall').size).toEqual([360, 230, 5])
-    expect(part('end').size).toEqual([5, 230, 110])
+    expect(part('base').size).toEqual([360, 5, 100])
+    expect(part('wall').size).toEqual([360, 240, 10])
+    expect(part('end').size).toEqual([5, 215, 100])
     expect(part('lid').size).toEqual([400, 5, 160])
     expect(part('lip').size).toEqual([310, 20, 5])
   })
@@ -33,56 +33,56 @@ describe('kotakDokumen', () => {
   })
 
   it('places the assembled pieces at the documented coordinates', () => {
-    expect(part('base').placements.map((placement) => placement.assembled.pos)).toEqual([[0, 5, 0]])
+    expect(part('base').placements.map((placement) => placement.assembled.pos)).toEqual([[0, 22.5, 0]])
     expect(part('wall').placements.map((placement) => placement.assembled.pos)).toEqual([
-      [0, 125, -57.5],
-      [0, 125, 57.5],
+      [0, 120, -55],
+      [0, 120, 55],
     ])
     expect(part('end').placements.map((placement) => placement.assembled.pos)).toEqual([
-      [-157.5, 125, 0],
-      [157.5, 125, 0],
+      [-157.5, 132.5, 0],
+      [157.5, 132.5, 0],
     ])
     expect(part('lid').placements.map((placement) => placement.assembled.pos)).toEqual([[0, 242.5, 0]])
     expect(part('lip').placements.map((placement) => placement.assembled.pos)).toEqual([
-      [0, 230, -52.5],
-      [0, 230, 52.5],
+      [0, 230, -47.5],
+      [0, 230, 47.5],
     ])
   })
 
-  it('gives the base the wall slots and the end slots', () => {
+  it('gives the base its wall tabs and the end slots', () => {
     expect(part('base').features).toEqual([
-      { kind: 'slot', joint: 'wall-base', at: [-90, 0, -57.5], size: [40, 10, 5] },
-      { kind: 'slot', joint: 'wall-base', at: [-90, 0, 57.5], size: [40, 10, 5] },
-      { kind: 'slot', joint: 'wall-base', at: [90, 0, -57.5], size: [40, 10, 5] },
-      { kind: 'slot', joint: 'wall-base', at: [90, 0, 57.5], size: [40, 10, 5] },
-      { kind: 'slot', joint: 'end-base', at: [-157.5, 0, 0], size: [5, 10, 40] },
-      { kind: 'slot', joint: 'end-base', at: [157.5, 0, 0], size: [5, 10, 40] },
+      { kind: 'tab', joint: 'base-wall', at: [-90, 0, -55], size: [40, 5, 10] },
+      { kind: 'tab', joint: 'base-wall', at: [90, 0, -55], size: [40, 5, 10] },
+      { kind: 'tab', joint: 'base-wall', at: [-90, 0, 55], size: [40, 5, 10] },
+      { kind: 'tab', joint: 'base-wall', at: [90, 0, 55], size: [40, 5, 10] },
+      { kind: 'slot', joint: 'end-base', at: [-157.5, 0, 0], size: [5, 5, 20] },
+      { kind: 'slot', joint: 'end-base', at: [157.5, 0, 0], size: [5, 5, 20] },
     ])
   })
 
-  it('gives the long walls their base tabs and the end notches', () => {
+  it('gives the long walls their base slots and the end notches', () => {
     expect(part('wall').features).toEqual([
-      { kind: 'tab', joint: 'wall-base', at: [-90, -120, 0], size: [40, 10, 5] },
-      { kind: 'tab', joint: 'wall-base', at: [90, -120, 0], size: [40, 10, 5] },
-      { kind: 'slot', joint: 'end-wall', at: [-157.5, 57.5, 0], size: [5, 115, 5] },
-      { kind: 'slot', joint: 'end-wall', at: [157.5, 57.5, 0], size: [5, 115, 5] },
+      { kind: 'slot', joint: 'base-wall', at: [-90, -97.5, 0], size: [40, 5, 10] },
+      { kind: 'slot', joint: 'base-wall', at: [90, -97.5, 0], size: [40, 5, 10] },
+      { kind: 'slot', joint: 'end-wall', at: [-157.5, 66, 0], size: [5, 108, 10] },
+      { kind: 'slot', joint: 'end-wall', at: [157.5, 66, 0], size: [5, 108, 10] },
     ])
   })
 
   it('gives the end walls their base tab and both wall tabs', () => {
     expect(part('end').features).toEqual([
-      { kind: 'tab', joint: 'end-base', at: [0, -120, 0], size: [5, 10, 40] },
-      { kind: 'tab', joint: 'end-wall', at: [0, 57.5, -57.5], size: [5, 115, 5] },
-      { kind: 'tab', joint: 'end-wall', at: [0, 57.5, 57.5], size: [5, 115, 5] },
+      { kind: 'tab', joint: 'end-base', at: [0, -110, 0], size: [5, 5, 20] },
+      { kind: 'tab', joint: 'end-wall', at: [0, 53.5, -55], size: [5, 108, 10] },
+      { kind: 'tab', joint: 'end-wall', at: [0, 53.5, 55], size: [5, 108, 10] },
     ])
   })
 
   it('gives the lid four lip slots and every lip two lid tabs', () => {
     expect(part('lid').features).toEqual([
-      { kind: 'slot', joint: 'lip-lid', at: [-78, 0, -52.5], size: [40, 5, 5] },
-      { kind: 'slot', joint: 'lip-lid', at: [-78, 0, 52.5], size: [40, 5, 5] },
-      { kind: 'slot', joint: 'lip-lid', at: [78, 0, -52.5], size: [40, 5, 5] },
-      { kind: 'slot', joint: 'lip-lid', at: [78, 0, 52.5], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'lip-lid', at: [-78, 0, -47.5], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'lip-lid', at: [-78, 0, 47.5], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'lip-lid', at: [78, 0, -47.5], size: [40, 5, 5] },
+      { kind: 'slot', joint: 'lip-lid', at: [78, 0, 47.5], size: [40, 5, 5] },
     ])
     expect(part('lip').features).toEqual([
       { kind: 'tab', joint: 'lip-lid', at: [-78, 12.5, 0], size: [40, 5, 5] },
@@ -90,15 +90,15 @@ describe('kotakDokumen', () => {
     ])
   })
 
-  it('locks the walls on the base, then the ends, then the lips on the lid', () => {
+  it('hangs the base in the walls, then the ends on the base, then the lips on the lid', () => {
     expect(kotakDokumen.joints).toEqual([
       {
-        id: 'wall-base',
+        id: 'base-wall',
         method: 'tab-slot',
-        a: 'wall',
-        b: 'base',
+        a: 'base',
+        b: 'wall',
         step: 2,
-        text: 'Tancapkan lidah di tepi bawah Dinding panjang ke celah Alas sampai dinding berdiri rapat. Beri setitik lem pada lidah bila kotak sering diangkat dalam keadaan penuh.',
+        text: 'Lidah di kedua tepi panjang Alas masuk ke celah tertutup di bagian bawah Dinding panjang. Saat kotak diangkat, Alas tergantung pada lidah ini, jadi potong celahnya pas.',
       },
       {
         id: 'end-base',
@@ -106,7 +106,7 @@ describe('kotakDokumen', () => {
         a: 'end',
         b: 'base',
         step: 3,
-        text: 'Lidah di tepi bawah Dinding ujung masuk ke celah di tengah Alas.',
+        text: 'Lidah di tepi bawah Dinding ujung masuk ke celah Alas, sehingga dinding ujung berdiri di atas Alas.',
       },
       {
         id: 'end-wall',
@@ -141,16 +141,47 @@ describe('kotakDokumen', () => {
     }
   })
 
+  it('keeps wall material below every base-wall slot', () => {
+    for (const thickness of [2, 5]) {
+      const wall = kotakDokumen
+        .parts(defaultParams(kotakDokumen), thickness)
+        .find((candidate) => candidate.id === 'wall')
+      if (!wall) throw new Error('missing part wall')
+      const slots = wall.features.filter(
+        (feature) => feature.kind === 'slot' && feature.joint === 'base-wall',
+      )
+      expect(slots.length).toBe(2)
+      for (const { assembled } of wall.placements) {
+        const wallBottom = assembled.pos[1] - wall.size[1] / 2
+        for (const slot of slots) {
+          const slotBottom = assembled.pos[1] + slot.at[1] - slot.size[1] / 2
+          expect(slotBottom - wallBottom, `slot at ${slot.at} on ${thickness} mm`).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+
+  it('gives the walls and the base their layer counts, the walls highest on thin cardboard', () => {
+    for (const [thickness, layers] of [
+      [2, [3, 2]],
+      [5, [1, 2]],
+    ] as const) {
+      const pieces = fit(kotakDokumen, defaultParams(kotakDokumen), { ...DEFAULT_STOCK, thickness }).pieces
+      expect(pieces.find((candidate) => candidate.partId === 'base')?.layers, `base at ${thickness} mm`).toBe(layers[0])
+      expect(pieces.find((candidate) => candidate.partId === 'wall')?.layers, `wall at ${thickness} mm`).toBe(layers[1])
+    }
+  })
+
   it('fits the default kardus with the documented cut sizes and layers', () => {
     const result = fit(kotakDokumen, defaultParams(kotakDokumen), DEFAULT_STOCK)
     expect(result.status).toBe('fits')
 
     const piece = (id: string) => result.pieces.find((candidate) => candidate.partId === id)
-    expect(piece('base')?.cutSize).toEqual([400, 10, 160])
-    expect(piece('base')?.layers).toBe(2)
-    expect(piece('wall')?.cutSize).toEqual([360, 240, 5])
-    expect(piece('wall')?.layers).toBe(1)
-    expect(piece('end')?.cutSize).toEqual([5, 240, 120])
+    expect(piece('base')?.cutSize).toEqual([360, 5, 120])
+    expect(piece('base')?.layers).toBe(1)
+    expect(piece('wall')?.cutSize).toEqual([360, 240, 10])
+    expect(piece('wall')?.layers).toBe(2)
+    expect(piece('end')?.cutSize).toEqual([5, 220, 120])
     expect(piece('end')?.layers).toBe(1)
     expect(piece('lid')?.cutSize).toEqual([400, 5, 160])
     expect(piece('lid')?.layers).toBe(1)

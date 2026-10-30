@@ -141,7 +141,7 @@ Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |
-| 1 | - [ ] P9-01 Structure engine | structure 1 | D1 | spec approved |
+| 1 | - [x] P9-01 Structure engine | structure 1 | D1 | spec approved |
 | 2 | - [ ] P9-02 Idea structure data + computed rating | structure 2 | D2 | P9-01 |
 | 3 | - [ ] P9-03 Rating explained on the page | structure 3 | D1 | P9-02 |
 | 3 | - [ ] P9-04 Meja Buku on thin cardboard | structure 4 | D2 | P9-02 |

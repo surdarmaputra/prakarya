@@ -40,7 +40,7 @@ describe.each(cases)('the structure of $label', ({ idea, params, t }) => {
         const tabs = part.features.filter(
           (feature) => feature.kind === 'tab' && feature.joint === joint.id,
         ).length
-        expect(tabs).toBeGreaterThanOrEqual(member.count)
+        expect(tabs * part.placements.length).toBeGreaterThanOrEqual(member.count)
       } else {
         expect(partById.has(member.part), `Unknown Part: ${member.part}`).toBe(true)
       }
@@ -71,9 +71,9 @@ describe(`the weakest check at the defaults and ${DEFAULT_THICKNESS} mm`, () => 
     expect(rating.governing.mode).toBe('bend')
   })
 
-  it('is the handle bend on kotak-perkakas', () => {
+  it('is the base-wall tab bearing on kotak-perkakas', () => {
     const rating = rate(kotakPerkakas, defaultParams(kotakPerkakas), DEFAULT_THICKNESS)
-    expect(rating.governing.member).toMatchObject({ kind: 'rib', part: 'handle' })
-    expect(rating.governing.mode).toBe('bend')
+    expect(rating.governing.member).toMatchObject({ kind: 'tabs', joint: 'base-wall', bearing: 'flat' })
+    expect(rating.governing.mode).toBe('bearing')
   })
 })

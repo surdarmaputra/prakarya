@@ -14,6 +14,13 @@ test('prerenders the meja-buku idea page with name, load rating and parts', () =
   expect(html).toContain('600 × 300 × 10')
 })
 
+test('explains the load rating and names the check that limits it', () => {
+  const html = readFileSync(join(DIST_DIR, 'ideas/meja-buku/index.html'), 'utf8')
+  expect(html).toContain('Beban merata di atas Atas.')
+  expect(html).toContain('Cara menghitung')
+  expect(html).toContain('(penentu)')
+})
+
 test('lists the cut size, layers and tabs and slots of each piece', () => {
   const html = readFileSync(join(DIST_DIR, 'ideas/meja-buku/index.html'), 'utf8')
   const parts = html.slice(html.indexOf('Daftar bagian'), html.indexOf('Cara merakit'))

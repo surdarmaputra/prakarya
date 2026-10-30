@@ -5,6 +5,15 @@ import { layerCount } from '~/fit/fit'
 import type { Check, CheckMode, Idea, Joint, LoadRating, Member, ParamValues, Part } from '~/ideas/types'
 import { board, E_MPA, G, GAMMA, K_DUR, K_RH, K_SPLICE, K_STIFF, MAX_LAYERS, SAG_RATIO } from './board'
 
+/** The check's mode in the page's copy: structure.md → task 3. */
+export const MODE_LABELS: Record<CheckMode, string> = {
+  bend: 'patah',
+  sag: 'melendut',
+  crush: 'remuk',
+  buckle: 'tertekuk',
+  bearing: 'remuk',
+}
+
 /** A Member's layer count, or the Joint's `a` and `b` Parts' for `tabs`. */
 type Layers = number | { a: number; b: number }
 

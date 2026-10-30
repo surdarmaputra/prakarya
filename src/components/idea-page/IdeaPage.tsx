@@ -1,17 +1,17 @@
 import { useHydrated } from '@tanstack/react-router'
-import { Ruler, Scissors, Weight } from 'lucide-react'
+import { Ruler, Scissors } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { cutNotes } from '~/fit/cutNotes'
 import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { defaultParams } from '~/ideas'
 import type { Idea, ParamValues } from '~/ideas/types'
-import { formatKg } from '~/lib/format'
 import { useStock } from '~/stock/store'
 import { rate } from '~/structure/rate'
 import { LazyViewer } from '~/viewer/LazyViewer'
 import { AssemblySteps } from './AssemblySteps'
 import { FitSummary } from './FitSummary'
+import { LoadRating } from './LoadRating'
 import { ParamSliders } from './ParamSliders'
 import { PartsTable } from './PartsTable'
 import type { PartsRow } from './PartsTable'
@@ -94,10 +94,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
       <div className="px-6 py-6 md:col-start-1 md:row-start-1 md:overflow-y-auto md:border-r md:border-line md:bg-paper">
         <h1 className="text-3xl font-bold tracking-tight text-ink">{idea.name}</h1>
         <p className="mt-3 text-ink-soft">{idea.pitch}</p>
-        <p className="mt-4 flex items-center gap-1.5 text-sm text-ink-soft">
-          <Weight size={16} className="text-kraft-500" />
-          {`Beban maksimal: ${formatKg(rating.kg)}`}
-        </p>
+        <LoadRating idea={idea} params={f.params} rating={rating} t={t ?? stock.thickness} />
         <section className="mt-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <Ruler size={18} className="text-brand-600" />

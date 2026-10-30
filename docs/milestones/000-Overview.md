@@ -137,7 +137,7 @@ Phase exit `[human]`: on a phone the Idea page scrolls smoothly and never reload
 
 ## P9 — Structure (slice 8)
 
-Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-009-load-rating.md). Owner request and assessment on LES-305. Owner gate: the spec and ADR-009 (new entities `Member` and `LoadRating`, `loadRatingKg` removed) are approved before P9-01 starts. Stages 3 and 4 run two lanes on disjoint files; each lane waits for the item that owns a file it touches.
+Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-009-load-rating.md); calculation guideline [LOAD-RATING](../LOAD-RATING.md). Owner request and assessment on LES-305. The owner approved the spec and ADR-009 (new entities `Member` and `LoadRating`, `loadRatingKg` removed) on LES-305 and asked for one central calculation guideline. Stages 3 and 4 run two lanes on disjoint files; each lane waits for the item that owns a file it touches.
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |

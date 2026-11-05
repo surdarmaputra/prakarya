@@ -10,7 +10,16 @@ export type Param = { key: string; label: string; min: number; max: number; defa
 export type Part = { id: string; label: string; size: Vec3; qty: number; step: number; placements: Placement[]; features: Feature[] } // placements.length === qty
 export type Step = { n: number; title: string; text: string }
 export type ItemColor = 'brand' | 'leaf' | 'sun' | 'plum' | 'ink' | 'kraft'
-export type ItemKind = 'book' | 'mug' | 'folder' | 'snack-bag' | 'cookie' | 'screwdriver' | 'tape-measure' | 'pliers'
+export type ItemKind =
+  | 'book'
+  | 'mug'
+  | 'folder'
+  | 'snack-bag'
+  | 'cookie'
+  | 'screwdriver'
+  | 'tape-measure'
+  | 'pliers'
+  | 'shirt'
 export type Item = { id: string; kind: ItemKind; size: Vec3; at: Transform; color: ItemColor; path: Vec3[] } // size = bounding box in the kind's own frame (usage.md → Entities), mm; path = mm offsets from rest, played forward to take it out
 export type Opening = { parts: string[]; path: Vec3[] } // mm offsets from closed, one leg per entry
 export type Usage = { openings: Opening[]; items: Item[] }

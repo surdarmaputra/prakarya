@@ -152,3 +152,15 @@ Feature spec: [structure](../features/structure.md); [ADR-009](../decisions/adr-
 Files per item: P9-01 new `src/structure/{board,rate,rate.test}.ts`, `src/ideas/types.ts`, `src/fit/fit.ts`; P9-02 `src/ideas/types.ts`, the five Idea files in `src/ideas/`, new `src/ideas/structure.test.ts`, `src/structure/rate.ts`, `src/lib/format{,.test}.ts`, `src/components/idea-page/IdeaPage.tsx`, `tests/dist/idea-page.test.ts`; P9-03 new `src/components/idea-page/LoadRating.tsx`, `src/components/idea-page/IdeaPage.tsx`, `src/structure/rate.ts`, `tests/dist/idea-page.test.ts`; P9-04 `src/ideas/meja-buku{,.test}.ts`; P9-05 `src/ideas/rak-buku{,.test}.ts`; P9-06 `src/ideas/kotak-perkakas{,.test}.ts`; P9-07 `src/ideas/kotak-dokumen{,.test}.ts`, `src/ideas/kotak-snack{,.test}.ts`, `src/ideas/structure.test.ts`.
 
 Phase exit `[human]`: on the dev server each Idea's "Beban maksimal" follows the sliders and the thickness, "Cara menghitung" names the Part that limits it, and at 2 mm every Idea still reaches its target with more layers in the cut list; the owner builds Meja Buku and one box from 2 mm delivery cardboard and from 5 mm cardboard and load-tests them (content → Publishing).
+
+## P10 — Wardrobe (slice 9)
+
+Feature spec: [wardrobe](../features/wardrobe.md). Owner request on LES-313: a place for too many clothes in the room. The Idea ships as a draft until the owner has built and load-tested it (content → Publishing), and it is the first Idea to add an Item kind (`shirt`) since P8.
+
+| Stage | Item | Scope (spec tasks) | Builder | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | - [x] P10-01 Lemari Pakaian + folded-clothes Item | wardrobe 1, 2 | D1 | P9-07 |
+
+Files per item: P10-01 new `src/ideas/lemari-pakaian{,.test}.ts`, `src/ideas/index.ts`, `src/ideas/types.ts`, `src/viewer/itemShapes{,.test}.ts`, `src/components/dock/ideaIcons.ts`, `docs/features/{wardrobe,usage}.md`.
+
+Phase exit `[human]`: on the dev server `/ideas/lemari-pakaian` renders, fits the default kardus without splices, its Steps and Joint pictures read in order, and the usage simulation puts folded clothes on every shelf; the owner builds it at the default size from 2 mm and 5 mm cardboard and load-tests 6 kg (content → Publishing), then reports on this issue.

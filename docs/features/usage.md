@@ -10,7 +10,7 @@ A physics engine or collisions, Items the Visitor picks or drags, a loop or auto
 - **Usage**: how one finished Idea is used. `usage(p, t)` in each Idea file, pure like `parts(p, t)`, returns `{ openings: Opening[]; items: Item[] }` for the resolved Params and thickness, in the assembled model's mm frame (floor at y = 0, the same frame as Part placements).
 - **Opening** (a field of Usage, not an entity): Parts that move together to open the Idea. `{ parts: string[]; path: Vec3[] }`: the open motion runs from the closed state (offset `[0, 0, 0]`) through each offset in `path`, in mm in the model frame, one leg per entry; closing runs the same legs backward. Every piece of those Parts moves, split pieces included.
 - **Item**: one thing the Idea holds. `{ id: string; kind: ItemKind; size: Vec3; at: Transform; color: ItemColor; path: Vec3[] }`.
-  - `kind` is what the thing is, and the viewer draws it as that thing (task 4): `'book' | 'mug' | 'folder' | 'snack-bag' | 'cookie' | 'screwdriver' | 'tape-measure' | 'pliers'`.
+  - `kind` is what the thing is, and the viewer draws it as that thing (task 4): `'book' | 'mug' | 'folder' | 'snack-bag' | 'cookie' | 'screwdriver' | 'tape-measure' | 'pliers' | 'shirt'`.
   - `size` is the Item's bounding box in mm in its own frame, which each kind defines below. `at` is the resting pose: centre position and rotation in the model frame, with the Idea assembled and open.
   - `color` is the accent colour of the kind (cover, body, handle): `'brand' | 'leaf' | 'sun' | 'plum' | 'ink' | 'kraft'`, the `-500` tokens plus `ink` and `kraft-500` from `src/styles.css`. A cookie ignores it.
   - `path` is how the Item leaves the Idea: offsets in mm in the model frame from its rest position, one leg per entry, like an Opening's. Taking it out runs the legs forward; putting it in runs them backward. A book on a shelf slides out to the front, a folder lifts straight up, and so on: the way a person would do it.
@@ -25,6 +25,7 @@ A physics engine or collisions, Items the Visitor picks or drags, a loop or auto
   | screwdriver | `[⌀, length, ⌀]`, tip at +y | lying, rot `[0, 0, -π/2]` |
   | tape-measure | `[width, thickness, depth]`, tape exit on +z | lying on its side |
   | pliers | `[length, thickness, width]`, jaws at +x | lying flat |
+  | shirt | `[width, height, depth]`, collar band on the front of the top face | lying flat, stacked |
 - Rules, checked by one unit test for every Idea in `catalog`, at the default Params, at every Param's min and at every Param's max, at thickness 5:
   - every Item rests on the top face of a Part body or of an Item earlier in the list: its bottom is within 1 mm of that face and its footprint lies inside it (books and cookies stack);
   - every `parts` id of an Opening exists in `parts(p, t)`;
@@ -99,6 +100,7 @@ A physics engine or collisions, Items the Visitor picks or drags, a loop or auto
    - screwdriver: an accent handle over the lower 40 %, a metal ferrule, a thin metal shaft, and a flat metal tip at +y.
    - tape-measure: an accent body with a rounded front and a square back, a paper label disc on top, and a metal tape end with an ink hook at the front.
    - pliers: two accent handles splayed slightly apart, metal jaws meeting at +x, and a metal pivot.
+   - shirt: a folded shirt. The accent body is a flat slab; a paper collar band sits on the top face at the front and an ink placket runs down the front.
    The viewer draws each Item as a group posed by `ItemPose` (position, rotation, uniform scale) holding one mesh per piece. Pieces share one unit geometry per `geometry` (cylinder 24 segments) and one material per `material` key. `accent` is the Item's `color`. The fixed colours are paper `#fbf7f1`, ink `#2a211b`, coffee `#3b2416`, cookie `#c98d4e`, chocolate `#4a2c1a`, and metal `#a9b0b6` (metalness 0.7, roughness 0.35).
    ✓ unit: for every `kind` at its table size and at a quarter of it, every piece lies inside `size` (1 mm tolerance), and at least one piece is not `accent`
    ✓ rak-buku plays: books slide in from the front shelf by shelf, read as books (spines with labels, pages on top), and slide back out the same way

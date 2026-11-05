@@ -14,6 +14,7 @@ const SIZES: Record<ItemKind, Vec3> = {
   screwdriver: [25, 180, 25],
   'tape-measure': [65, 35, 65],
   pliers: [160, 20, 50],
+  shirt: [260, 50, 190],
 }
 
 const KINDS = Object.keys(SIZES) as ItemKind[]

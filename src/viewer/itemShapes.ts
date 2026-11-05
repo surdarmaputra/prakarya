@@ -148,6 +148,18 @@ function pliers([l, t, p]: Vec3): ItemPiece[] {
   ]
 }
 
+/**
+ * [width, height, depth]: a folded shirt. The body is a flat slab, a paper collar band
+ * shows on the top face at the front, and an ink placket runs down the front.
+ */
+function shirt([w, h, d]: Vec3): ItemPiece[] {
+  return [
+    piece('box', [w, h * 0.88, d * 0.96], [0, -h * 0.06, 0], 'accent'),
+    piece('box', [w * 0.32, h * 0.12, d * 0.16], [0, h * 0.44, d * 0.22], 'paper'),
+    piece('box', [w * 0.04, h * 0.7, d * 0.03], [0, -h * 0.08, d * 0.465], 'ink'),
+  ]
+}
+
 const SHAPES: Record<ItemKind, (size: Vec3) => ItemPiece[]> = {
   book,
   mug,
@@ -157,6 +169,7 @@ const SHAPES: Record<ItemKind, (size: Vec3) => ItemPiece[]> = {
   screwdriver,
   'tape-measure': tapeMeasure,
   pliers,
+  shirt,
 }
 
 /** The pieces that draw `kind` inside `size`, in the Item's own frame, centred on the origin. */

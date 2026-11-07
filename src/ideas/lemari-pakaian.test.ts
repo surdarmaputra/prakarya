@@ -169,9 +169,9 @@ describe('lemariPakaian', () => {
     })
   })
 
-  it('is a draft the dev server can open but the published pages leave out', () => {
+  it('is published, so the home page and the built pages list it', () => {
     expect(catalog.some((idea) => idea.slug === 'lemari-pakaian')).toBe(true)
     expect(getIdea('lemari-pakaian')).toBe(lemariPakaian)
-    expect(ideas.some((idea) => idea.slug === 'lemari-pakaian')).toBe(false)
+    expect(ideas.some((idea) => idea.slug === 'lemari-pakaian')).toBe(true)
   })
 })

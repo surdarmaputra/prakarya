@@ -16,6 +16,7 @@ export const PUBLISHED: ReadonlySet<string> = new Set([
   'kotak-dokumen',
   'kotak-snack',
   'kotak-perkakas',
+  'lemari-pakaian',
 ])
 
 /** The home list, prerender pages, OG images and sitemap. */

@@ -155,7 +155,7 @@ Phase exit `[human]`: on the dev server each Idea's "Beban maksimal" follows the
 
 ## P10 — Wardrobe (slice 9)
 
-Feature spec: [wardrobe](../features/wardrobe.md). Owner request on LES-313: a place for too many clothes in the room. The Idea ships as a draft until the owner has built and load-tested it (content → Publishing), and it is the first Idea to add an Item kind (`shirt`) since P8.
+Feature spec: [wardrobe](../features/wardrobe.md). Owner request on LES-313: a place for too many clothes in the room. The owner asked on LES-375 to publish it before its physical load test, as with the four P6 Ideas on LES-271; `lemari-pakaian` is in `PUBLISHED`, and the load test still follows content → Publishing. It is the first Idea to add an Item kind (`shirt`) since P8.
 
 | Stage | Item | Scope (spec tasks) | Builder | Depends on |
 | --- | --- | --- | --- | --- |

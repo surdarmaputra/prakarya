@@ -2,7 +2,7 @@
 
 ## Scope
 
-The sixth Idea, `lemari-pakaian`: a two-module cardboard wardrobe for folded clothes, sized by the visitor's own cardboard. Owner request on LES-313 — too many clothes without a place in the room. It ships as a draft: the home list, prerender, OG images and sitemap leave it out until the owner has built and load-tested it (content → Publishing). The Idea adds one Item kind, `shirt`, so the usage simulation shows clothes.
+The sixth Idea, `lemari-pakaian`: a two-module cardboard wardrobe for folded clothes, sized by the visitor's own cardboard. Owner request on LES-313 — too many clothes without a place in the room. It shipped as a draft and the owner asked on LES-375 to publish it before its physical load test, so the home list, prerender, OG images and sitemap now include it; the load test still follows content → Publishing. The Idea adds one Item kind, `shirt`, so the usage simulation shows clothes.
 
 The wardrobe is shelves, not a hanging rail: a rail needs a rod that is not cardboard, which the entities and BUILDER → Never do not allow. The pitch says "pakaian lipat" so the guide promises only folded storage.
 
@@ -84,4 +84,4 @@ No Opening (an open wardrobe). Three shelf levels (`lowerShelfY`, `middleShelfY`
 
 ## Publishing (owner gate)
 
-As in [content](content.md) → Publishing: the owner cuts the Idea at the default Params from the cut list and assembles it from the Steps alone, once from thin cardboard (2 mm) and once from standard cardboard (about 5 mm), each with the thickness set on the page so the layers match, then loads each build with 6 kg in the load case for a day. It passes when nothing sags visibly and no Joint opens. The owner reports on the phase parent issue, and the lead adds the slug to `PUBLISHED` and moves the row to the published list.
+As in [content](content.md) → Publishing: the owner cuts the Idea at the default Params from the cut list and assembles it from the Steps alone, once from thin cardboard (2 mm) and once from standard cardboard (about 5 mm), each with the thickness set on the page so the layers match, then loads each build with 6 kg in the load case for a day. It passes when nothing sags visibly and no Joint opens. The owner reports on the phase parent issue. On LES-375 the owner published it before this test, as with the four P6 Ideas on LES-271; the test stays open, and a build that holds less than its rating means the board table is calibrated and the rating recalculated.

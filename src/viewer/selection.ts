@@ -1,23 +1,23 @@
-import { getRouteApi } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import type { FitPiece } from '~/fit/types'
-
-const route = getRouteApi('/ideas/$slug')
 
 /**
  * The mesh the visitor tapped, by `MeshInstance` key, read from and written to
  * the `part` search param so a reload or a shared link focuses the same piece.
  * `replace` keeps one history entry: one tap is not one navigation step.
+ * Works on both the Indonesian and English Idea routes.
  */
 export function useSelection(): { selectedKey: string | null; select: (key: string | null) => void } {
-  const search = route.useSearch()
-  const navigate = route.useNavigate()
+  const search = useSearch({ strict: false })
+  const navigate = useNavigate()
 
   const part = search.part
   const selectedKey = typeof part === 'string' && part.length > 0 ? part : null
   const select = useCallback(
     (key: string | null) =>
       void navigate({
+        to: '.',
         search: (prev) => ({ ...prev, part: key ?? undefined }),
         replace: true,
         // The router restores scroll on navigation; a tap must not jump the page.

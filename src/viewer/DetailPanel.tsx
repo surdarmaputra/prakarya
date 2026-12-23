@@ -5,11 +5,13 @@ import { SPLICE_OVERLAP_MM } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
 import { JOINT_METHOD_LABELS } from '~/ideas/joints'
 import type { Joint } from '~/ideas/types'
+import { useLocale } from '~/i18n/useLocale'
 import { formatSize } from '~/lib/format'
 import { useMediaQuery } from '~/lib/useMediaQuery'
 import { pieceIdOf, useSelection } from './selection'
 
 function Details({ piece, pieces, joints }: { piece: FitPiece; pieces: FitPiece[]; joints: Joint[] }) {
+  const locale = useLocale()
   const notes = cutNotes(piece)
   const pieceJoints = joints.filter((joint) => joint.a === piece.partId || joint.b === piece.partId)
 
@@ -53,7 +55,7 @@ function Details({ piece, pieces, joints }: { piece: FitPiece; pieces: FitPiece[
               const otherId = joint.a === piece.partId ? joint.b : joint.a
               const otherLabel = pieces.find((candidate) => candidate.partId === otherId)?.label ?? otherId
               return (
-                <li key={joint.id}>{`${JOINT_METHOD_LABELS[joint.method]} dengan ${otherLabel} · Langkah ${joint.step}`}</li>
+                <li key={joint.id}>{`${JOINT_METHOD_LABELS[locale][joint.method]} dengan ${otherLabel} · Langkah ${joint.step}`}</li>
               )
             })}
           </ul>

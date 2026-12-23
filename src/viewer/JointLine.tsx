@@ -1,9 +1,11 @@
 import { JOINT_TERMS } from '~/ideas/joints'
 import type { Joint } from '~/ideas/types'
+import { useLocale } from '~/i18n/useLocale'
 
 /** One Joint under a Step: its method picture, the method name and how to make it. */
 export default function JointLine({ joint }: { joint: Joint }) {
-  const term = JOINT_TERMS[joint.method]
+  const locale = useLocale()
+  const term = JOINT_TERMS[locale][joint.method]
 
   return (
     <div className="flex items-start gap-3">

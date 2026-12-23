@@ -4,6 +4,7 @@ import type { Fit } from '~/fit/types'
 import { JOINT_TERMS, jointMethodsOf, jointsOfStep } from '~/ideas/joints'
 import type { JointTerm } from '~/ideas/joints'
 import type { Idea } from '~/ideas/types'
+import { useLocale } from '~/i18n/useLocale'
 import JointLine from '~/viewer/JointLine'
 
 /**
@@ -11,13 +12,15 @@ import JointLine from '~/viewer/JointLine'
  * each, then every Step with the Joints made in it. Prerendered, no JS.
  */
 export function AssemblySteps({ idea, fit }: { idea: Idea; fit: Fit }) {
+  const locale = useLocale()
+  const termsByKey = JOINT_TERMS[locale]
   const terms: { key: string; term: JointTerm; overlapMm: number }[] = [
-    ...jointMethodsOf(idea.joints).map((method) => ({ key: method, term: JOINT_TERMS[method], overlapMm: 0 })),
+    ...jointMethodsOf(idea.joints).map((method) => ({ key: method, term: termsByKey[method], overlapMm: 0 })),
     ...(fit.pieces.some((piece) => piece.layers > 1)
-      ? [{ key: 'layers', term: JOINT_TERMS.layers, overlapMm: 0 }]
+      ? [{ key: 'layers', term: termsByKey.layers, overlapMm: 0 }]
       : []),
     ...(fit.splices.length > 0
-      ? [{ key: 'splice', term: JOINT_TERMS.splice, overlapMm: SPLICE_OVERLAP_MM }]
+      ? [{ key: 'splice', term: termsByKey.splice, overlapMm: SPLICE_OVERLAP_MM }]
       : []),
   ]
 

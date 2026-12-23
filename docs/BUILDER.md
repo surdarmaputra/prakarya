@@ -1,6 +1,6 @@
 # Prakarya — build rules
 
-Client-only web app: DIY guides for reusing household cardboard (kardus). Each Idea shows a 3D model sized to the Visitor's cardboard, with exact Part measurements. UI copy in Bahasa Indonesia.
+Client-only web app: DIY guides for reusing household cardboard (kardus). Each Idea shows a 3D model sized to the Visitor's cardboard, with exact Part measurements. UI copy in Bahasa Indonesia by default and English under `/en` (ADR-010).
 
 ## Entities (exact names, no synonyms)
 Idea · Param · Part · Step · Joint · Stock · Fit · Splice · Usage · Item · Member · LoadRating
@@ -34,7 +34,7 @@ All dimensions: integer millimetres.
 - WebGPU renderer, realtime shadows, physics or finite elements (the usage simulation is a scripted timeline, ADR-008; the load rating is closed-form static checks, ADR-009)
 - Stock in the URL
 - user-submitted Ideas, comments, ratings, analytics
-- drag-and-drop Parts or Items, fold animations (folding flat cardboard), box L×W×H input, printable cut template, PWA, English UI, Web Share API sheet, dynamic per-share OG images
+- drag-and-drop Parts or Items, fold animations (folding flat cardboard), box L×W×H input, printable cut template, PWA, Web Share API sheet, dynamic per-share OG images
 - 2D bin-packing or uniform scaling in Fit
 - entity not listed above
 

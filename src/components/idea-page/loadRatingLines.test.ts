@@ -20,6 +20,7 @@ describe('checkLines', () => {
       rating([check(plate('top'), 'bend', 3), check(plate('side'), 'crush', 1), check(plate('top'), 'sag', 2)]),
       parts,
       [],
+      'id',
     )
 
     expect(lines).toEqual([
@@ -32,9 +33,15 @@ describe('checkLines', () => {
 
   it('names both Parts a tabs Joint ties', () => {
     const tabs: Member = { kind: 'tabs', joint: 'top-side', bearing: 'flat', count: 4, width: 40, share: 1 }
-    const lines = checkLines(rating([check(tabs, 'bearing', 2)]), [part('top', 'Atas'), part('side', 'Sisi')], [joint('top-side', 'top', 'side')])
+    const lines = checkLines(rating([check(tabs, 'bearing', 2)]), [part('top', 'Atas'), part('side', 'Sisi')], [joint('top-side', 'top', 'side')], 'id')
 
     expect(lines).toEqual(['Lidah Atas ke Sisi: remuk pada 2 kg (penentu)'])
+  })
+
+  it('writes the kg value in the requested locale', () => {
+    const lines = checkLines(rating([check(plate('top'), 'bend', 4.74)]), [part('top', 'Atas')], [], 'en')
+
+    expect(lines).toEqual(['Atas: patah pada 4.5 kg (penentu)'])
   })
 })
 

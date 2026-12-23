@@ -10,11 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EnIndexRouteImport } from './routes/en.index'
 import { Route as IdeasSlugRouteImport } from './routes/ideas.$slug'
+import { Route as EnIdeasSlugRouteImport } from './routes/en.ideas.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnIndexRoute = EnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IdeasSlugRoute = IdeasSlugRouteImport.update({
@@ -22,31 +29,44 @@ const IdeasSlugRoute = IdeasSlugRouteImport.update({
   path: '/ideas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnIdeasSlugRoute = EnIdeasSlugRouteImport.update({
+  id: '/en/ideas/$slug',
+  path: '/en/ideas/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ideas/$slug': typeof IdeasSlugRoute
+  '/en/': typeof EnIndexRoute
+  '/en/ideas/$slug': typeof EnIdeasSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ideas/$slug': typeof IdeasSlugRoute
+  '/en': typeof EnIndexRoute
+  '/en/ideas/$slug': typeof EnIdeasSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ideas/$slug': typeof IdeasSlugRoute
+  '/en/': typeof EnIndexRoute
+  '/en/ideas/$slug': typeof EnIdeasSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ideas/$slug'
+  fullPaths: '/' | '/ideas/$slug' | '/en/' | '/en/ideas/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ideas/$slug'
-  id: '__root__' | '/' | '/ideas/$slug'
+  to: '/' | '/ideas/$slug' | '/en' | '/en/ideas/$slug'
+  id: '__root__' | '/' | '/ideas/$slug' | '/en/' | '/en/ideas/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IdeasSlugRoute: typeof IdeasSlugRoute
+  EnIndexRoute: typeof EnIndexRoute
+  EnIdeasSlugRoute: typeof EnIdeasSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +78,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/': {
+      id: '/en/'
+      path: '/en'
+      fullPath: '/en/'
+      preLoaderRoute: typeof EnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ideas/$slug': {
       id: '/ideas/$slug'
       path: '/ideas/$slug'
       fullPath: '/ideas/$slug'
       preLoaderRoute: typeof IdeasSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/ideas/$slug': {
+      id: '/en/ideas/$slug'
+      path: '/en/ideas/$slug'
+      fullPath: '/en/ideas/$slug'
+      preLoaderRoute: typeof EnIdeasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -71,6 +105,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IdeasSlugRoute: IdeasSlugRoute,
+  EnIndexRoute: EnIndexRoute,
+  EnIdeasSlugRoute: EnIdeasSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

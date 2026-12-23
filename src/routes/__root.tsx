@@ -4,6 +4,9 @@ import { ArrowLeft, PackageOpen, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { ErrorPage } from '~/components/error/ErrorPage'
+import { LocaleSwitch } from '~/components/i18n/LocaleSwitch'
+import { HOME_PATH } from '~/i18n/locale'
+import { useLocale } from '~/i18n/useLocale'
 import { SITE_NAME } from '~/lib/site'
 import { StockForm } from '~/stock/StockForm'
 import { useStock } from '~/stock/store'
@@ -27,6 +30,8 @@ export const Route = createRootRoute({
 })
 
 function RootComponent() {
+  const locale = useLocale()
+
   // Persisted stock is read after hydration, so prerendered HTML always shows the defaults.
   useEffect(() => {
     void useStock.persist.rehydrate()
@@ -36,13 +41,16 @@ function RootComponent() {
     <>
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line px-6">
         <Link
-          to="/"
+          to={HOME_PATH[locale]}
           className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-ink"
         >
           <PackageOpen size={22} className="text-brand-600" />
           {SITE_NAME}
         </Link>
-        <StockForm />
+        <div className="flex items-center gap-3">
+          <LocaleSwitch />
+          <StockForm />
+        </div>
       </header>
       <Outlet />
     </>
@@ -50,8 +58,10 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  const locale = useLocale()
+
   return (
-    <html lang="id">
+    <html lang={locale}>
       <head>
         <HeadContent />
       </head>

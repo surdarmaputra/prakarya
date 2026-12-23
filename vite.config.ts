@@ -4,6 +4,7 @@ import viteReact from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { robotsFile } from './src/crawl/robots'
+import { HOME_PATH, IDEA_PATH } from './src/i18n/locale'
 import { ideas } from './src/ideas/index'
 import { resolveSiteUrl } from './src/lib/siteUrl'
 import { ogImages } from './src/og/vitePlugin'
@@ -26,7 +27,13 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       tanstackStart({
         // Dynamic routes are not discovered automatically; list every Idea page explicitly.
-        pages: ideas.map((idea) => ({ path: `/ideas/${idea.slug}` })),
+        pages: [
+          { path: HOME_PATH.en },
+          ...ideas.flatMap((idea) => [
+            { path: IDEA_PATH.id.replace('$slug', idea.slug) },
+            { path: IDEA_PATH.en.replace('$slug', idea.slug) },
+          ]),
+        ],
         prerender: {
           enabled: true,
           crawlLinks: true,

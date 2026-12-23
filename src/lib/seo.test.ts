@@ -15,7 +15,7 @@ function absoluteUrls({ meta, links }: HeadTags): string[] {
 
 describe('ideaMeta', () => {
   it('points canonical and og:url at the idea page without a query', () => {
-    const urls = absoluteUrls(ideaMeta(idea))
+    const urls = absoluteUrls(ideaMeta(idea, 'id'))
     expect(urls).toEqual([`${SITE_URL}/ideas/meja-buku`, `${SITE_URL}/ideas/meja-buku`])
     for (const url of urls) {
       expect(url.startsWith('https://')).toBe(true)
@@ -24,7 +24,7 @@ describe('ideaMeta', () => {
   })
 
   it('has the social tags with non-empty content', () => {
-    const { meta } = ideaMeta(idea)
+    const { meta } = ideaMeta(idea, 'id')
     const byKey = (key: string) =>
       meta.find((tag) => ('property' in tag ? tag.property === key : 'name' in tag && tag.name === key))
     expect(byKey('og:title')).toEqual({ property: 'og:title', content: `${idea.name} — Prakarya` })
@@ -38,7 +38,7 @@ describe('ideaMeta', () => {
   })
 
   it('names the Joints a Step makes in the HowTo text', () => {
-    const jsonLd = JSON.parse(ideaMeta(idea).scripts[0].children) as HowTo
+    const jsonLd = JSON.parse(ideaMeta(idea, 'id').scripts[0].children) as HowTo
     const sideTop = idea.joints.find((joint) => joint.id === 'side-top')!
     const apronTop = idea.joints.find((joint) => joint.id === 'apron-top')!
     const step = idea.steps.find((candidate) => candidate.n === sideTop.step)!
@@ -47,7 +47,7 @@ describe('ideaMeta', () => {
   })
 
   it('embeds one parseable JSON-LD HowTo with at least three steps', () => {
-    const { scripts } = ideaMeta(idea)
+    const { scripts } = ideaMeta(idea, 'id')
     expect(scripts).toHaveLength(1)
     expect(scripts[0].type).toBe('application/ld+json')
     const jsonLd = JSON.parse(scripts[0].children) as HowTo
@@ -66,9 +66,9 @@ describe('ideaMeta', () => {
 
 describe('homeMeta', () => {
   it('uses the site root as canonical and og:url', () => {
-    const urls = absoluteUrls(homeMeta())
+    const urls = absoluteUrls(homeMeta('id'))
     expect(urls).toEqual([`${SITE_URL}/`, `${SITE_URL}/`])
-    expect(homeMeta().meta[0]).toEqual({ title: 'Prakarya' })
-    expect(homeMeta().meta).toContainEqual({ property: 'og:image', content: `${SITE_URL}/og/default.png` })
+    expect(homeMeta('id').meta[0]).toEqual({ title: 'Prakarya' })
+    expect(homeMeta('id').meta).toContainEqual({ property: 'og:image', content: `${SITE_URL}/og/default.png` })
   })
 })

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { ErrorPage } from '~/components/error/ErrorPage'
 import { LocaleSwitch } from '~/components/i18n/LocaleSwitch'
 import { HOME_PATH } from '~/i18n/locale'
+import { shellMessages } from '~/i18n/messages/shell'
 import { useLocale } from '~/i18n/useLocale'
 import { SITE_NAME } from '~/lib/site'
 import { StockForm } from '~/stock/StockForm'
@@ -74,18 +75,17 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 function RootNotFound() {
+  const locale = useLocale()
+  const m = shellMessages[locale]
+
   // The static 404 shell holds the root route only, so rendering the message during hydration
   // would mismatch it; the shell hydrates first and the page mounts right after.
   return (
     <ClientOnly>
-      <ErrorPage
-        code="404"
-        title="Halaman tidak ditemukan"
-        message="Halaman yang kamu cari tidak ada di Prakarya. Mungkin alamatnya salah ketik, atau halamannya sudah dipindah."
-      >
-        <Link to="/" className="btn btn-primary">
+      <ErrorPage code="404" title={m.notFoundTitle} message={m.notFoundMessage}>
+        <Link to={HOME_PATH[locale]} className="btn btn-primary">
           <ArrowLeft size={18} />
-          Kembali ke beranda
+          {m.backHome}
         </Link>
       </ErrorPage>
     </ClientOnly>
@@ -94,19 +94,18 @@ function RootNotFound() {
 
 /** Any runtime failure below the root route: no crash page, the same illustration and a retry. */
 function RootError({ reset }: ErrorComponentProps) {
+  const locale = useLocale()
+  const m = shellMessages[locale]
+
   return (
     <ClientOnly>
-      <ErrorPage
-        code="Ups"
-        title="Halaman gagal dimuat"
-        message="Ada yang tidak beres saat memuat halaman ini. Coba lagi; ide-ide Prakarya tidak terpengaruh."
-      >
+      <ErrorPage code={m.errorCode} title={m.errorTitle} message={m.errorMessage}>
         <button type="button" onClick={reset} className="btn btn-primary">
           <RotateCcw size={18} />
-          Coba lagi
+          {m.tryAgain}
         </button>
-        <Link to="/" className="btn btn-secondary">
-          Kembali ke beranda
+        <Link to={HOME_PATH[locale]} className="btn btn-secondary">
+          {m.backHome}
         </Link>
       </ErrorPage>
     </ClientOnly>

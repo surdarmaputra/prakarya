@@ -1,4 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { viewerMessages } from '~/i18n/messages/viewer'
+import { useLocale } from '~/i18n/useLocale'
 import { jointsOfStep } from '~/ideas/joints'
 import type { Joint, Step } from '~/ideas/types'
 import JointLine from './JointLine'
@@ -15,6 +17,7 @@ type StepControlsProps = {
 
 /** Step mode under the viewer: previous / next through "Semua" and Step 1…n. */
 export default function StepControls({ steps, joints, value, onChange, disabled = false }: StepControlsProps) {
+  const m = viewerMessages[useLocale()]
   const current = value === 'all' ? 0 : value
   const shown = value === 'all' ? undefined : steps.find((step) => step.n === value)
   const shownJoints = shown ? jointsOfStep(joints, shown.n) : []
@@ -24,7 +27,7 @@ export default function StepControls({ steps, joints, value, onChange, disabled 
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          aria-label="Langkah sebelumnya"
+          aria-label={m.previousStep}
           onClick={() => onChange(current <= 1 ? 'all' : current - 1)}
           disabled={disabled || value === 'all'}
           className="btn btn-secondary btn-icon"
@@ -32,11 +35,11 @@ export default function StepControls({ steps, joints, value, onChange, disabled 
           <ChevronLeft size={18} />
         </button>
         <span className="text-sm font-medium text-ink">
-          {value === 'all' ? 'Semua' : `Langkah ${value} dari ${steps.length}`}
+          {value === 'all' ? m.allSteps : m.stepOf(value, steps.length)}
         </span>
         <button
           type="button"
-          aria-label="Langkah berikutnya"
+          aria-label={m.nextStep}
           onClick={() => onChange(current + 1)}
           disabled={disabled || current >= steps.length}
           className="btn btn-secondary btn-icon"

@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { IdeaDock } from '~/components/dock/IdeaDock'
 import { ErrorPage } from '~/components/error/ErrorPage'
 import { HOME_PATH } from '~/i18n/locale'
+import { shellMessages } from '~/i18n/messages/shell'
 import { useLocale } from '~/i18n/useLocale'
 import { getIdea } from '~/ideas'
 import { localizeIdea } from '~/ideas/localize'
@@ -51,16 +52,13 @@ export function IdeaRoutePage({ slug, search }: { slug: string; search: IdeaSear
 
 export function IdeaNotFound() {
   const locale = useLocale()
+  const m = shellMessages[locale]
 
   return (
-    <ErrorPage
-      code="404"
-      title="Ide tidak ditemukan"
-      message="Ide yang kamu cari belum ada di Prakarya. Lihat ide lain yang sudah siap dibuat."
-    >
+    <ErrorPage code="404" title={m.ideaNotFoundTitle} message={m.ideaNotFoundMessage}>
       <Link to={HOME_PATH[locale]} className="btn btn-primary">
         <ArrowLeft size={18} />
-        Kembali ke daftar ide
+        {m.backToIdeas}
       </Link>
     </ErrorPage>
   )

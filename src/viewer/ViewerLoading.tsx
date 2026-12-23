@@ -1,4 +1,6 @@
 import { Box } from 'lucide-react'
+import { viewerMessages } from '~/i18n/messages/viewer'
+import { useLocale } from '~/i18n/useLocale'
 import { LOAD_PERCENT } from './loading'
 import type { LoadStage } from './loading'
 
@@ -13,14 +15,15 @@ export const CANVAS_FRAME =
 /** What fills the viewer area until the model's first frame is drawn. */
 export function ViewerLoading({ stage }: { stage: LoadStage }) {
   const percent = LOAD_PERCENT[stage]
+  const m = viewerMessages[useLocale()]
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-3">
       <Box size={40} className="animate-float text-kraft-500" />
-      <p className="text-sm font-medium text-ink">Memuat model 3D</p>
+      <p className="text-sm font-medium text-ink">{m.loading}</p>
       <div
         role="progressbar"
-        aria-label="Memuat model 3D"
+        aria-label={m.loading}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}

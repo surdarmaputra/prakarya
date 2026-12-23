@@ -1,6 +1,7 @@
-// The page's "Cara menghitung" copy, pure so the ordering and marking are testable.
+// The page's "How it's calculated" copy, pure so the ordering and marking are testable.
 
 import type { Locale } from '~/i18n/locale'
+import { ideaMessages } from '~/i18n/messages/idea'
 import type { Check, Joint, LoadRating, Part } from '~/ideas/types'
 import { formatKg } from '~/lib/format'
 import { MODE_LABELS } from '~/structure/rate'
@@ -17,27 +18,29 @@ function joint(joints: Joint[], id: string): Joint {
   return found
 }
 
-/** `<subject>: <mode> pada <kg>`; a `tabs` subject names both Parts the Joint ties. */
+/** `<subject>: <mode> at <kg>`; a `tabs` subject names both Parts the Joint ties. */
 function checkLine(check: Check, parts: Part[], joints: Joint[], locale: Locale): string {
+  const m = ideaMessages[locale]
   let subject: string
   if (check.member.kind === 'tabs') {
     const fixed = joint(joints, check.member.joint)
-    subject = `Lidah ${partLabel(parts, fixed.a)} ke ${partLabel(parts, fixed.b)}`
+    subject = m.tabsFrom(partLabel(parts, fixed.a), partLabel(parts, fixed.b))
   } else {
     subject = partLabel(parts, check.member.part)
   }
-  return `${subject}: ${MODE_LABELS[check.mode]} pada ${formatKg(check.kg, locale)}`
+  return m.check(subject, MODE_LABELS[locale][check.mode], formatKg(check.kg, locale))
 }
 
-/** One line per check, weakest first; the limiting check ends with ` (penentu)`. */
+/** One line per check, weakest first; the limiting check ends with the locale's marker. */
 export function checkLines(rating: LoadRating, parts: Part[], joints: Joint[], locale: Locale): string[] {
+  const m = ideaMessages[locale]
   return [...rating.checks]
     .sort((a, b) => a.kg - b.kg)
-    .map((check, index) => `${checkLine(check, parts, joints, locale)}${index === 0 ? ' (penentu)' : ''}`)
+    .map((check, index) => `${checkLine(check, parts, joints, locale)}${index === 0 ? m.limitingSuffix : ''}`)
 }
 
 /** The below-target sentence, or null when the rating holds the Idea's target. */
-export function belowTargetLine(kg: number, targetKg: number): string | null {
+export function belowTargetLine(kg: number, targetKg: number, locale: Locale): string | null {
   if (kg >= targetKg) return null
-  return `Di bawah target ${targetKg} kg untuk ukuran dan tebal kardus ini. Pakai kardus lebih tebal atau kecilkan ukurannya.`
+  return ideaMessages[locale].belowTarget(targetKg)
 }

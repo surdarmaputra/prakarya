@@ -2,6 +2,8 @@ import { CircleAlert, CircleCheck, Puzzle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { fitSummary } from '~/fit/summary'
 import type { Fit, FitStatus } from '~/fit/types'
+import { ideaMessages } from '~/i18n/messages/idea'
+import { useLocale } from '~/i18n/useLocale'
 
 const STATUS_CLASS: Record<FitStatus, string> = {
   fits: 'bg-leaf-100 text-leaf-700',
@@ -17,7 +19,9 @@ const STATUS_ICON: Record<FitStatus, LucideIcon> = {
 
 /** FitStatus badge plus the Splice count when the Fit needs seams. */
 export function FitSummary({ fit }: { fit: Fit }) {
-  const { statusLabel, spliceCount } = fitSummary(fit)
+  const locale = useLocale()
+  const m = ideaMessages[locale]
+  const { statusLabel, spliceCount } = fitSummary(fit, locale)
   const Icon = STATUS_ICON[fit.status]
 
   return (
@@ -26,7 +30,7 @@ export function FitSummary({ fit }: { fit: Fit }) {
         <Icon size={14} />
         {statusLabel}
       </span>
-      {spliceCount > 0 && <span className="text-ink-soft">{`${spliceCount} sambungan tumpang`}</span>}
+      {spliceCount > 0 && <span className="text-ink-soft">{m.spliceCount(spliceCount)}</span>}
     </div>
   )
 }

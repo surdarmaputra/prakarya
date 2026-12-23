@@ -169,7 +169,7 @@ Phase exit `[human]`: on the dev server `/ideas/lemari-pakaian` renders, fits th
 
 - [x] P11-01 Foundation
 
-- [ ] P11-02 Idea page text
+- [x] P11-02 Idea page text
 
 - [ ] P11-03 English Ideas
 

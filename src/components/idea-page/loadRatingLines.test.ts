@@ -33,24 +33,63 @@ describe('checkLines', () => {
 
   it('names both Parts a tabs Joint ties', () => {
     const tabs: Member = { kind: 'tabs', joint: 'top-side', bearing: 'flat', count: 4, width: 40, share: 1 }
-    const lines = checkLines(rating([check(tabs, 'bearing', 2)]), [part('top', 'Atas'), part('side', 'Sisi')], [joint('top-side', 'top', 'side')], 'id')
+    const parts = [part('top', 'Atas'), part('side', 'Sisi')]
+    const joints = [joint('top-side', 'top', 'side')]
+    const result = rating([check(tabs, 'bearing', 2)])
 
-    expect(lines).toEqual(['Lidah Atas ke Sisi: remuk pada 2 kg (penentu)'])
+    expect(checkLines(result, parts, joints, 'id')).toEqual([
+      'Lidah Atas ke Sisi: remuk pada 2 kg (penentu)',
+    ])
+    expect(checkLines(result, [part('top', 'Top'), part('side', 'Side')], joints, 'en')).toEqual([
+      'Tabs from Top to Side: is crushed at 2 kg (limiting)',
+    ])
   })
 
   it('writes the kg value in the requested locale', () => {
-    const lines = checkLines(rating([check(plate('top'), 'bend', 4.74)]), [part('top', 'Atas')], [], 'en')
+    const result = rating([check(plate('top'), 'bend', 4.74)])
 
-    expect(lines).toEqual(['Atas: patah pada 4.5 kg (penentu)'])
+    expect(checkLines(result, [part('top', 'Atas')], [], 'id')).toEqual([
+      'Atas: patah pada 4,5 kg (penentu)',
+    ])
+    expect(checkLines(result, [part('top', 'Top')], [], 'en')).toEqual([
+      'Top: breaks at 4.5 kg (limiting)',
+    ])
+  })
+
+  it('writes every check line and the limiting marker in English', () => {
+    const parts = [part('top', 'Top'), part('side', 'Side')]
+    const lines = checkLines(
+      rating([
+        check(plate('top'), 'bend', 3),
+        check(plate('side'), 'crush', 1),
+        check(plate('top'), 'sag', 2),
+        check(plate('top'), 'buckle', 4),
+      ]),
+      parts,
+      [],
+      'en',
+    )
+
+    expect(lines).toEqual([
+      'Side: is crushed at 1 kg (limiting)',
+      'Top: sags at 2 kg',
+      'Top: breaks at 3 kg',
+      'Top: buckles at 4 kg',
+    ])
+    expect(lines.filter((line) => line.includes('(limiting)'))).toHaveLength(1)
   })
 })
 
 describe('belowTargetLine', () => {
   it('shows the sentence only below the target', () => {
-    expect(belowTargetLine(4.9, 5)).toBe(
+    expect(belowTargetLine(4.9, 5, 'id')).toBe(
       'Di bawah target 5 kg untuk ukuran dan tebal kardus ini. Pakai kardus lebih tebal atau kecilkan ukurannya.',
     )
-    expect(belowTargetLine(5, 5)).toBeNull()
-    expect(belowTargetLine(5.5, 5)).toBeNull()
+    expect(belowTargetLine(4.9, 5, 'en')).toBe(
+      'Below the 5 kg target for this size and cardboard thickness. Use thicker cardboard or reduce the size.',
+    )
+    expect(belowTargetLine(5, 5, 'id')).toBeNull()
+    expect(belowTargetLine(5, 5, 'en')).toBeNull()
+    expect(belowTargetLine(5.5, 5, 'en')).toBeNull()
   })
 })

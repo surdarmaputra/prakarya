@@ -95,6 +95,6 @@ test('English Idea pages use the English shared labels and kg format', () => {
     'A tab on the edge of one part goes into a slot in the other and holds it without glue.',
   )
   expect(html).toContain('The surfaces that meet are glued together. Used when a cardboard lock is not enough.')
-  expect(html).toContain(`Beban maksimal: ${kg}`)
+  expect(html).toContain(`Maximum load: ${kg}`)
   expect(html).not.toContain('alt="Lidah dan celah"')
 })

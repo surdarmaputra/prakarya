@@ -1,12 +1,21 @@
+import type { Localized, Locale } from '../i18n/locale'
+import { ideaMessages } from '../i18n/messages/idea'
 import type { Feature } from '~/ideas/types'
 import type { FitPiece } from './types'
 
 /** Edge words per Part-local axis: x−, x+, y−, y+, z−, z+. */
-const EDGE_WORDS: [string, string][] = [
-  ['kiri', 'kanan'],
-  ['bawah', 'atas'],
-  ['belakang', 'depan'],
-]
+const EDGE_WORDS: Localized<[string, string][]> = {
+  id: [
+    ['kiri', 'kanan'],
+    ['bawah', 'atas'],
+    ['belakang', 'depan'],
+  ],
+  en: [
+    ['left', 'right'],
+    ['bottom', 'top'],
+    ['back', 'front'],
+  ],
+}
 
 const AXES = [0, 1, 2] as const
 
@@ -37,16 +46,16 @@ function tabEdgeAxis(piece: FitPiece, feature: Feature, inPlane: number[]): numb
 }
 
 /** Distance to the nearer body edge on `axis`; a tie takes the axis's first word. */
-function gapOf(piece: FitPiece, feature: Feature, axis: number): Gap {
+function gapOf(piece: FitPiece, feature: Feature, axis: number, locale: Locale): Gap {
   const half = piece.size[axis] / 2
   const fromLow = Math.round(feature.at[axis] - feature.size[axis] / 2 + half)
   const fromHigh = Math.round(half - feature.at[axis] - feature.size[axis] / 2)
   const words = new Set<string>()
   if (fromHigh < fromLow) {
-    words.add(EDGE_WORDS[axis][1])
+    words.add(EDGE_WORDS[locale][axis][1])
     return { axis, mm: fromHigh, words }
   }
-  words.add(EDGE_WORDS[axis][0])
+  words.add(EDGE_WORDS[locale][axis][0])
   return { axis, mm: Math.min(fromLow, fromHigh), words }
 }
 
@@ -55,35 +64,51 @@ function inPlaneAxes(piece: FitPiece): number[] {
   return AXES.filter((axis) => axis !== thicknessAxis)
 }
 
-/** Edge words of a group on one axis, in the canonical order kiri/kanan, bawah/atas, belakang/depan. */
-function edgeWords(axis: number, words: Set<string>): string {
-  return EDGE_WORDS[axis].filter((word) => words.has(word)).join('/')
+/** Edge words of a group on one axis, in the locale's canonical order per axis. */
+function edgeWords(axis: number, words: Set<string>, locale: Locale): string {
+  return EDGE_WORDS[locale][axis].filter((word) => words.has(word)).join('/')
 }
 
-function tabLine(group: NoteGroup): string {
+function tabLine(group: NoteGroup, locale: Locale): string {
   const [gap] = group.gaps
   const along = group.size[gap.axis]
   const out = group.size[group.edgeAxis]
-  const edge = edgeWords(group.edgeAxis, group.edgeWords)
-  return `${group.count} lidah ${along} × ${out} mm di tepi ${edge}, ${gap.mm} mm dari tepi ${edgeWords(gap.axis, gap.words)}`
+  const edge = edgeWords(group.edgeAxis, group.edgeWords, locale)
+  return ideaMessages[locale].cutTab(
+    group.count,
+    along,
+    out,
+    edge,
+    gap.mm,
+    edgeWords(gap.axis, gap.words, locale),
+  )
 }
 
-function slotLine(group: NoteGroup): string {
+function slotLine(group: NoteGroup, locale: Locale): string {
   const [first, second] = group.gaps
   const a = group.size[first.axis]
   const b = group.size[second.axis]
   const notch = first.mm === 0 ? first : second.mm === 0 ? second : undefined
+  const m = ideaMessages[locale]
 
   if (notch) {
     const other = notch === first ? second : first
-    const rest =
-      other.mm === 0
-        ? ` dan tepi ${edgeWords(other.axis, other.words)}`
-        : `, ${other.mm} mm dari tepi ${edgeWords(other.axis, other.words)}`
-    return `${group.count} takik ${a} × ${b} mm di tepi ${edgeWords(notch.axis, notch.words)}${rest}`
+    const notchEdge = edgeWords(notch.axis, notch.words, locale)
+    const otherEdge = edgeWords(other.axis, other.words, locale)
+    return other.mm === 0
+      ? m.cutNotchBetweenEdges(group.count, a, b, notchEdge, otherEdge)
+      : m.cutNotchOnEdge(group.count, a, b, notchEdge, other.mm, otherEdge)
   }
 
-  return `${group.count} celah ${a} × ${b} mm, ${first.mm} mm dari tepi ${edgeWords(first.axis, first.words)} dan ${second.mm} mm dari tepi ${edgeWords(second.axis, second.words)}`
+  return m.cutSlot(
+    group.count,
+    a,
+    b,
+    first.mm,
+    edgeWords(first.axis, first.words, locale),
+    second.mm,
+    edgeWords(second.axis, second.words, locale),
+  )
 }
 
 /**
@@ -91,7 +116,7 @@ function slotLine(group: NoteGroup): string {
  * with the same kind, size and edge distances. Distances are against the piece's
  * body; edges follow its Part-local axes.
  */
-export function cutNotes(piece: FitPiece): string[] {
+export function cutNotes(piece: FitPiece, locale: Locale): string[] {
   const inPlane = inPlaneAxes(piece)
   const groups = new Map<string, NoteGroup>()
 
@@ -106,9 +131,11 @@ export function cutNotes(piece: FitPiece): string[] {
         count: 0,
         edgeAxis,
         edgeWords: new Set(),
-        gaps: [gapOf(piece, feature, along)],
+        gaps: [gapOf(piece, feature, along, locale)],
       }
-      group.edgeWords.add(feature.at[edgeAxis] >= 0 ? EDGE_WORDS[edgeAxis][1] : EDGE_WORDS[edgeAxis][0])
+      group.edgeWords.add(
+        feature.at[edgeAxis] >= 0 ? EDGE_WORDS[locale][edgeAxis][1] : EDGE_WORDS[locale][edgeAxis][0],
+      )
     } else {
       group = {
         kind: 'slot',
@@ -116,7 +143,7 @@ export function cutNotes(piece: FitPiece): string[] {
         count: 0,
         edgeAxis: -1,
         edgeWords: new Set(),
-        gaps: inPlane.map((axis) => gapOf(piece, feature, axis)),
+        gaps: inPlane.map((axis) => gapOf(piece, feature, axis, locale)),
       }
     }
 
@@ -137,5 +164,5 @@ export function cutNotes(piece: FitPiece): string[] {
 
   const tabs = [...groups.values()].filter((group) => group.kind === 'tab')
   const slots = [...groups.values()].filter((group) => group.kind === 'slot')
-  return [...tabs.map(tabLine), ...slots.map(slotLine)]
+  return [...tabs.map((group) => tabLine(group, locale)), ...slots.map((group) => slotLine(group, locale))]
 }

@@ -1,6 +1,7 @@
 import { CircleAlert, Weight } from 'lucide-react'
 import { useMemo } from 'react'
 import type { Idea, LoadRating as LoadRatingValue, ParamValues } from '~/ideas/types'
+import { ideaMessages } from '~/i18n/messages/idea'
 import { useLocale } from '~/i18n/useLocale'
 import { formatKg } from '~/lib/format'
 import { belowTargetLine, checkLines } from './loadRatingLines'
@@ -14,17 +15,18 @@ type LoadRatingProps = { idea: Idea; params: ParamValues; rating: LoadRatingValu
  */
 export function LoadRating({ idea, params, rating, t }: LoadRatingProps) {
   const locale = useLocale()
+  const m = ideaMessages[locale]
   const lines = useMemo(
     () => checkLines(rating, idea.parts(params, t), idea.joints, locale),
     [idea, params, rating, t, locale],
   )
-  const below = belowTargetLine(rating.kg, idea.targetKg)
+  const below = belowTargetLine(rating.kg, idea.targetKg, locale)
 
   return (
     <div className="mt-4 text-sm text-ink-soft">
       <p className="flex items-center gap-1.5">
         <Weight size={16} className="text-kraft-500" />
-        {`Beban maksimal: ${formatKg(rating.kg, locale)}`}
+        {m.maximumLoad(formatKg(rating.kg, locale))}
       </p>
       <p className="mt-1">{idea.loadCase}</p>
       {below !== null && (
@@ -34,15 +36,13 @@ export function LoadRating({ idea, params, rating, t }: LoadRatingProps) {
         </p>
       )}
       <details className="mt-1">
-        <summary className="cursor-pointer">Cara menghitung</summary>
+        <summary className="cursor-pointer">{m.howCalculated}</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-5">
           {lines.map((line, index) => (
             <li key={index}>{line}</li>
           ))}
         </ul>
-        <p className="mt-1">
-          {`Dihitung untuk kardus ${t} mm dari kekuatan kardus gelombang, dengan memperhitungkan udara lembap, beban yang dibiarkan berbulan-bulan dan faktor aman 1,5.`}
-        </p>
+        <p className="mt-1">{m.calculatedFor(t)}</p>
       </details>
     </div>
   )

@@ -32,7 +32,8 @@ describe('localizeIdea', () => {
   })
 
   it('returns the same object when the slug has no English text', () => {
-    const idea = getIdea('rak-buku')!
+    const idea = getIdea(SLUG)!
+    delete ENGLISH[idea.slug]
     expect(ENGLISH[idea.slug]).toBeUndefined()
     expect(localizeIdea(idea, 'en')).toBe(idea)
   })

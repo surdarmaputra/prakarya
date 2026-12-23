@@ -1,6 +1,6 @@
 # Repository guidance
 
-Prakarya: static TanStack Start web app with DIY cardboard guides and a client-only 3D viewer. UI copy is in Bahasa Indonesia.
+Prakarya: static TanStack Start web app with DIY cardboard guides and a client-only 3D viewer. UI copy is in Bahasa Indonesia by default and English under `/en` (ADR-010).
 
 ## Source of truth
 
@@ -54,25 +54,19 @@ Run the cheapest check that proves the change, then the full gate once.
 
 ## Quota gate
 
-The lead (Homelab Opus Five) runs on a Claude subscription. Pause it at 80 % so the owner keeps the rest. The builders, Homelab Dipsy Flazz and Homelab Dipsy Flazz 2, run on a separate opencode subscription and skip this gate.
-
-- `claude-quota` exits `0` when work is allowed, `2` when the 5-hour or 7-day usage is ≥ 80 % (it prints `resume_at`), and `1` when there is no reading (treat as allowed).
-- **Builders on a Claude model** (only if the owner approves one): run it at the start of the run and again before `./scripts/ci.sh`. On exit `2`: commit and push work in progress, post one comment **without mentioning anyone** (`Paused: quota <numbers>, resume_at <time>`), set the issue `blocked`, and end the run.
-- **Lead:** run it on every wake before assigning, promoting or giving feedback. On exit `2`: start nothing, set a time wakeup on the phase parent for `resume_at` + 5 min, post one comment there mentioning the owner, and end the turn. On resume, set paused children back to `todo` and continue from their pushed branches.
+The lead and builders don't run on the Claude subscription, so they skip `claude-quota`. On a provider quota or 429 error, wait for the reset and rerun the issue; don't reassign it to another agent on the same account.
 
 ## Delivery workflow
 
-Roles: the **owner** sets goals and approves gates. The **lead** plans, briefs, reviews and merges, following the `work-planning` skill. A **builder** implements one sub-issue per run.
+The **owner** sets goals, approves each plan before any issue is created, and checks results on the dev server at phase exits. After that, agents run every other step without asking for approval (lead runbook: the `kickoff-software-project` skill).
 
-- **Planning:** one parent issue per phase, and one sub-issue per item, sized to one run and one PR. Stages follow the dependencies in `000-Overview.md`.
-- **Builders:** all development goes to Homelab Dipsy Flazz and Homelab Dipsy Flazz 2, the cheaper opencode subscription. Don't assign Claude agents (Homelab Sonny Five, Homelab Haiku) unless the owner asks.
-- **Parallel lanes:** at most one run per builder agent, so two at once, and only items that touch disjoint files run in parallel.
-- **Builder failure** (a run errors or stalls, or two feedback rounds miss): the lead mentions the owner on the phase parent with the issue and what failed. Then it re-briefs narrower or hands the item to the other Dipsy builder.
-- **Builder hand-off, every run:** the first delivery, each feedback fix and each rebase end with a **new top-level comment** on the sub-issue that mentions the lead and gives the PR URL, the head SHA, the `./scripts/ci.sh` summary lines, what changed since the last review, and any doc clarification. Then set `in_review`. A push or a thread reply without that comment does not count as done.
-- **Stuck** (the same error twice, or 30 minutes without progress): push WIP, post the same kind of comment mentioning the lead with what passes, what fails and what you tried, then set `blocked`.
-- **Lead review:**
-  - Gate: GitHub CI green, the diff matches the brief with nothing beyond it, and the overview tick is made. Then squash-merge, `git -C ~/Projects/prakarya pull`, remove the worktree, set the sub-issue `done` and start the next stage, all in the same turn. If the merge changed `package-lock.json`, also run `npm ci` in the canonical checkout and `systemctl --user restart prakarya-dev.service`; otherwise the dev server answers 500 on the new imports.
-  - Otherwise: **one** consolidated feedback comment mentioning the builder, with the cause and the fix location for each point. Then set the sub-issue `in_progress`.
-  - The lead fixes nits (a missed tick, a typo) on the PR branch itself. After two feedback rounds on one item, it re-briefs narrower or splits the item.
-- **Phase exit:** the lead posts one comment on the phase parent mentioning the owner, with a short checklist to try on the dev server (including the `[human]` checks), then starts the next phase.
-- **Owner gates (agents never do these):** Netlify and GitHub settings, credentials, paid services, and publishing an Idea (it must be physically built and load-tested first). Ask on the phase parent and continue with unblocked work.
+- **Lead:** Homelab Dipsy Flazz (lead) owns the parent issue: reviews, merges, starts tasks by dependency and salvages stalls. It does not write product code.
+- **Builders:** Homelab Dipsy Flazz (D1), Homelab Dipsy Flazz 2 (D2) and Homelab Dipsy Flazz 3 (D3). Each may run several tasks at once; tasks running together touch disjoint files. Claude agents build only when the owner asks.
+- **Planning:** the `kickoff-software-project` skill: contract-first first wave, then every task whose dependencies are merged. The owner approves each plan before any issue is created; after that, no more approvals except the owner gates.
+- **Hand-off:** a builder ends every run with a new top-level comment on the issue mentioning the lead (PR URL, head SHA, `./scripts/ci.sh` summary), then sets `in_review`.
+- **Merge gate:** the lead reviews the local `git diff` against the brief while PR CI runs. CI green, diff matches the brief, overview tick made → squash-merge, pull the canonical checkout, remove the worktree, set the child `done` and start its dependents in the same turn. Otherwise one consolidated feedback comment to the builder.
+- **Stuck** (the same error twice, or 30 minutes without progress): push WIP, comment mentioning the lead with what passes, what fails and what was tried, set `blocked`.
+- **CI:** GitHub Actions stays enabled; the repo is public, so standard runners are free. PR CI runs `./scripts/ci.sh`. There is no separate slow suite.
+- **Dev server:** `http://pisanggoreng.tail35f473.ts.net:4310` (systemd user unit `prakarya-dev.service`, serving `main`).
+- **Owner gates (agents never do these):** Netlify and GitHub settings, credentials, paid services, and publishing an Idea before it has been physically built and load-tested. Ask on the phase parent and continue with unblocked work.
+- **Phase exit:** the lead posts one comment on the parent issue mentioning the owner, with a checklist to try on the dev server.

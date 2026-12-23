@@ -28,7 +28,7 @@ One route per Idea that unfurls correctly when shared and shows a 3D model sized
 
 IN   Idea catalog (static data; 1 seed Idea in slice 1, 5 by v1), 3D viewer (rotate, pinch, zoom), idle autorotate, tap Part → isolate + callout + measurements, detail panel, explode scrub, step mode, Stock input + Fit/split, Param sliders, URL state, copy-link share, prerendered per-Idea meta (OG, Twitter, canonical, JSON-LD HowTo), OG image script, sitemap + robots, responsive shell (left sidebar ↔ content in page flow under the canvas on a phone), floating viewer toolbar (Urai, zoom, reset view), Idea dock, usage simulation (scripted and realistic: open, put Items in the way a person would, take them out the same way, close), no-WebGL fallback (isometric drawing), Part Joints (tabs and slots in the model, the cut list and the Steps), computed load rating (static checks of each Idea's structure for the Visitor's Params and thickness, explained on the page), layers per Part chosen from the thickness so thin cardboard works
 
-OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/ratings, analytics, drag-and-drop Parts, fold animations (folding flat cardboard), box-dimension (L×W×H) input, printable cut template, PWA/offline, English UI, Web Share API sheet, WebGPU, physics or dynamic load simulation, finite-element analysis, per-share dynamic OG images
+OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/ratings, analytics, drag-and-drop Parts, fold animations (folding flat cardboard), box-dimension (L×W×H) input, printable cut template, PWA/offline, Web Share API sheet, WebGPU, physics or dynamic load simulation, finite-element analysis, per-share dynamic OG images
 
 ## Constraints
 - No server at runtime; every URL is served by a static host.
@@ -36,7 +36,7 @@ OUT  accounts/auth, backend/DB/server functions, user-submitted Ideas, comments/
 - Crawlers see full meta without JS; 3D runs client-only.
 - Stock lives in localStorage, never in the URL. Param values, thickness and selected Part live in the URL.
 - OG preview always shows the Idea at default Params.
-- UI copy is Bahasa Indonesia.
+- UI copy is Bahasa Indonesia by default and English under `/en` (ADR-010).
 - An Idea's load rating is computed from its structure, never typed (ADR-009). An Idea is published only after it has been physically built and load-tested at its target load, on thin and on standard cardboard; its rating is shown.
 - Parts join with cardboard-only locks (tab-slot, slot-lock) wherever they can hold; glue or a tie only where a lock cannot, and the Joint text says so.
 

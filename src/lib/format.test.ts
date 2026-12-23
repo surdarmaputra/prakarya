@@ -13,9 +13,15 @@ describe('formatSize', () => {
 })
 
 describe('formatKg', () => {
-  it('floors to 0.5 kg and writes a decimal comma', () => {
-    expect(formatKg(7)).toBe('7 kg')
-    expect(formatKg(4.74)).toBe('4,5 kg')
-    expect(formatKg(0.49)).toBe('kurang dari 0,5 kg')
+  it('floors to 0.5 kg and writes a decimal comma in Indonesian', () => {
+    expect(formatKg(7, 'id')).toBe('7 kg')
+    expect(formatKg(4.74, 'id')).toBe('4,5 kg')
+    expect(formatKg(0.49, 'id')).toBe('kurang dari 0,5 kg')
+  })
+
+  it('floors to 0.5 kg and writes a decimal point in English', () => {
+    expect(formatKg(7, 'en')).toBe('7 kg')
+    expect(formatKg(4.74, 'en')).toBe('4.5 kg')
+    expect(formatKg(0.49, 'en')).toBe('less than 0.5 kg')
   })
 })

@@ -1,6 +1,7 @@
 import { CircleAlert, Weight } from 'lucide-react'
 import { useMemo } from 'react'
 import type { Idea, LoadRating as LoadRatingValue, ParamValues } from '~/ideas/types'
+import { useLocale } from '~/i18n/useLocale'
 import { formatKg } from '~/lib/format'
 import { belowTargetLine, checkLines } from './loadRatingLines'
 
@@ -12,9 +13,10 @@ type LoadRatingProps = { idea: Idea; params: ParamValues; rating: LoadRatingValu
  * keeps it closed without JS and the prerendered HTML carries it.
  */
 export function LoadRating({ idea, params, rating, t }: LoadRatingProps) {
+  const locale = useLocale()
   const lines = useMemo(
-    () => checkLines(rating, idea.parts(params, t), idea.joints),
-    [idea, params, rating, t],
+    () => checkLines(rating, idea.parts(params, t), idea.joints, locale),
+    [idea, params, rating, t, locale],
   )
   const below = belowTargetLine(rating.kg, idea.targetKg)
 
@@ -22,7 +24,7 @@ export function LoadRating({ idea, params, rating, t }: LoadRatingProps) {
     <div className="mt-4 text-sm text-ink-soft">
       <p className="flex items-center gap-1.5">
         <Weight size={16} className="text-kraft-500" />
-        {`Beban maksimal: ${formatKg(rating.kg)}`}
+        {`Beban maksimal: ${formatKg(rating.kg, locale)}`}
       </p>
       <p className="mt-1">{idea.loadCase}</p>
       {below !== null && (

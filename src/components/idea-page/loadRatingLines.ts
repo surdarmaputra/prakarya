@@ -1,5 +1,6 @@
 // The page's "Cara menghitung" copy, pure so the ordering and marking are testable.
 
+import type { Locale } from '~/i18n/locale'
 import type { Check, Joint, LoadRating, Part } from '~/ideas/types'
 import { formatKg } from '~/lib/format'
 import { MODE_LABELS } from '~/structure/rate'
@@ -17,7 +18,7 @@ function joint(joints: Joint[], id: string): Joint {
 }
 
 /** `<subject>: <mode> pada <kg>`; a `tabs` subject names both Parts the Joint ties. */
-function checkLine(check: Check, parts: Part[], joints: Joint[]): string {
+function checkLine(check: Check, parts: Part[], joints: Joint[], locale: Locale): string {
   let subject: string
   if (check.member.kind === 'tabs') {
     const fixed = joint(joints, check.member.joint)
@@ -25,14 +26,14 @@ function checkLine(check: Check, parts: Part[], joints: Joint[]): string {
   } else {
     subject = partLabel(parts, check.member.part)
   }
-  return `${subject}: ${MODE_LABELS[check.mode]} pada ${formatKg(check.kg)}`
+  return `${subject}: ${MODE_LABELS[check.mode]} pada ${formatKg(check.kg, locale)}`
 }
 
 /** One line per check, weakest first; the limiting check ends with ` (penentu)`. */
-export function checkLines(rating: LoadRating, parts: Part[], joints: Joint[]): string[] {
+export function checkLines(rating: LoadRating, parts: Part[], joints: Joint[], locale: Locale): string[] {
   return [...rating.checks]
     .sort((a, b) => a.kg - b.kg)
-    .map((check, index) => `${checkLine(check, parts, joints)}${index === 0 ? ' (penentu)' : ''}`)
+    .map((check, index) => `${checkLine(check, parts, joints, locale)}${index === 0 ? ' (penentu)' : ''}`)
 }
 
 /** The below-target sentence, or null when the rating holds the Idea's target. */

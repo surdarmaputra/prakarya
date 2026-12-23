@@ -164,3 +164,15 @@ Feature spec: [wardrobe](../features/wardrobe.md). Owner request on LES-313: a p
 Files per item: P10-01 new `src/ideas/lemari-pakaian{,.test}.ts`, `src/ideas/index.ts`, `src/ideas/types.ts`, `src/viewer/itemShapes{,.test}.ts`, `src/components/dock/ideaIcons.ts`, `docs/features/{wardrobe,usage}.md`.
 
 Phase exit `[human]`: on the dev server `/ideas/lemari-pakaian` renders, fits the default kardus without splices, its Steps and Joint pictures read in order, and the usage simulation puts folded clothes on every shelf; the owner builds it at the default size from 2 mm and 5 mm cardboard and load-tests 6 kg (content → Publishing), then reports on this issue.
+
+## P11 — Bilingual (slice 10)
+
+- [x] P11-01 Foundation
+
+- [ ] P11-02 Idea page text
+
+- [ ] P11-03 English Ideas
+
+- [ ] P11-04 Viewer, stock and shell text
+
+- [ ] P11-05 SEO and preview images

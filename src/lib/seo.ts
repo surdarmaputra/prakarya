@@ -1,3 +1,5 @@
+import { HOME_PATH, localePath } from '~/i18n/locale'
+import type { Locale } from '~/i18n/locale'
 import { JOINT_METHOD_LABELS, jointsOfStep } from '~/ideas/joints'
 import type { Idea, Step } from '~/ideas/types'
 import { OG_HEIGHT, OG_WIDTH } from '~/og/size'
@@ -56,7 +58,7 @@ function pageMeta(
   }
 }
 
-export function howTo(idea: Idea): HowTo {
+export function howTo(idea: Idea, locale: Locale): HowTo {
   return {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -78,7 +80,7 @@ export function howTo(idea: Idea): HowTo {
         text: [
           step.text,
           ...jointsOfStep(idea.joints, step.n).map(
-            (joint) => `${JOINT_METHOD_LABELS[joint.method]}: ${joint.text}`,
+            (joint) => `${JOINT_METHOD_LABELS[locale][joint.method]}: ${joint.text}`,
           ),
         ].join(' '),
       }),
@@ -86,24 +88,24 @@ export function howTo(idea: Idea): HowTo {
   }
 }
 
-export function ideaMeta(idea: Idea): HeadTags {
+export function ideaMeta(idea: Idea, locale: Locale): HeadTags {
   const tags = pageMeta(
     `${idea.name} — ${SITE_NAME}`,
     idea.pitch,
     'article',
-    `${SITE_URL}/ideas/${idea.slug}`,
+    `${SITE_URL}${localePath(`/ideas/${idea.slug}`, locale)}`,
     `${SITE_URL}/og/${idea.slug}.png`,
   )
-  tags.scripts = [{ type: 'application/ld+json', children: JSON.stringify(howTo(idea)) }]
+  tags.scripts = [{ type: 'application/ld+json', children: JSON.stringify(howTo(idea, locale)) }]
   return tags
 }
 
-export function homeMeta(): HeadTags {
+export function homeMeta(locale: Locale): HeadTags {
   return pageMeta(
     SITE_NAME,
     'Panduan kerajinan kardus bekas: ukuran potongan, langkah, dan model 3D.',
     'website',
-    `${SITE_URL}/`,
+    `${SITE_URL}${HOME_PATH[locale]}`,
     OG_IMAGE,
   )
 }

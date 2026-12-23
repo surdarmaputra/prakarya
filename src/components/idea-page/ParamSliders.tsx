@@ -1,4 +1,6 @@
 import * as Slider from '@radix-ui/react-slider'
+import { ideaMessages } from '~/i18n/messages/idea'
+import { useLocale } from '~/i18n/useLocale'
 import type { Param, ParamValues } from '~/ideas/types'
 
 type ParamSlidersProps = {
@@ -12,8 +14,9 @@ type ParamSlidersProps = {
   onCommit: (key: string, value: number) => void
 }
 
-/** "Ukuran": one slider per Param; live while dragging, written to the URL on release. */
+/** "Size": one slider per Param; live while dragging, written to the URL on release. */
 export function ParamSliders({ params, requested, resolved, onChange, onCommit }: ParamSlidersProps) {
+  const m = ideaMessages[useLocale()]
   return (
     <div className="mt-4 space-y-5">
       {params.map((param) => {
@@ -49,7 +52,7 @@ export function ParamSliders({ params, requested, resolved, onChange, onCommit }
             </div>
             {resolvedValue < value && (
               <p className="mt-1 text-xs text-ink-soft">
-                {`Disesuaikan ke ${resolvedValue} mm agar muat di kardusmu`}
+                {m.adjustedTo(resolvedValue)}
               </p>
             )}
           </div>

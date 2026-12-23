@@ -4,15 +4,17 @@ import type { Fit } from '~/fit/types'
 import { JOINT_TERMS, jointMethodsOf, jointsOfStep } from '~/ideas/joints'
 import type { JointTerm } from '~/ideas/joints'
 import type { Idea } from '~/ideas/types'
+import { ideaMessages } from '~/i18n/messages/idea'
 import { useLocale } from '~/i18n/useLocale'
 import JointLine from '~/viewer/JointLine'
 
 /**
- * "Cara merakit" under the Parts list: the terms this Fit needs, with a picture
+ * "Assembly" under the Parts list: the terms this Fit needs, with a picture
  * each, then every Step with the Joints made in it. Prerendered, no JS.
  */
 export function AssemblySteps({ idea, fit }: { idea: Idea; fit: Fit }) {
   const locale = useLocale()
+  const m = ideaMessages[locale]
   const termsByKey = JOINT_TERMS[locale]
   const terms: { key: string; term: JointTerm; overlapMm: number }[] = [
     ...jointMethodsOf(idea.joints).map((method) => ({ key: method, term: termsByKey[method], overlapMm: 0 })),
@@ -28,11 +30,11 @@ export function AssemblySteps({ idea, fit }: { idea: Idea; fit: Fit }) {
     <section className="mt-8">
       <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
         <ListOrdered size={18} className="text-brand-600" />
-        Cara merakit
+        {m.assembly}
       </h2>
       {terms.length > 0 ? (
         <>
-          <h3 className="mt-4 text-sm font-semibold text-ink-soft">Istilah</h3>
+          <h3 className="mt-4 text-sm font-semibold text-ink-soft">{m.terms}</h3>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {terms.map(({ key, term, overlapMm }) => (
               <figure key={key} className="rounded-lg border border-line bg-kraft-50 p-3">

@@ -15,21 +15,32 @@ const defaults = defaultParams(mejaBuku)
 
 describe('fitSummary', () => {
   it('labels a Fit with no Splices as Pas', () => {
-    expect(fitSummary(fit(mejaBuku, defaults, stock([800, 600])))).toEqual({
+    const result = fit(mejaBuku, defaults, stock([800, 600]))
+    expect(fitSummary(result, 'id')).toEqual({
       statusLabel: 'Pas',
+      spliceCount: 0,
+    })
+    expect(fitSummary(result, 'en')).toEqual({
+      statusLabel: 'Fits',
       spliceCount: 0,
     })
   })
 
   it('counts one Splice per copy of each split Part', () => {
-    expect(fitSummary(fit(mejaBuku, defaults, stock([300, 300])))).toEqual({
+    const result = fit(mejaBuku, defaults, stock([300, 300]))
+    expect(fitSummary(result, 'id')).toEqual({
       statusLabel: 'Pas dengan sambungan tumpang',
+      spliceCount: 3,
+    })
+    expect(fitSummary(result, 'en')).toEqual({
+      statusLabel: 'Fits with overlap splices',
       spliceCount: 3,
     })
   })
 
   it('labels an unsplittable Fit as Terlalu besar', () => {
     const result = fit(mejaBuku, defaults, stock([200, 100]))
-    expect(fitSummary(result).statusLabel).toBe('Terlalu besar')
+    expect(fitSummary(result, 'id').statusLabel).toBe('Terlalu besar')
+    expect(fitSummary(result, 'en').statusLabel).toBe('Too large')
   })
 })

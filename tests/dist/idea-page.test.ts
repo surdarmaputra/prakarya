@@ -32,6 +32,16 @@ test('lists the cut size, layers and tabs and slots of each piece', () => {
   )
 })
 
+test('prerenders the idea page copy in English under /en', () => {
+  const html = readFileSync(join(DIST_DIR, 'en/ideas/meja-buku/index.html'), 'utf8')
+
+  expect(html).toContain('Parts list')
+  expect(html).toContain('Maximum load:')
+  expect(html).toContain(
+    '4 slots 10 × 40 mm, 20 mm from the left/right edge and 55 mm from the back/front edge',
+  )
+})
+
 test('links every published idea from index.html', () => {
   const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
   for (const idea of ideas) expect(html).toContain(`href="/ideas/${idea.slug}"`)

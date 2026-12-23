@@ -4,6 +4,9 @@ import { useMemo, useState } from 'react'
 import { cutNotes } from '~/fit/cutNotes'
 import { fit } from '~/fit/fit'
 import type { FitPiece } from '~/fit/types'
+import type { Locale } from '~/i18n/locale'
+import { ideaMessages } from '~/i18n/messages/idea'
+import { useLocale } from '~/i18n/useLocale'
 import { defaultParams } from '~/ideas'
 import type { Idea, ParamValues } from '~/ideas/types'
 import { useStock } from '~/stock/store'
@@ -18,14 +21,14 @@ import type { PartsRow } from './PartsTable'
 import { ShareLink } from './ShareLink'
 import { ThicknessFromLink } from './ThicknessFromLink'
 
-function toRow(piece: FitPiece): PartsRow {
+function toRow(piece: FitPiece, locale: Locale): PartsRow {
   return {
     id: piece.id,
     label: piece.of > 1 ? `${piece.label} ${piece.index + 1}/${piece.of}` : piece.label,
     qty: piece.qty,
     size: piece.cutSize,
     layers: piece.layers,
-    notes: cutNotes(piece),
+    notes: cutNotes(piece, locale),
     needsLargeSheet: piece.needsLargeSheet,
   }
 }
@@ -41,6 +44,8 @@ type IdeaPageProps = {
 export function IdeaPage({ idea, search, onParamChange, onClearThickness }: IdeaPageProps) {
   const stock = useStock((state) => state.stock)
   const hydrated = useHydrated()
+  const locale = useLocale()
+  const m = ideaMessages[locale]
 
   // The link is applied after hydration, as Stock is, so the first client render
   // matches the prerendered HTML. `search` is memoised too: a new Params object
@@ -98,7 +103,7 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
         <section className="mt-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <Ruler size={18} className="text-brand-600" />
-            Ukuran
+            {m.size}
           </h2>
           <ParamSliders
             params={idea.params}
@@ -113,13 +118,13 @@ export function IdeaPage({ idea, search, onParamChange, onClearThickness }: Idea
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
               <Scissors size={18} className="text-brand-600" />
-              Daftar bagian
+              {m.partsList}
             </h2>
             <FitSummary fit={f} />
           </div>
           {t !== undefined && <ThicknessFromLink t={t} onClear={onClearThickness} />}
           <div className="mt-3">
-            <PartsTable rows={f.pieces.map(toRow)} />
+            <PartsTable rows={f.pieces.map((piece) => toRow(piece, locale))} />
           </div>
         </section>
         <AssemblySteps idea={idea} fit={f} />

@@ -2,16 +2,26 @@
 // Pure: imports nothing from React, three or the browser, like src/fit/fit.ts.
 
 import { layerCount } from '../fit/fit'
+import type { Localized } from '../i18n/locale'
 import type { Check, CheckMode, Idea, Joint, LoadRating, Member, ParamValues, Part } from '~/ideas/types'
 import { board, E_MPA, G, GAMMA, K_DUR, K_RH, K_SPLICE, K_STIFF, MAX_LAYERS, SAG_RATIO } from './board'
 
 /** The check's mode in the page's copy: structure.md → task 3. */
-export const MODE_LABELS: Record<CheckMode, string> = {
-  bend: 'patah',
-  sag: 'melendut',
-  crush: 'remuk',
-  buckle: 'tertekuk',
-  bearing: 'remuk',
+export const MODE_LABELS: Localized<Record<CheckMode, string>> = {
+  id: {
+    bend: 'patah',
+    sag: 'melendut',
+    crush: 'remuk',
+    buckle: 'tertekuk',
+    bearing: 'remuk',
+  },
+  en: {
+    bend: 'breaks',
+    sag: 'sags',
+    crush: 'is crushed',
+    buckle: 'buckles',
+    bearing: 'is crushed',
+  },
 }
 
 /** A Member's layer count, or the Joint's `a` and `b` Parts' for `tabs`. */

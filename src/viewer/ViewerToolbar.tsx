@@ -2,6 +2,8 @@ import * as Popover from '@radix-ui/react-popover'
 import { LocateFixed, Move3d, Play, Square, ZoomIn, ZoomOut } from 'lucide-react'
 import { useState } from 'react'
 import { Tooltip } from '~/components/ui/Tooltip'
+import { viewerMessages } from '~/i18n/messages/viewer'
+import { useLocale } from '~/i18n/useLocale'
 import ExplodeSlider from './ExplodeSlider'
 
 const BUTTON = 'btn btn-secondary btn-icon rounded-xl'
@@ -24,14 +26,15 @@ export default function ViewerToolbar({
   onPlay: () => void
   onStop: () => void
 }) {
+  const m = viewerMessages[useLocale()]
   // The explode popover is the toolbar's only open state; playback closes it.
   const [uraiOpen, setUraiOpen] = useState(false)
-  const playLabel = playing ? 'Hentikan simulasi' : 'Simulasi pemakaian'
+  const playLabel = playing ? m.stopSimulation : m.simulate
 
   return (
     <div
       role="toolbar"
-      aria-label="Kontrol 3D"
+      aria-label={m.controls}
       className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-line bg-card p-1.5 shadow-pop"
     >
       <Tooltip label={playLabel}>
@@ -46,9 +49,9 @@ export default function ViewerToolbar({
       </Tooltip>
 
       <Popover.Root open={uraiOpen && !playing} onOpenChange={setUraiOpen}>
-        <Tooltip label="Urai">
+        <Tooltip label={m.explode}>
           <Popover.Trigger asChild>
-            <button type="button" aria-label="Urai" className={`${BUTTON} relative`} disabled={playing}>
+            <button type="button" aria-label={m.explode} className={`${BUTTON} relative`} disabled={playing}>
               <Move3d size={18} />
               {explode > 0 ? (
                 <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-500" />
@@ -70,18 +73,18 @@ export default function ViewerToolbar({
 
       <span aria-hidden className="mx-0.5 h-8 w-px bg-line" />
 
-      <Tooltip label="Perbesar">
-        <button type="button" aria-label="Perbesar" className={BUTTON} onClick={() => onZoom('in')}>
+      <Tooltip label={m.zoomIn}>
+        <button type="button" aria-label={m.zoomIn} className={BUTTON} onClick={() => onZoom('in')}>
           <ZoomIn size={18} />
         </button>
       </Tooltip>
-      <Tooltip label="Perkecil">
-        <button type="button" aria-label="Perkecil" className={BUTTON} onClick={() => onZoom('out')}>
+      <Tooltip label={m.zoomOut}>
+        <button type="button" aria-label={m.zoomOut} className={BUTTON} onClick={() => onZoom('out')}>
           <ZoomOut size={18} />
         </button>
       </Tooltip>
-      <Tooltip label="Atur ulang tampilan">
-        <button type="button" aria-label="Atur ulang tampilan" className={BUTTON} onClick={onReset}>
+      <Tooltip label={m.resetView}>
+        <button type="button" aria-label={m.resetView} className={BUTTON} onClick={onReset}>
           <LocateFixed size={18} />
         </button>
       </Tooltip>

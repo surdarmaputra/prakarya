@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { ButtonHTMLAttributes, FormEvent } from 'react'
 import { Drawer } from 'vaul'
 import type { Stock } from '~/fit/types'
+import { stockMessages } from '~/i18n/messages/stock'
+import { useLocale } from '~/i18n/useLocale'
 import { useMediaQuery } from '~/lib/useMediaQuery'
 import { useStock } from '~/stock/store'
 import { validateStock } from '~/stock/validate'
@@ -68,22 +70,31 @@ function NumberField({ id, label, value, error, onChange, min, max }: NumberFiel
   )
 }
 
-function Trigger(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+function Trigger({ label, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button {...props} type="button" className="btn btn-secondary">
       <Package size={16} />
-      Kardus saya
+      {label}
     </button>
   )
 }
 
 export function StockForm() {
+  const locale = useLocale()
+  const m = stockMessages[locale]
   const stock = useStock((state) => state.stock)
   const setStock = useStock((state) => state.setStock)
   const isDesktop = useMediaQuery('(min-width: 768px)')
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(() => toDraft(stock))
   const [errors, setErrors] = useState<StockErrors>({})
+  const [errorsLocale, setErrorsLocale] = useState(locale)
+
+  // Error messages are sentences in the locale that produced them; a language switch drops them.
+  if (errorsLocale !== locale) {
+    setErrorsLocale(locale)
+    setErrors({})
+  }
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -105,7 +116,7 @@ export function StockForm() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const result = validateStock(fromDraft(draft))
+    const result = validateStock(fromDraft(draft), locale)
     if (!result.ok) {
       setErrors(result.errors)
       return
@@ -118,11 +129,11 @@ export function StockForm() {
   const form = (
     <form onSubmit={submit} noValidate className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-medium text-ink">Kardus terkecil</legend>
+        <legend className="text-sm font-medium text-ink">{m.smallest}</legend>
         <div className="mt-2 flex items-start gap-2">
           <NumberField
             id="stock-min-w"
-            label="Lebar (mm)"
+            label={m.width}
             value={draft.minW}
             error={errors.minW}
             onChange={change('minW')}
@@ -132,7 +143,7 @@ export function StockForm() {
           </span>
           <NumberField
             id="stock-min-h"
-            label="Tinggi (mm)"
+            label={m.height}
             value={draft.minH}
             error={errors.minH}
             onChange={change('minH')}
@@ -141,11 +152,11 @@ export function StockForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-medium text-ink">Kardus terbesar</legend>
+        <legend className="text-sm font-medium text-ink">{m.largest}</legend>
         <div className="mt-2 flex items-start gap-2">
           <NumberField
             id="stock-max-w"
-            label="Lebar (mm)"
+            label={m.width}
             value={draft.maxW}
             error={errors.maxW}
             onChange={change('maxW')}
@@ -155,7 +166,7 @@ export function StockForm() {
           </span>
           <NumberField
             id="stock-max-h"
-            label="Tinggi (mm)"
+            label={m.height}
             value={draft.maxH}
             error={errors.maxH}
             onChange={change('maxH')}
@@ -165,7 +176,7 @@ export function StockForm() {
 
       <NumberField
         id="stock-thickness"
-        label="Tebal (mm)"
+        label={m.thickness}
         value={draft.thickness}
         error={errors.thickness}
         onChange={change('thickness')}
@@ -175,7 +186,7 @@ export function StockForm() {
 
       <button type="submit" className="btn btn-primary w-full">
         <Check size={16} />
-        Simpan
+        {m.save}
       </button>
     </form>
   )
@@ -184,7 +195,7 @@ export function StockForm() {
     return (
       <Popover.Root open={open} onOpenChange={handleOpenChange}>
         <Popover.Trigger asChild>
-          <Trigger />
+          <Trigger label={m.title} />
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
@@ -204,15 +215,15 @@ export function StockForm() {
   return (
     <Drawer.Root open={open} onOpenChange={handleOpenChange}>
       <Drawer.Trigger asChild>
-        <Trigger />
+        <Trigger label={m.title} />
       </Drawer.Trigger>
       <Drawer.Portal>
         <Drawer.Overlay className="overlay" />
         <Drawer.Content className="sheet max-h-[90dvh] overflow-y-auto">
           <div aria-hidden className="grab-bar mb-3" />
-          <Drawer.Title className="text-base font-semibold text-ink">Kardus saya</Drawer.Title>
+          <Drawer.Title className="text-base font-semibold text-ink">{m.title}</Drawer.Title>
           <Drawer.Description className="mt-1 text-sm text-ink-soft">
-            Ukuran kardus yang Anda punya.
+            {m.description}
           </Drawer.Description>
           <div className="mt-4">{form}</div>
         </Drawer.Content>

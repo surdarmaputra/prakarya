@@ -173,6 +173,6 @@ Phase exit `[human]`: on the dev server `/ideas/lemari-pakaian` renders, fits th
 
 - [ ] P11-03 English Ideas
 
-- [ ] P11-04 Viewer, stock and shell text
+- [x] P11-04 Viewer, stock and shell text
 
 - [ ] P11-05 SEO and preview images

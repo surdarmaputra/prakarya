@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { FitPiece } from '~/fit/types'
+import { viewerMessages } from '~/i18n/messages/viewer'
+import { useLocale } from '~/i18n/useLocale'
 import type { Joint, Step, Usage } from '~/ideas/types'
 import { DetailPanel } from './DetailPanel'
 import { drawingPolygons, isometricDrawing } from './drawing'
@@ -36,14 +38,15 @@ const FALLBACK_FRAME = { width: 800, height: 600, padding: 32 }
 
 /** The current Fit as an isometric drawing, for browsers without a WebGL context. */
 function DrawingFallback({ pieces }: { pieces: FitPiece[] }) {
+  const m = viewerMessages[useLocale()]
   const drawing = useMemo(() => isometricDrawing(pieces, FALLBACK_FRAME), [pieces])
 
   return (
     <div className="p-4 md:m-4 md:mb-0 md:flex md:min-h-0 md:flex-1 md:flex-col md:rounded-xl md:bg-kraft-50">
-      <p className="text-sm text-ink-soft">Perangkat ini tidak mendukung tampilan 3D.</p>
+      <p className="text-sm text-ink-soft">{m.webglUnsupported}</p>
       <svg
         role="img"
-        aria-label="Gambar rakitan"
+        aria-label={m.assemblyDrawing}
         viewBox={`0 0 ${drawing.width} ${drawing.height}`}
         className="mt-3 h-[45svh] w-full md:h-auto md:min-h-0 md:flex-1"
         dangerouslySetInnerHTML={{ __html: drawingPolygons(drawing) }}

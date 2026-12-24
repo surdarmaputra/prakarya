@@ -20,3 +20,6 @@ A draggable sheet with snap points, collapsing the sidebar, a new route or page,
 3. Make the phone detail sheet (`vaul`) non-modal: no overlay and no focus trap, so the page under it stays scrollable and tappable. It closes with its × button, Esc or a tap on empty canvas, as today. The desktop panel does not change. Known limit: `vaul` 1.1.2 does not pass `modal` to its Radix dialog, so while the sheet is open the page behind it is still `aria-hidden` and Tab stays inside the sheet; pointer, touch and scroll are unaffected.
    ✓ at 375 px with a piece selected, "Bagikan" is reachable and its dialog shows a URL that has `part`
    ✓ tapping another piece while the sheet is open switches the sheet to that piece
+
+## Startup loading placeholder
+Before any client JS runs, `RootDocument` paints `.app-loading`: a full-screen paper ground with a pure CSS cardboard box whose panels slide together, and the text "Menyiapkan proyek…" / "Preparing projects…" as a `role="status"` message. The loader is server-rendered markup with no image or script; `html:has(main) .app-loading` hides it as soon as the route renders `<main>`, so prerendered pages never flash it. Under `prefers-reduced-motion: reduce` the box stays assembled and its motion stops.

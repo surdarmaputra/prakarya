@@ -7,3 +7,15 @@ test('prerenders index.html with lang="id"', () => {
   const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
   expect(html).toContain('lang="id"')
 })
+
+test('prerenders the startup loading placeholder in each locale', () => {
+  const html = readFileSync(join(DIST_DIR, 'index.html'), 'utf8')
+  expect(html).toContain('class="app-loading"')
+  expect(html).toContain('role="status"')
+  expect(html).toContain('Menyiapkan proyek…')
+
+  const enHtml = readFileSync(join(DIST_DIR, 'en/index.html'), 'utf8')
+  expect(enHtml).toContain('class="app-loading"')
+  expect(enHtml).toContain('role="status"')
+  expect(enHtml).toContain('Preparing projects…')
+})

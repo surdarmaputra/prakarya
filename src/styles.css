@@ -129,6 +129,62 @@
   }
 }
 
+/* Startup loading placeholder (docs/features/shell.md). The resting transforms on the
+   panels below are the assembled box, so reduced motion shows it closed and still. */
+@keyframes load-rock {
+  0%,
+  100% {
+    transform: rotateX(-22deg) rotateZ(-28deg);
+  }
+  50% {
+    transform: rotateX(-18deg) rotateZ(-34deg);
+  }
+}
+@keyframes load-front {
+  0%,
+  62%,
+  100% {
+    transform: translateZ(var(--half));
+  }
+  22%,
+  42% {
+    transform: translateZ(calc(var(--half) + 1.7rem)) translateY(0.45rem) rotateX(-30deg) rotateY(-14deg);
+  }
+}
+@keyframes load-right {
+  0%,
+  62%,
+  100% {
+    transform: rotateY(90deg) translateZ(var(--half));
+  }
+  26%,
+  46% {
+    transform: rotateY(56deg) translateZ(calc(var(--half) + 1.6rem)) translateY(0.45rem);
+  }
+}
+@keyframes load-lid {
+  0%,
+  62%,
+  100% {
+    transform: rotateX(90deg) translateZ(var(--half));
+  }
+  30%,
+  50% {
+    transform: rotateX(58deg) translateZ(calc(var(--half) + 2.1rem)) translateX(0.35rem);
+  }
+}
+@keyframes load-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(0.86);
+    opacity: 0.14;
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
@@ -304,6 +360,79 @@
     animation-duration: 9s;
     animation-direction: reverse;
   }
+
+  /* Startup loading placeholder: covers the document until a route renders <main>. */
+  .app-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    background: var(--color-paper);
+  }
+  html:has(main) .app-loading {
+    display: none;
+  }
+  .loading-art {
+    --box: clamp(4.5rem, 16vw, 5.5rem);
+    --half: calc(var(--box) / 2);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: calc(var(--box) * 2.4);
+    height: calc(var(--box) * 1.9);
+    perspective: 780px;
+  }
+  .loading-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    width: calc(var(--box) * 1.8);
+    height: 1rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(42 33 27 / 0.26), transparent);
+    animation: load-shadow 3.2s ease-in-out infinite;
+  }
+  .loading-stage {
+    width: var(--box);
+    height: var(--box);
+    transform: rotateX(-22deg) rotateZ(-28deg);
+    transform-style: preserve-3d;
+    animation: load-rock 4.8s ease-in-out infinite;
+  }
+  .loading-panel {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-kraft-700);
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--color-kraft-100), var(--color-kraft-300));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-card) 45%, transparent);
+    backface-visibility: visible;
+  }
+  .loading-panel-base {
+    transform: rotateX(-90deg) translateZ(var(--half));
+    background: linear-gradient(135deg, var(--color-kraft-500), var(--color-kraft-700));
+  }
+  .loading-panel-front {
+    transform: translateZ(var(--half));
+    animation: load-front 3.2s var(--ease-soft) infinite;
+  }
+  .loading-panel-right {
+    transform: rotateY(90deg) translateZ(var(--half));
+    animation: load-right 3.2s var(--ease-soft) infinite;
+  }
+  .loading-panel-lid {
+    transform: rotateX(90deg) translateZ(var(--half));
+    background: linear-gradient(135deg, var(--color-card), var(--color-kraft-100));
+    animation: load-lid 3.2s var(--ease-soft) infinite;
+  }
+  .loading-text {
+    @apply text-sm font-semibold text-ink-soft;
+  }
 }
 
 /* One switch for every animation and transition in the app, including vaul's slide. */
@@ -315,5 +444,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .loading-stage,
+  .loading-panel,
+  .loading-shadow {
+    animation: none !important;
   }
 }

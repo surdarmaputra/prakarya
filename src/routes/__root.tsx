@@ -67,6 +67,20 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <HeadContent />
       </head>
       <body>
+        <div className="app-loading">
+          <div className="loading-art" aria-hidden="true">
+            <span className="loading-shadow" />
+            <div className="loading-stage">
+              <span className="loading-panel loading-panel-base" />
+              <span className="loading-panel loading-panel-front" />
+              <span className="loading-panel loading-panel-right" />
+              <span className="loading-panel loading-panel-lid" />
+            </div>
+          </div>
+          <p role="status" className="loading-text">
+            {shellMessages[locale].startupLoading}
+          </p>
+        </div>
         {children}
         <Scripts />
       </body>

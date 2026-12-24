@@ -2,6 +2,7 @@ import type { Localized } from '../locale'
 
 const id = {
   languageLabel: 'Bahasa',
+  startupLoading: 'Menyiapkan proyek…',
   homeTagline: 'Panduan kerajinan kardus bekas buatan sendiri.',
   dockLabel: 'Ide',
   home: 'Beranda',
@@ -29,6 +30,7 @@ const id = {
 
 const en: typeof id = {
   languageLabel: 'Language',
+  startupLoading: 'Preparing projects…',
   homeTagline: 'DIY guides for making things from used cardboard.',
   dockLabel: 'Ideas',
   home: 'Home',

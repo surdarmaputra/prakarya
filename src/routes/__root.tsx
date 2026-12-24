@@ -1,6 +1,6 @@
 import { ClientOnly, createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
-import { ArrowLeft, PackageOpen, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Cog, Hand, PackageOpen, RotateCcw, Wrench } from 'lucide-react'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { ErrorPage } from '~/components/error/ErrorPage'
@@ -69,12 +69,10 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body>
         <div className="app-loading">
           <div className="loading-art" aria-hidden="true">
-            <span className="loading-shadow" />
-            <div className="loading-stage">
-              <span className="loading-panel loading-panel-base" />
-              <span className="loading-panel loading-panel-front" />
-              <span className="loading-panel loading-panel-right" />
-              <span className="loading-panel loading-panel-lid" />
+            <Cog className="loading-gear" strokeWidth={1.75} />
+            <div className="loading-tool">
+              <Wrench className="loading-wrench" strokeWidth={2} />
+              <Hand className="loading-hand" strokeWidth={1.75} />
             </div>
           </div>
           <p role="status" className="loading-text">
